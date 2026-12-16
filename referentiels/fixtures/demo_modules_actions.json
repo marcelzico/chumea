@@ -1,0 +1,21 @@
+[
+  {"model": "referentiels.module", "pk": "d0000000-0000-0000-0000-000000000001",
+   "fields": {"code": "patients", "nom": "Patients", "description": "", "actif": true, "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "referentiels.module", "pk": "d0000000-0000-0000-0000-000000000002",
+   "fields": {"code": "referentiels", "nom": "Référentiels", "description": "", "actif": true, "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "referentiels.module", "pk": "d0000000-0000-0000-0000-000000000003",
+   "fields": {"code": "utilisateurs", "nom": "Utilisateurs", "description": "", "actif": true, "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "referentiels.module", "pk": "d0000000-0000-0000-0000-000000000004",
+   "fields": {"code": "geographie", "nom": "Géographie", "description": "", "actif": true, "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "referentiels.module", "pk": "d0000000-0000-0000-0000-000000000005",
+   "fields": {"code": "permissions", "nom": "Permissions", "description": "", "actif": true, "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+
+  {"model": "referentiels.action", "pk": "d0000000-0000-0000-0000-000000000100",
+   "fields": {"code": "lire", "nom": "Lire", "description": "", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "referentiels.action", "pk": "d0000000-0000-0000-0000-000000000101",
+   "fields": {"code": "creer", "nom": "Créer", "description": "", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "referentiels.action", "pk": "d0000000-0000-0000-0000-000000000102",
+   "fields": {"code": "modifier", "nom": "Modifier", "description": "", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "referentiels.action", "pk": "d0000000-0000-0000-0000-000000000103",
+   "fields": {"code": "supprimer", "nom": "Supprimer", "description": "", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}}
+]

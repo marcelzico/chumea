@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="page-title">Nutrition — {{ patient.nom_complet }}</h1>
+    <p class="text-muted small mb-0">{{ patient.numero_patient }}</p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}">
+    <i class="bi bi-arrow-left"></i> Retour au patient
+  </a>
+</div>
+
+<div class="row g-3">
+  <!-- Allaitement -->
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold d-flex justify-content-between">
+        <span><i class="bi bi-droplet me-1"></i>Allaitement</span>
+        {% if allaitement %}
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'nutrition_web:allaitement_detail' allaitement.pk %}"><i class="bi bi-eye"></i> Voir</a>
+        {% else %}
+          <a class="btn btn-sm btn-primary" href="{% url 'nutrition_patient:allaitement_create' patient.pk %}"><i class="bi bi-plus-lg"></i> Ajouter</a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if allaitement %}
+          <p class="mb-0 small">
+            <strong>Type :</strong> {{ allaitement.get_type_allaitement_display }}<br>
+            <strong>Fréquence :</strong> {{ allaitement.get_frequence_allaitement_display|default:'—' }}<br>
+            <strong>Âge diversification :</strong> {{ allaitement.age_diversification|default:'—' }} mois<br>
+            <strong>Âge sevrage :</strong> {{ allaitement.age_sevrage|default:'—' }} mois
+          </p>
+        {% else %}
+          <p class="text-muted small mb-0">Aucun enregistrement.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- VaccinationPev -->
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold d-flex justify-content-between">
+        <span><i class="bi bi-shield-plus me-1"></i>Vaccination PEV</span>
+        {% if vaccination_pev %}
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'nutrition_web:vaccination_pev_detail' vaccination_pev.pk %}"><i class="bi bi-eye"></i> Voir</a>
+        {% else %}
+          <a class="btn btn-sm btn-primary" href="{% url 'nutrition_patient:vaccination_pev_create' patient.pk %}"><i class="bi bi-plus-lg"></i> Ajouter</a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if vaccination_pev %}
+          <p class="mb-0 small">
+            <strong>Carnet :</strong> {{ vaccination_pev.carnet_ref|default:'—' }}<br>
+            <strong>Conclusion :</strong> {{ vaccination_pev.get_conclusion_display|default:'—' }}
+          </p>
+        {% else %}
+          <p class="text-muted small mb-0">Aucun carnet PEV.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Alimentations -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header fw-semibold d-flex justify-content-between">
+        <span><i class="bi bi-egg-fried me-1"></i>Alimentations ({{ alimentations|length }})</span>
+        <a class="btn btn-sm btn-primary" href="{% url 'nutrition_patient:alimentation_create' patient.pk %}"><i class="bi bi-plus-lg"></i> Ajouter</a>
+      </div>
+      <div class="card-body p-0">
+        {% for a in alimentations %}
+          <div class="list-group list-group-flush">
+            <div class="list-group-item d-flex justify-content-between align-items-start">
+              <div>
+                <strong>{{ a.type_alimentation|default:'Alimentation' }}</strong>
+                <span class="badge bg-secondary ms-1">{{ a.created_at|date:"d/m/Y" }}</span>
+                {% if a.conclusion %}<div class="small text-muted">{{ a.get_conclusion_display }}</div>{% endif %}
+              </div>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'nutrition_web:alimentation_detail' a.pk %}"><i class="bi bi-eye"></i></a>
+            </div>
+          </div>
+        {% empty %}
+          <div class="p-3">{% include "partials/_empty_state.html" with titre="Aucune alimentation" %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Vaccinations hors PEV -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header fw-semibold d-flex justify-content-between">
+        <span><i class="bi bi-shield-exclamation me-1"></i>Vaccinations hors PEV ({{ vaccinations_hors_pev|length }})</span>
+        <a class="btn btn-sm btn-primary" href="{% url 'nutrition_patient:vaccination_hors_pev_create' patient.pk %}"><i class="bi bi-plus-lg"></i> Ajouter</a>
+      </div>
+      <div class="card-body p-0">
+        {% for v in vaccinations_hors_pev %}
+          <div class="list-group list-group-flush">
+            <div class="list-group-item d-flex justify-content-between align-items-start">
+              <div>
+                <strong>{{ v.vaccin }}</strong>
+                <span class="badge bg-secondary ms-1">{{ v.dose_recu }}/{{ v.dose_total_prevu }}</span>
+                {% if v.date %}<span class="small text-muted ms-1">{{ v.date|date:"d/m/Y" }}</span>{% endif %}
+              </div>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'nutrition_web:vaccination_hors_pev_detail' v.pk %}"><i class="bi bi-eye"></i></a>
+            </div>
+          </div>
+        {% empty %}
+          <div class="p-3">{% include "partials/_empty_state.html" with titre="Aucune vaccination hors PEV" %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

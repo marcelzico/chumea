@@ -1,0 +1,3 @@
+admission_id,patient_numero,date_heure_entree,service_code,unite_nom,lit_numero,motif_hospitalisation,diagnostic_admission,date_heure_sortie
+,,PAT-2026-000001,,PED,Pédiatrie A,101A,Paludisme grave,Paludisme,
+,,PAT-2026-000002,,PED,Pédiatrie B,101B,Fièvre typhoïde,Typhoïde,

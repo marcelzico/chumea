@@ -1,0 +1,4 @@
+patient_numero,version,type_ajustement,motif_ajustement,date_heure,but,symptomatique,etiologique,surveillance,notes_cliniques
+PAT-2026-000001,1,initial,,2026-03-15 11:00,Traiter le paludisme,true,true,T° toutes les 4h,
+PAT-2026-000001,2,ajout,Ajout antipyrétique,2026-03-15 14:00,Contrôler la fièvre,true,false,,
+PAT-2026-000002,1,initial,,2026-03-15 12:00,Traiter la typhoïde,true,true,,

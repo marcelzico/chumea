@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Développement — CHUMEA{% endblock %}
+{% block content %}
+<h1 class="page-title mb-3">Développement</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-muted small">Évaluations DPM</div><div class="fs-3 fw-bold">{{ total_dpm }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-muted small">Mesures staturo</div><div class="fs-3 fw-bold">{{ total_staturo }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-muted small">Tanner garçons</div><div class="fs-3 fw-bold">{{ total_tanner_garcon }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-muted small">Tanner filles</div><div class="fs-3 fw-bold">{{ total_tanner_fille }}</div></div></div>
+</div>
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-primary" href="{% url 'developpement_web:dpm_create' %}"><i class="bi bi-plus-lg"></i> DPM</a>
+  <a class="btn btn-outline-primary" href="{% url 'developpement_web:staturo_create' %}"><i class="bi bi-plus-lg"></i> Staturo-pondéral</a>
+  <a class="btn btn-outline-primary" href="{% url 'developpement_web:tanner_garcon_create' %}"><i class="bi bi-plus-lg"></i> Tanner garçon</a>
+  <a class="btn btn-outline-primary" href="{% url 'developpement_web:tanner_fille_create' %}"><i class="bi bi-plus-lg"></i> Tanner fille</a>
+</div>
+{% endblock %}

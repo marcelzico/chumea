@@ -1,0 +1,6 @@
+patient_numero,contexte,indication,date_periode,date_approximatif,duree,complications,cree_par_email
+PAT-2026-000010,Appendicectomie par cœlioscopie,Appendicite aiguë,2020-03-15,false,6 semaines,Aucune,admin@chumea.mg
+PAT-2026-000019,Césarienne en urgence code rouge,Souffrance fœtale aiguë,2022-08-10,false,8 semaines,Infection de paroi,
+PAT-2026-000011,Cure de hernie inguinale,Hernie inguinale droite,2019-05-22,true,3 semaines,Récidive précoce,admin@chumea.mg
+PAT-2026-000006,Ablation de kyste ovarien,Kyste ovarien symptomatique,2021-02-14,false,4 semaines,Aucune,
+PAT-2026-000007,Évacuation d'hématome sous-dural,Hématome sous-dural aigu,2023-12-01,false,12 semaines,Épilepsie post-opératoire,admin@chumea.mg

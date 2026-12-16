@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sortie — CHUMEA{% endblock %}
+{% block breadcrumb %}
+  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
+{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Enregistrer une sortie</h1>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="card">
+    <div class="card-body row g-3">
+      <div class="col-md-4"><label class="form-label">{{ form.patient.label }} *</label>{{ form.patient }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.admission.label }}</label>{{ form.admission }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.hospitalisation.label }}</label>{{ form.hospitalisation }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.type_sortie.label }} *</label>{{ form.type_sortie }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.date_heure.label }} *</label>{{ form.date_heure }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.id_medecin.label }}</label>{{ form.id_medecin }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.service_destinataire.label }}</label>{{ form.service_destinataire }}</div>
+      <div class="col-12"><label class="form-label">{{ form.motif.label }}</label>{{ form.motif }}</div>
+      <div class="col-12"><label class="form-label">{{ form.note.label }}</label>{{ form.note }}</div>
+      <div class="col-12"><label class="form-label">{{ form.diagnostic.label }}</label>{{ form.diagnostic }}</div>
+      <div class="col-12"><label class="form-label">{{ form.engagement.label }}</label>{{ form.engagement }}</div>
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a href="{{ url_retour|default:'#' }}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

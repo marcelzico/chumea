@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">Hospitalisation — {{ patient.nom_complet }}</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Retour
+    </a>
+    {% if est_active %}
+      <form method="post" action="{% url url_sortir patient.pk object.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-warning"
+                onclick="return confirm('Clôturer l\'hospitalisation ? Le lit sera libéré.')">
+          <i class="bi bi-box-arrow-right me-1"></i>Sortir
+        </button>
+      </form>
+    {% endif %}
+    <a href="{% url url_update patient.pk object.pk %}" class="btn btn-primary">
+      <i class="bi bi-pencil me-1"></i>Modifier
+    </a>
+  </div>
+</div>
+
+{% include "parcours/patient/_breadcrumb_patient.html" with page_courante="Hospitalisation" %}
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Informations</strong></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Patient</dt>
+          <dd class="col-sm-7">
+            <a href="{% url 'patients_web:patient_detail' patient.pk %}" class="fw-semibold text-decoration-none">
+              {{ patient.numero_patient }}
+            </a>
+          </dd>
+          <dt class="col-sm-5">Admission</dt>
+          <dd class="col-sm-7">
+            <a href="{% url 'parcours_patient_web:admission_detail' patient.pk object.admission.pk %}">
+              {{ object.admission.numero_admission }}
+            </a>
+          </dd>
+          <dt class="col-sm-5">Service</dt>
+          <dd class="col-sm-7">{{ object.service.nom|default:"—" }}</dd>
+          <dt class="col-sm-5">Unité</dt>
+          <dd class="col-sm-7">{{ object.unite.nom|default:"—" }}</dd>
+          <dt class="col-sm-5">Chambre</dt>
+          <dd class="col-sm-7">{{ object.chambre.numero|default:"—" }}</dd>
+          <dt class="col-sm-5">Lit</dt>
+          <dd class="col-sm-7">{{ object.lit.numero_lit|default:"—" }}</dd>
+          <dt class="col-sm-5">Entrée</dt>
+          <dd class="col-sm-7">{{ object.date_heure_entree|date:"d/m/Y H:i" }}</dd>
+          <dt class="col-sm-5">Sortie</dt>
+          <dd class="col-sm-7">{{ object.date_heure_sortie|date:"d/m/Y H:i"|default:"—" }}</dd>
+          <dt class="col-sm-5">Durée</dt>
+          <dd class="col-sm-7">{{ object.duree_sejour }}</dd>
+          <dt class="col-sm-5">Statut</dt>
+          <dd class="col-sm-7">
+            {% if est_active %}<span class="badge bg-warning text-dark">Active</span>
+            {% else %}<span class="badge bg-secondary">Clôturée</span>{% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Actions</strong></div>
+      <div class="card-body d-grid gap-2">
+        <a href="{% url url_sortie_create patient.pk object.pk %}"
+           class="btn btn-outline-info">
+          <i class="bi bi-box-arrow-right me-1"></i>Enregistrer une sortie
+        </a>
+        <a href="{% url url_deces_create patient.pk object.pk %}"
+           class="btn btn-outline-danger">
+          <i class="bi bi-heart-pulse me-1"></i>Enregistrer un décès
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ─── Mouvements ─── #}
+<div class="card mb-3">
+  <div class="card-header"><strong>Mouvements ({{ mouvements|length }})</strong></div>
+  {% if mouvements %}
+    <div class="list-group list-group-flush">
+      {% for m in mouvements %}
+        <div class="list-group-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ m.get_type_mouvement_display }}</div>
+              <div class="small text-muted">
+                {% if m.ancien_lit %}Ancien : {{ m.ancien_lit.numero_lit }}{% endif %}
+                {% if m.nouveau_lit %}→ Nouveau : {{ m.nouveau_lit.numero_lit }}{% endif %}
+              </div>
+            </div>
+            <div class="small text-muted">{{ m.date_heure|date:"d/m/Y H:i" }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun mouvement.</div>
+  {% endif %}
+</div>
+
+{# ─── Sorties ─── #}
+<div class="card mb-3">
+  <div class="card-header"><strong>Sorties ({{ sorties|length }})</strong></div>
+  {% if sorties %}
+    <div class="list-group list-group-flush">
+      {% for s in sorties %}
+        <a href="{% url 'parcours_patient_web:sortie_detail' patient.pk s.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="fw-semibold">{{ s.get_type_sortie_display }}</div>
+            <div class="small text-muted">{{ s.date_heure|date:"d/m/Y H:i" }}</div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucune sortie.</div>
+  {% endif %}
+</div>
+
+{# ─── Décès ─── #}
+{% if deces %}
+<div class="card border-danger">
+  <div class="card-header bg-danger bg-opacity-10">
+    <strong class="text-danger">Décès ({{ deces|length }})</strong>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for d in deces %}
+      <a href="{% url 'parcours_patient_web:deces_detail' patient.pk d.pk %}"
+         class="list-group-item list-group-item-action">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="fw-semibold">{{ d.cause_directe|truncatechars:80 }}</div>
+          <div class="small text-muted">{{ d.date_heure_deces|date:"d/m/Y H:i" }}</div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

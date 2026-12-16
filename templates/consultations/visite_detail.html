@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% include 'partials/_breadcrumb.html' with breadcrumb=breadcrumb %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">{{ titre }}</h1>
+    <div>
+      <a href="{% url url_update object.pk %}" class="btn btn-outline-warning btn-sm">Modifier</a>
+      <a href="{% url url_delete object.pk %}" class="btn btn-outline-danger btn-sm">Supprimer</a>
+    </div>
+  </div>
+  <dl class="row">
+    <dt class="col-sm-3">Patient</dt><dd class="col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+    <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ object.get_type_visite_display }}</dd>
+    <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ object.date }} {{ object.heure_debut|default:"" }} — {{ object.heure_fin|default:"" }}</dd>
+    <dt class="col-sm-3">Statut</dt><dd class="col-sm-9">{{ object.get_statut_display }}</dd>
+    <dt class="col-sm-3">Médecin</dt><dd class="col-sm-9">{{ object.id_medecin.username|default:"—" }}</dd>
+    <dt class="col-sm-3">Raison</dt><dd class="col-sm-9">{{ object.raison|linebreaksbr|default:"—" }}</dd>
+    <dt class="col-sm-3">Déroulement</dt><dd class="col-sm-9">{{ object.deroulement|linebreaksbr|default:"—" }}</dd>
+    <dt class="col-sm-3">Conclusion</dt><dd class="col-sm-9">{{ object.conclusion|linebreaksbr|default:"—" }}</dd>
+    <dt class="col-sm-3">Décision</dt><dd class="col-sm-9">{{ object.get_decision_display|default:"—" }}</dd>
+    <dt class="col-sm-3">Observation</dt><dd class="col-sm-9">{{ object.observation_medicale|default:"—" }}</dd>
+    <dt class="col-sm-3">Diagnostic</dt><dd class="col-sm-9">{{ object.diagnostic|default:"—" }}</dd>
+    <dt class="col-sm-3">Prescription</dt><dd class="col-sm-9">{{ object.prescription|default:"—" }}</dd>
+  </dl>
+</div>
+{% endblock %}
+

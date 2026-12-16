@@ -1,0 +1,348 @@
+{# ═══════════════════════════════════════════════════════════════════ #}
+{#   MODULE M06 — NUTRITION (carrefour patient)                       #}
+{#   Toutes les données du patient sont visibles dans cet onglet.     #}
+{#   Le médecin ne sort JAMAIS de la fiche patient.                   #}
+{# ═══════════════════════════════════════════════════════════════════ #}
+
+<div class="row g-3">
+
+  {# ═══════════════════════════════════════════════════════════════ #}
+  {#   ALLAITEMENT (OneToOne)                                       #}
+  {# ═══════════════════════════════════════════════════════════════ #}
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-droplet me-1"></i>Allaitement</span>
+        <div class="d-flex gap-1">
+          {% if allaitement %}
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'nutrition_patient:allaitement_update' object.pk allaitement.pk %}" title="Modifier"><i class="bi bi-pencil"></i></a>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'nutrition_patient:allaitement_delete' object.pk allaitement.pk %}" title="Supprimer"><i class="bi bi-trash"></i></a>
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'nutrition_web:allaitement_detail' allaitement.pk %}" title="Voir la page détail"><i class="bi bi-eye"></i></a>
+          {% else %}
+            <a class="btn btn-sm btn-primary" href="{% url 'nutrition_patient:allaitement_create' object.pk %}"><i class="bi bi-plus-lg"></i> Ajouter</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card-body">
+        {% if allaitement %}
+          {# Synthèse #}
+          <dl class="row mb-2 small">
+            <dt class="col-6">Type</dt><dd class="col-6">{{ allaitement.get_type_allaitement_display }}</dd>
+            <dt class="col-6">Fréquence</dt><dd class="col-6">{{ allaitement.get_frequence_allaitement_display|default:'—' }}</dd>
+            <dt class="col-6">Âge diversification</dt><dd class="col-6">{{ allaitement.age_diversification|default:'—' }} mois</dd>
+            <dt class="col-6">Âge sevrage</dt><dd class="col-6">{{ allaitement.age_sevrage|default:'—' }} mois</dd>
+          </dl>
+
+          {# Détail complet dépliable #}
+          <details class="mt-2">
+            <summary class="text-primary small" style="cursor:pointer;">
+              <i class="bi bi-chevron-down"></i> Voir tous les détails
+            </summary>
+            <dl class="row mb-0 small mt-2 pt-2 border-top">
+              <dt class="col-5">Âge allaitement maternel exclusif</dt>
+              <dd class="col-7">{{ allaitement.age_allaitement_maternel_exclusif|default:'—' }}{% if allaitement.age_allaitement_maternel_exclusif %} mois{% endif %}</dd>
+
+              <dt class="col-5">Âge diversification</dt>
+              <dd class="col-7">{{ allaitement.age_diversification|default:'—' }}{% if allaitement.age_diversification %} mois{% endif %}</dd>
+
+              <dt class="col-5">Aliments de diversification</dt>
+              <dd class="col-7">{{ allaitement.aliment_diversification|default:'—'|linebreaksbr }}</dd>
+
+              <dt class="col-5">Âge sevrage</dt>
+              <dd class="col-7">{{ allaitement.age_sevrage|default:'—' }}{% if allaitement.age_sevrage %} mois{% endif %}</dd>
+
+              <dt class="col-5">Remarque</dt>
+              <dd class="col-7">{{ allaitement.remarque|default:'—'|linebreaksbr }}</dd>
+
+              <dt class="col-5">Créé par</dt>
+              <dd class="col-7">{{ allaitement.cree_par.nom_complet|default:'—' }}</dd>
+
+              <dt class="col-5">Créé le</dt>
+              <dd class="col-7">{{ allaitement.created_at|date:"d/m/Y H:i" }}</dd>
+
+              <dt class="col-5">Modifié le</dt>
+              <dd class="col-7">{{ allaitement.updated_at|date:"d/m/Y H:i" }}</dd>
+            </dl>
+          </details>
+        {% else %}
+          <p class="text-muted small mb-0">Aucun enregistrement d'allaitement.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ═══════════════════════════════════════════════════════════════ #}
+  {#   VACCINATION PEV (OneToOne)                                   #}
+  {# ═══════════════════════════════════════════════════════════════ #}
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-shield-plus me-1"></i>Vaccination PEV</span>
+        <div class="d-flex gap-1">
+          {% if vaccination_pev %}
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'nutrition_patient:vaccination_pev_update' object.pk vaccination_pev.pk %}" title="Modifier"><i class="bi bi-pencil"></i></a>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'nutrition_patient:vaccination_pev_delete' object.pk vaccination_pev.pk %}" title="Supprimer"><i class="bi bi-trash"></i></a>
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'nutrition_web:vaccination_pev_detail' vaccination_pev.pk %}" title="Voir la page détail"><i class="bi bi-eye"></i></a>
+          {% else %}
+            <a class="btn btn-sm btn-primary" href="{% url 'nutrition_patient:vaccination_pev_create' object.pk %}"><i class="bi bi-plus-lg"></i> Ajouter</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card-body">
+        {% if vaccination_pev %}
+          {# Synthèse : statut vaccinal rapide #}
+          <div class="mb-2 small">
+            <strong>Carnet :</strong> {{ vaccination_pev.carnet_ref|default:'—' }}<br>
+            <strong>Conclusion :</strong>
+            {% if vaccination_pev.conclusion == 'complete' %}<span class="badge bg-success">Complète</span>
+            {% elif vaccination_pev.conclusion == 'correcte' %}<span class="badge bg-primary">Correcte</span>
+            {% elif vaccination_pev.conclusion == 'incorrecte' %}<span class="badge bg-warning text-dark">Incorrecte</span>
+            {% elif vaccination_pev.conclusion == 'non_vaccinee' %}<span class="badge bg-danger">Non vaccinée</span>
+            {% else %}—{% endif %}
+          </div>
+
+          {# Tableau de statut PEV (synthèse visuelle) #}
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-2 small">
+              <thead class="table-light">
+                <tr>
+                  <th>Vaccin</th>
+                  <th class="text-center">Fait</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>BCG</td>
+                  <td class="text-center">{% if vaccination_pev.bcg %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+                  <td>{{ vaccination_pev.date_bcg|date:"d/m/Y"|default:'—' }}</td>
+                </tr>
+                <tr>
+                  <td>VPO 0</td>
+                  <td class="text-center">{% if vaccination_pev.vpo_0 %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+                  <td>{{ vaccination_pev.date_vpo_0|date:"d/m/Y"|default:'—' }}</td>
+                </tr>
+                <tr>
+                  <td>6 semaines<br><small class="text-muted">Penta 1, PCV-10 1, Rotarix 1, VPO 1</small></td>
+                  <td class="text-center">{% if vaccination_pev.sem_6 %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+                  <td>{{ vaccination_pev.date_sem_6|date:"d/m/Y"|default:'—' }}</td>
+                </tr>
+                <tr>
+                  <td>10 semaines<br><small class="text-muted">Penta 2, PCV-10 2, Rotarix 2, VPO 2</small></td>
+                  <td class="text-center">{% if vaccination_pev.sem_10 %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+                  <td>{{ vaccination_pev.date_sem_10|date:"d/m/Y"|default:'—' }}</td>
+                </tr>
+                <tr>
+                  <td>14 semaines<br><small class="text-muted">Penta 3, PCV-10 3, Rotarix 3, VPO 3</small></td>
+                  <td class="text-center">{% if vaccination_pev.sem_14 %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+                  <td>{{ vaccination_pev.date_sem_14|date:"d/m/Y"|default:'—' }}</td>
+                </tr>
+                <tr>
+                  <td>9 mois<br><small class="text-muted">VAR 1, VPI 2</small></td>
+                  <td class="text-center">{% if vaccination_pev.mois_9 %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+                  <td>{{ vaccination_pev.date_mois_9|date:"d/m/Y"|default:'—' }}</td>
+                </tr>
+                <tr>
+                  <td>15 mois<br><small class="text-muted">VAR 2</small></td>
+                  <td class="text-center">{% if vaccination_pev.mois_15 %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+                  <td>{{ vaccination_pev.date_mois_15|date:"d/m/Y"|default:'—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {# Détail complet dépliable #}
+          <details class="mt-2">
+            <summary class="text-primary small" style="cursor:pointer;">
+              <i class="bi bi-chevron-down"></i> Voir tous les détails
+            </summary>
+            <dl class="row mb-0 small mt-2 pt-2 border-top">
+              <dt class="col-5">Lieux multiples</dt>
+              <dd class="col-7">{% if vaccination_pev.multiple_lieu %}Oui{% else %}Non{% endif %}</dd>
+
+              <dt class="col-5">Lieu(x)</dt>
+              <dd class="col-7">{{ vaccination_pev.lieu|default:'—'|linebreaksbr }}</dd>
+
+              <dt class="col-5">Remarque</dt>
+              <dd class="col-7">{{ vaccination_pev.remarque|default:'—'|linebreaksbr }}</dd>
+
+              <dt class="col-5">Créé par</dt>
+              <dd class="col-7">{{ vaccination_pev.cree_par.nom_complet|default:'—' }}</dd>
+
+              <dt class="col-5">Créé le</dt>
+              <dd class="col-7">{{ vaccination_pev.created_at|date:"d/m/Y H:i" }}</dd>
+
+              <dt class="col-5">Modifié le</dt>
+              <dd class="col-7">{{ vaccination_pev.updated_at|date:"d/m/Y H:i" }}</dd>
+            </dl>
+          </details>
+        {% else %}
+          <p class="text-muted small mb-0">Aucun carnet PEV.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ═══════════════════════════════════════════════════════════════ #}
+  {#   ALIMENTATIONS (ForeignKey) — liste inline                    #}
+  {# ═══════════════════════════════════════════════════════════════ #}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-egg-fried me-1"></i>Alimentations ({{ alimentations|length }})</span>
+        <a class="btn btn-sm btn-primary" href="{% url 'nutrition_patient:alimentation_create' object.pk %}"><i class="bi bi-plus-lg"></i> Ajouter</a>
+      </div>
+      <div class="card-body p-0">
+        {% for a in alimentations %}
+          <div class="list-group list-group-flush border-bottom">
+            <div class="list-group-item">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div class="flex-grow-1">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <strong>{{ a.type_alimentation|default:'Alimentation' }}</strong>
+                    <span class="badge bg-secondary">{{ a.created_at|date:"d/m/Y" }}</span>
+                    {% if a.conclusion == 'normocalorique' %}<span class="badge bg-success">Normocalorique</span>
+                    {% elif a.conclusion == 'hypocalorique' %}<span class="badge bg-warning text-dark">Hypocalorique</span>
+                    {% elif a.conclusion == 'hypercalorique' %}<span class="badge bg-danger">Hypercalorique</span>{% endif %}
+                  </div>
+
+                  {# Synthèse inline #}
+                  <div class="small text-muted">
+                    {% if a.get_frequence_display %}<i class="bi bi-clock"></i> {{ a.get_frequence_display }}{% endif %}
+                    {% if a.get_appetit_display %} · Appétit : {{ a.get_appetit_display }}{% endif %}
+                  </div>
+                  {% if a.aliments %}
+                    <div class="small mt-1"><i class="bi bi-list-ul"></i> {{ a.aliments|truncatechars:120 }}</div>
+                  {% endif %}
+
+                  {# Détail complet dépliable #}
+                  <details class="mt-1">
+                    <summary class="text-primary small" style="cursor:pointer;">
+                      <i class="bi bi-chevron-down"></i> Voir tous les détails
+                    </summary>
+                    <dl class="row mb-0 small mt-2 pt-2 border-top">
+                      <dt class="col-4">Type d'alimentation</dt>
+                      <dd class="col-8">{{ a.type_alimentation|default:'—' }}</dd>
+
+                      <dt class="col-4">Aliments</dt>
+                      <dd class="col-8">{{ a.aliments|default:'—'|linebreaksbr }}</dd>
+
+                      <dt class="col-4">Description</dt>
+                      <dd class="col-8">{{ a.description|default:'—'|linebreaksbr }}</dd>
+
+                      <dt class="col-4">Fréquence</dt>
+                      <dd class="col-8">{{ a.get_frequence_display|default:'—' }}</dd>
+
+                      <dt class="col-4">Appétit</dt>
+                      <dd class="col-8">{{ a.get_appetit_display|default:'—' }}</dd>
+
+                      <dt class="col-4">Conclusion</dt>
+                      <dd class="col-8">{{ a.get_conclusion_display|default:'—' }}</dd>
+
+                      <dt class="col-4">Créé par</dt>
+                      <dd class="col-8">{{ a.cree_par.nom_complet|default:'—' }}</dd>
+
+                      <dt class="col-4">Créé le</dt>
+                      <dd class="col-8">{{ a.created_at|date:"d/m/Y H:i" }}</dd>
+
+                      <dt class="col-4">Modifié le</dt>
+                      <dd class="col-8">{{ a.updated_at|date:"d/m/Y H:i" }}</dd>
+                    </dl>
+                  </details>
+                </div>
+
+                <div class="d-flex gap-1">
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'nutrition_web:alimentation_update' a.pk %}" title="Modifier"><i class="bi bi-pencil"></i></a>
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'nutrition_patient:alimentation_delete' object.pk a.pk %}" title="Supprimer"><i class="bi bi-trash"></i></a>
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'nutrition_web:alimentation_detail' a.pk %}" title="Page détail"><i class="bi bi-eye"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="p-3">{% include "partials/_empty_state.html" with titre="Aucune alimentation" %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {# ═══════════════════════════════════════════════════════════════ #}
+  {#   VACCINATIONS HORS PEV (ForeignKey) — liste inline            #}
+  {# ═══════════════════════════════════════════════════════════════ #}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-shield-exclamation me-1"></i>Vaccinations hors PEV ({{ vaccinations_hors_pev|length }})</span>
+        <a class="btn btn-sm btn-primary" href="{% url 'nutrition_patient:vaccination_hors_pev_create' object.pk %}"><i class="bi bi-plus-lg"></i> Ajouter</a>
+      </div>
+      <div class="card-body p-0">
+        {% for v in vaccinations_hors_pev %}
+          <div class="list-group list-group-flush border-bottom">
+            <div class="list-group-item">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div class="flex-grow-1">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <strong>{{ v.vaccin }}</strong>
+                    <span class="badge bg-secondary">Dose {{ v.dose_recu }}/{{ v.dose_total_prevu }}</span>
+                    {% if v.date %}<span class="small text-muted">{{ v.date|date:"d/m/Y" }}</span>{% endif %}
+                  </div>
+
+                  {% if v.lieu %}
+                    <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ v.lieu }}</div>
+                  {% endif %}
+
+                  {# Détail complet dépliable #}
+                  <details class="mt-1">
+                    <summary class="text-primary small" style="cursor:pointer;">
+                      <i class="bi bi-chevron-down"></i> Voir tous les détails
+                    </summary>
+                    <dl class="row mb-0 small mt-2 pt-2 border-top">
+                      <dt class="col-4">Vaccin</dt>
+                      <dd class="col-8">{{ v.vaccin }}</dd>
+
+                      <dt class="col-4">Référence</dt>
+                      <dd class="col-8">{{ v.reference|default:'—' }}</dd>
+
+                      <dt class="col-4">Lieu</dt>
+                      <dd class="col-8">{{ v.lieu|default:'—' }}</dd>
+
+                      <dt class="col-4">Date</dt>
+                      <dd class="col-8">{{ v.date|date:"d/m/Y"|default:'—' }}</dd>
+
+                      <dt class="col-4">Dose reçue / prévue</dt>
+                      <dd class="col-8">{{ v.dose_recu }} / {{ v.dose_total_prevu }}</dd>
+
+                      <dt class="col-4">Indication</dt>
+                      <dd class="col-8">{{ v.indication|default:'—'|linebreaksbr }}</dd>
+
+                      <dt class="col-4">Remarque</dt>
+                      <dd class="col-8">{{ v.remarque|default:'—'|linebreaksbr }}</dd>
+
+                      <dt class="col-4">Créé par</dt>
+                      <dd class="col-8">{{ v.cree_par.nom_complet|default:'—' }}</dd>
+
+                      <dt class="col-4">Créé le</dt>
+                      <dd class="col-8">{{ v.created_at|date:"d/m/Y H:i" }}</dd>
+
+                      <dt class="col-4">Modifié le</dt>
+                      <dd class="col-8">{{ v.updated_at|date:"d/m/Y H:i" }}</dd>
+                    </dl>
+                  </details>
+                </div>
+
+                <div class="d-flex gap-1">
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'nutrition_web:vaccination_hors_pev_update' v.pk %}" title="Modifier"><i class="bi bi-pencil"></i></a>
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'nutrition_patient:vaccination_hors_pev_delete' object.pk v.pk %}" title="Supprimer"><i class="bi bi-trash"></i></a>
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'nutrition_web:vaccination_hors_pev_detail' v.pk %}" title="Page détail"><i class="bi bi-eye"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="p-3">{% include "partials/_empty_state.html" with titre="Aucune vaccination hors PEV" %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>

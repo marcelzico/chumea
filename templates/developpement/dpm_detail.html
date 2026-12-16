@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="page-title">{{ titre }}</h1>
+    <p class="text-muted small mb-0">Patient : {{ object.patient.numero_patient }} — {{ object.patient.nom_complet }} — {{ object.date_evaluation|date:"d/m/Y" }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}"><i class="bi bi-arrow-left"></i> Retour</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url url_update object.pk %}"><i class="bi bi-pencil"></i> Modifier</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url url_delete object.pk %}"><i class="bi bi-trash"></i> Supprimer</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for domaine, libelle in domaines %}
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold text-capitalize">{{ libelle }}</div>
+      <div class="card-body">
+        {% with reponses_domaine=reponses|get_item:domaine %}
+        {% for tranche, tranche_label in tranches %}
+          {% with codes=reponses_domaine|get_item:tranche %}
+          {% if codes %}
+            <p class="mb-1 fw-semibold">{{ tranche_label }}</p>
+            <ul class="mb-3 small">
+              {% for code in codes %}<li>{{ code }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+          {% endwith %}
+        {% endfor %}
+        {% if not reponses_domaine %}<p class="text-muted mb-0">—</p>{% endif %}
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header fw-semibold">Conclusion</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-3">Conclusion</dt><dd class="col-9">{{ object.get_conclusion_display|default:'—' }}</dd>
+          <dt class="col-3">Observations</dt><dd class="col-9">{{ object.observations|default:'—'|linebreaksbr }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

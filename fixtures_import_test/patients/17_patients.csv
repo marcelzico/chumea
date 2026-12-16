@@ -1,0 +1,21 @@
+numero_patient,nom,prenom,genre,date_naissance,lieu_naissance,adresse_exacte,commune_code,fokontany_code,fokontany_libre,telephone,groupe_sanguin
+,Rakoto,Jean,M,2020-03-15,Antananarivo,Lot II A 12,AMB-COM,AMB-FKT,,+261340000010,O+
+,Rabe,Marie,F,2023-07-10,Antananarivo,Lot III B 45,AMB-COM,AMB-FKT,,+261340000011,A+
+,Rasoa,Noro,F,1995-11-22,Fianarantsoa,Lot IV C 8,FIA-COM,,,+261340000012,B+
+,Randria,Soa,F,2018-01-05,Antananarivo,Ambohidrapeto Centre,AMB-COM,AMB-FKT2,,+261340000013,AB+
+,Rakoto,Paul,M,2019-04-20,Antananarivo,Ambohipo,AMB-COM,AMB-FKT3,,+261340000014,O-
+,Rabe,Lalao,F,2021-09-12,Antananarivo,Analakely,ANT-COM,ANT-FKT1,,+261340000015,inconnu
+,Razafy,Tojo,M,2017-06-30,Toamasina,Toamasina Centre,TOA-COM,TOA-FKT1,,+261340000016,A-
+,Andria,Fara,F,2022-12-01,Toliara,Toliara Centre,TOL-COM,TOL-FKT1,,+261340000017,B+
+,Rasolo,Herizo,M,2020-08-18,Antsiranana,Antsiranana Centre,ANT-D-COM,ANT-D-FKT1,,+261340000018,O+
+,Ramanana,Tahina,F,2024-02-14,Fianarantsoa,Fianarantsoa Centre,FIA-COM,FIA-FKT1,,+261340000019,AB-
+,Rakoto,Lova,F,2023-05-25,Antananarivo,Village près du lac,,,Ambohimiandra Centre,+261340000020,A+
+,Rabe,Fidy,M,2021-11-30,Antananarivo,Hameau Sud,,,Village Sud Antananarivo,+261340000021,O+
+,Randria,Miora,F,2019-03-08,Antananarivo,Lot V D 3,AMB-COM,,Ambohimiandra Centre,+261340000022,B-
+,Razafy,Tiana,M,2022-07-17,Antananarivo,Ambohidrapeto Centre,AMB-COM,AMB-FKT2,,+261340000023,O+
+,Rasoanaivo,Koto,M,2020-01-22,Antananarivo,Ambohipo,AMB-COM,AMB-FKT3,,+261340000024,A+
+,Rakotondrabe,Sitraka,F,2018-10-09,Antananarivo,Analakely,ANT-COM,ANT-FKT1,,+261340000025,B+
+,Andrianina,Hery,M,2023-12-03,Antananarivo,Isotry,ANT-COM,ANT-FKT3,,+261340000026,O-
+,Ravelo,Miora,F,2021-04-15,Antananarivo,Antanimena,ANT-COM,ANT-FKT2,,+261340000027,inconnu
+,Razafindrakoto,Tovo,M,2017-09-21,Antananarivo,Itasy,ITASY-COM,,,+261340000028,A+
+,Rasoa,Sahondra,F,2024-06-11,Antananarivo,Ambohomiandra,AMB-COM,AMB-FKT,,+261340000029,O+

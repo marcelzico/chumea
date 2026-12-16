@@ -1,0 +1,3 @@
+patient_numero,hospitalisation_ref,date_heure,type_suivi,motif,observation_ref,professionnel_username,statut
+PAT-2026-000001,,2026-06-20 10:00,consultation,Contrôle post-hospitalisation,,inf.marie,planifie
+PAT-2026-000002,,2026-06-21 14:30,telephone,Suivi téléphonique,,inf.marie,realise

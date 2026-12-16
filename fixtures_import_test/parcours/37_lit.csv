@@ -1,0 +1,7 @@
+service_code,numero_lit,statut_lit_code
+PED,101A,LIBRE
+PED,101B,LIBRE
+PED,102A,OCCUPE
+PED,102B,LIBRE
+MAT,201A,LIBRE
+NEO,301,LIBRE

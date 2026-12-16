@@ -1,0 +1,114 @@
+{% extends "observations/_base_observations.html" %}
+
+{% block title %}Saisie évolution — {{ patient }} — CHUMEA{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <!-- En-tête instance -->
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-md-3">
+          <div class="text-muted small">Patient</div>
+          <div class="fw-semibold">{{ patient }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="text-muted small">Template</div>
+          <div class="fw-semibold">{{ instance.template.nom }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="text-muted small">Hospitalisation</div>
+          <div class="fw-semibold">{{ instance.hospitalisation|default:"—" }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="text-muted small">Date</div>
+          <div class="fw-semibold">{{ instance.date_heure|date:"d/m/Y H:i" }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Appareils → temps → signes (même structure que observation_form) -->
+  {% for bloc in forms_data %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-activity me-1"></i>
+        {{ bloc.temps.appareil_instance.appareil_template.get_appareil_display }}
+        — {{ bloc.temps.temps_template.get_nom_display }}
+      </div>
+      <div class="card-body">
+
+        <div class="mb-3">
+          <label class="form-label small text-muted">Observations</label>
+          {{ bloc.observations_form.observations }}
+        </div>
+
+        {% if bloc.cocher_forms %}
+          <div class="mb-3">
+            <div class="fw-semibold small text-muted mb-2">Signes à cocher</div>
+            <div class="row g-2">
+              {% for sc, form in bloc.cocher_forms %}
+                <div class="col-md-6">
+                  <div class="d-flex align-items-center gap-2 border rounded p-2">
+                    <span class="flex-grow-1 small">{{ sc.signe_template.nom }}</span>
+                    {{ form.present }}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if bloc.completer_forms %}
+          <div class="mb-0">
+            <div class="fw-semibold small text-muted mb-2">Signes à compléter</div>
+            <div class="row g-2">
+              {% for scom, form in bloc.completer_forms %}
+                <div class="col-md-6">
+                  <label class="form-label small">
+                    {{ scom.signe_template.nom }}
+                    {% if scom.signe_template.unite %}
+                      <span class="text-muted">({{ scom.signe_template.unite }})</span>
+                    {% endif %}
+                  </label>
+                  {% for field in form %}{{ field }}{% endfor %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  {% empty %}
+    {% include "partials/_empty_state.html" with icon="clipboard-x" title="Aucun temps à saisir" text="Le template ne contient aucun appareil/temps." %}
+  {% endfor %}
+
+  <!-- Conclusion -->
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">
+      <i class="bi bi-chat-left-text me-1"></i>Conclusion
+    </div>
+    <div class="card-body">
+      <textarea name="conclusion" class="form-control" rows="3"
+                placeholder="Conclusion de l'évolution…">{{ instance.conclusion }}</textarea>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Annuler
+    </a>
+    <div class="d-flex gap-2">
+      <button type="submit" name="statut" value="en_cours" class="btn btn-outline-primary">
+        <i class="bi bi-save me-1"></i>Enregistrer (brouillon)
+      </button>
+      <button type="submit" name="statut" value="valide" class="btn btn-primary">
+        <i class="bi bi-check2-circle me-1"></i>Valider
+      </button>
+    </div>
+  </div>
+</form>
+{% endblock %}

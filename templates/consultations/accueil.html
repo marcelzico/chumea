@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Consultations — M12{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% include 'partials/_breadcrumb.html' with breadcrumb=breadcrumb %}
+  <h1 class="h3 mb-4">Consultations (M12)</h1>
+  <div class="row g-3">
+    <div class="col-md-3"><div class="card"><div class="card-body">
+      <h2 class="h5">Visites</h2>
+      <p class="display-6">{{ total_visites }}</p>
+      <a href="{% url 'consultations_web:visite_liste' %}" class="btn btn-sm btn-outline-primary">Liste</a>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body">
+      <h2 class="h5">Visites en cours</h2>
+      <p class="display-6">{{ total_visites_en_cours }}</p>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body">
+      <h2 class="h5">Suivis</h2>
+      <p class="display-6">{{ total_suivis }}</p>
+      <a href="{% url 'consultations_web:suivi_liste' %}" class="btn btn-sm btn-outline-primary">Liste</a>
+    </div></div></div>
+    <div class="col-md-3"><div class="card"><div class="card-body">
+      <h2 class="h5">Suivis planifiés</h2>
+      <p class="display-6">{{ total_suivis_planifies }}</p>
+    </div></div></div>
+  </div>
+</div>
+{% endblock %}
+

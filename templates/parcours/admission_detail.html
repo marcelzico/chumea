@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block breadcrumb %}
+  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">Admission {{ object.numero_admission }}</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    {% if peut_valider %}
+    <form method="post" action="{% url url_valider object.pk %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success" onclick="return confirm('Valider cette admission ?')">
+        <i class="bi bi-check2-circle me-1"></i>Valider
+      </button>
+    </form>
+    {% endif %}
+    <a href="{% url url_update object.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Informations</strong></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Patient</dt><dd class="col-sm-7">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+          <dt class="col-sm-5">Type</dt><dd class="col-sm-7">{{ object.get_type_admission_display }}</dd>
+          <dt class="col-sm-5">Service</dt><dd class="col-sm-7">{{ object.service.nom|default:"—" }} ({{ object.unite|default:"—" }})</dd>
+          <dt class="col-sm-5">Statut</dt><dd class="col-sm-7"><span class="badge bg-primary">{{ object.get_statut_display }}</span></dd>
+          <dt class="col-sm-5">Date admission</dt><dd class="col-sm-7">{{ object.date_heure_admission|date:"d/m/Y H:i" }}</dd>
+          <dt class="col-sm-5">Date validation</dt><dd class="col-sm-7">{{ object.date_heure_validation|date:"d/m/Y H:i"|default:"—" }}</dd>
+          <dt class="col-sm-5">Motif</dt><dd class="col-sm-7">{{ object.motif_admission|default:"—"|linebreaksbr }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Actions rapides</strong></div>
+      <div class="card-body d-grid gap-2">
+        <a href="{% url 'parcours_web:hospitalisation_create_from_admission' object.pk %}"  class="btn btn-outline-warning">
+        <i class="bi bi-hospital me-1"></i>Hospitaliser
+        </a>
+        <a href="{% url url_situation_create object.pk %}" class="btn btn-outline-info"><i class="bi bi-person-lines-fill me-1"></i>Nouvelle situation</a>
+        <a href="{% url url_sortie_create object.pk %}" class="btn btn-outline-success"><i class="bi bi-box-arrow-right me-1"></i>Enregistrer une sortie</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if observation_initiale %}
+<div class="card mb-3 border-info">
+  <div class="card-header"><strong>Observation initiale (M08)</strong></div>
+  <div class="card-body">
+    <div><strong>{{ observation_initiale.template.nom }}</strong></div>
+    <div class="text-muted small">Créée le {{ observation_initiale.date_heure|date:"d/m/Y H:i" }}</div>
+    {% if observation_initiale.conclusion %}<p class="mt-2 mb-0">{{ observation_initiale.conclusion|linebreaksbr }}</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card mb-3">
+  <div class="card-header"><strong>Hospitalisations ({{ hospitalisations|length }})</strong></div>
+  <ul class="list-group list-group-flush">
+    {% for h in hospitalisations %}
+      <li class="list-group-item d-flex justify-content-between">
+        <div>
+          <div class="fw-semibold">{{ h.service.nom|default:"—" }}</div>
+          <div class="small text-muted">{{ h.date_heure_entree|date:"d/m/Y H:i" }} → {{ h.date_heure_sortie|date:"d/m/Y H:i"|default:"…" }}</div>
+        </div>
+        <a href="{% url 'parcours_web:hospitalisation_detail' h.pk %}" class="btn btn-sm btn-outline-primary">Voir</a>
+      </li>
+    {% empty %}
+      <li class="list-group-item text-muted">Aucune hospitalisation.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><strong>Situations ({{ situations|length }})</strong></div>
+      <ul class="list-group list-group-flush">
+        {% for s in situations %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ s.get_situation_display }}</span>
+            <span class="text-muted small">{{ s.date_heure_changement|date:"d/m/Y H:i" }}</span>
+          </li>
+        {% empty %}<li class="list-group-item text-muted">Aucune.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><strong>Sorties ({{ sorties|length }})</strong></div>
+      <ul class="list-group list-group-flush">
+        {% for s in sorties %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>{{ s.get_type_sortie_display }}</span>
+            <span class="text-muted small">{{ s.date_heure|date:"d/m/Y H:i" }}</span>
+          </li>
+        {% empty %}<li class="list-group-item text-muted">Aucune.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block breadcrumb %}
+  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">Décès</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url url_import %}" class="btn btn-outline-secondary"><i class="bi bi-upload me-1"></i>Importer</a>
+    <a href="{% url url_export %}" class="btn btn-outline-secondary"><i class="bi bi-download me-1"></i>Exporter</a>
+    <a href="{% url url_create %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouveau</a>
+  </div>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-9">{{ form_recherche.q }}</div>
+  <div class="col-md-3"><button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-search me-1"></i>Rechercher</button></div>
+</form>
+{% if object_list %}
+<div class="table-responsive table-mobile">
+  <table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>Patient</th><th>Date</th><th>Cause directe</th><th>Type</th><th>Certificat</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      {% for obj in object_list %}
+      <tr>
+        <td><a href="{% url url_detail obj.pk %}" class="fw-semibold text-decoration-none">{{ obj.patient.numero_patient }}</a><div class="small text-muted">{{ obj.patient.nom_complet }}</div></td>
+        <td>{{ obj.date_heure_deces|date:"d/m/Y H:i" }}</td>
+        <td>{{ obj.cause_directe|truncatechars:60 }}</td>
+        <td>{% if obj.type_cause %}<span class="badge bg-secondary">{{ obj.get_type_cause_display }}</span>{% endif %}</td>
+        <td>{% if obj.certificat_etabli %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle text-muted"></i>{% endif %}</td>
+        <td class="text-end">
+          <a href="{% url url_detail obj.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+          <a href="{% url url_update obj.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+          <a href="{% url url_delete obj.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/_pagination.html" with page_obj=page_obj %}
+{% else %}
+{% include "partials/_empty_state.html" with message="Aucun décès enregistré." url_create=url_create %}
+{% endif %}
+{% endblock %}

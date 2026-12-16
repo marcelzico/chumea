@@ -1,0 +1,6 @@
+patient_numero,contexte,date_periode,date_approximatif,duree,traitement_recu,cree_par_email
+PAT-2026-000001,Paludisme à répétition,2023-06-15,false,3 semaines,Artéméther-Luméfantrine,admin@chumea.mg
+PAT-2026-000008,Asthme depuis l'enfance,2015-01-01,true,chronique,Salbutamol à la demande,
+PAT-2026-000012,Gastro-entérite aiguë,2024-11-20,false,5 jours,Réhydratation orale,admin@chumea.mg
+PAT-2026-000015,Anémie ferriprive,2022-03-10,true,6 mois,Fer + acide folique,
+PAT-2026-000017,Infection urinaire récidivante,2021-09-01,true,récidivante,Antibiothérapie curative,admin@chumea.mg

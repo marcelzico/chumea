@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="page-title">{{ titre }}</h1>
+  <a class="btn btn-outline-secondary" href="{% url url_retour %}"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-pencil-square me-1"></i>Informations</div>
+    <div class="card-body">
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="col-md-6">
+            <label class="form-label" for="{{ field.id_for_label }}">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}
+            </label>
+            {{ field }}
+            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+            {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  {% if inline_formset %}
+  <div class="card mb-3">
+    <div class="card-header fw-semibold">
+      <i class="bi bi-diagram-3 me-1"></i>{{ inline_titre }}
+    </div>
+    <div class="card-body">
+      {{ inline_formset.management_form }}
+      {% if inline_formset.non_form_errors %}
+        <div class="alert alert-danger">{{ inline_formset.non_form_errors }}</div>
+      {% endif %}
+      <table class="table table-sm align-middle">
+        <thead><tr>
+          {% for field in inline_formset.forms.0 %}
+            {% if field.name != 'id' and field.name != 'DELETE' %}<th>{{ field.label }}</th>{% endif %}
+          {% endfor %}
+          <th>Supprimer</th>
+        </tr></thead>
+        <tbody>
+          {% for subform in inline_formset %}
+            <tr>
+              {% for field in subform %}
+                {% if field.name == 'DELETE' %}
+                  <td>{{ field }} {{ field.errors }}</td>
+                {% elif field.name != 'id' %}
+                  <td>{{ field }}{% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}</td>
+                {% endif %}
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="text-muted small mb-0">Une ligne vide par défaut pour ajouter un nouvel élément.</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+    <a class="btn btn-outline-secondary" href="{% url url_retour %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+(function () {
+  // Map des champs à surveiller → endpoint + nom du champ cible
+  const cascades = [
+    { source: 'id_province', target: 'id_region', api: '{% url "geographie_web:api_regions" %}', param: 'province' },
+    { source: 'id_region',   target: 'id_district', api: '{% url "geographie_web:api_districts" %}', param: 'region' },
+    { source: 'id_district', target: 'id_commune',  api: '{% url "geographie_web:api_communes" %}',  param: 'district' },
+    { source: 'id_commune',  target: 'id_fokontany', api: '{% url "geographie_web:api_fokontany" %}', param: 'commune' },
+  ];
+
+  function rafraichir(source, target, api, param) {
+    const src = document.getElementById(source);
+    const tgt = document.getElementById(target);
+    if (!src || !tgt) return;
+
+    src.addEventListener('change', function () {
+      const val = src.value;
+      tgt.innerHTML = '<option value="">---------</option>';
+      if (!val) return;
+      fetch(`${api}?${param}=${encodeURIComponent(val)}`, { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(data => {
+          data.results.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = `${item.nom} (${item.code})`;
+            tgt.appendChild(opt);
+          });
+        })
+        .catch(err => console.error('Erreur cascade', err));
+    });
+  }
+
+  cascades.forEach(c => rafraichir(c.source, c.target, c.api, c.param));
+})();
+</script>
+{% endblock %}

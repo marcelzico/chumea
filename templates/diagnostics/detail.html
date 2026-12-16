@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">{{ object.libelle }}</h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a href="{% url 'diagnostics_web:diagnostic_update' object.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Patient</dt><dd class="col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+      <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ object.get_type_display }}</dd>
+      <dt class="col-sm-3">Code CIM</dt><dd class="col-sm-9"><code>{{ object.code_cim|default:"—" }}</code></dd>
+      <dt class="col-sm-3">Statut</dt><dd class="col-sm-9"><span class="badge bg-info">{{ object.get_statut_display }}</span></dd>
+      <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ object.date_diagnostic|date:"d/m/Y H:i" }}</dd>
+      <dt class="col-sm-3">Auteur</dt><dd class="col-sm-9">{{ object.id_auteur.get_full_name|default:"—" }}</dd>
+      {% if object.observation %}
+        <dt class="col-sm-3">Observation liée</dt>
+        <dd class="col-sm-9">{{ object.observation.template.nom }} — {{ object.observation.date_heure|date:"d/m/Y H:i" }}</dd>
+      {% endif %}
+      {% if object.problem_libelle %}
+        <dt class="col-sm-3">Problème (libre)</dt><dd class="col-sm-9">{{ object.problem_libelle }}</dd>
+      {% endif %}
+    </dl>
+  </div>
+</div>
+{% endblock %}

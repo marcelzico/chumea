@@ -1,0 +1,4 @@
+prescription_id,type,nom,forme_galenique,dosage,administration_route,frequence,duree,quantite,administre
+,,medicament,Artéméther-Luméfantrine,comprime,20/120 mg,orale,2x/j,3 jours,6 comprimés,false
+,,medicament,Paracétamol,comprime,500 mg,orale,3x/j,5 jours,15 comprimés,false
+,,medicament,Ceftriaxone,injectable,1 g,iv,1x/j,7 jours,7 flacons,false

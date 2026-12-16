@@ -1,0 +1,6 @@
+patient_numero,pathologie,traitement,medecin_traitant,connu_depuis,observations,cree_par_email
+PAT-2026-000001,Diabète type 2,Metformine 1000 mg x2/j,Dr Rakoto,2018-01-01,Équilibré sous traitement,admin@chumea.mg
+PAT-2026-000004,HTA essentielle,Amlodipine 5 mg/j,Dr Rasoanaivo,2019-06-15,Contrôle tensionnel annuel,
+PAT-2026-000006,Asthme persistant modéré,Salmétérol/Fluticasone,Dr Andriamalala,2015-03-01,Plan d'action remis,admin@chumea.mg
+PAT-2026-000009,Insuffisance rénale chronique stade 3,Régime pauvre en protéines,Dr Randrianasolo,2021-11-20,Suivi néphrologique,admin@chumea.mg
+PAT-2026-000007,Épilepsie généralisée,Valproate de sodium,Dr Rakotondrabe,2017-04-10,Aucune crise depuis 2 ans,

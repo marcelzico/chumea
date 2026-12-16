@@ -1,0 +1,6 @@
+patient_numero,rang_fratrie,etat_sante_ascendant_maternel,etat_sante_ascendant_paternel,etat_sante_collateraux,tares_familiales,cree_par_email
+PAT-2026-000001,2e,Mère hypertendue et diabétique,Père décédé d'un AVC,Frère asthmatique,diabete;hypertension;asthme,admin@chumea.mg
+PAT-2026-000001,aîné,Aucun antécédent notable,Père en bonne santé,Sœur drépanocytaire,drepanocytose,
+PAT-2026-000002,3e,Mère épileptique,Père obèse,Frère autiste,epilepsie;obesite,admin@chumea.mg
+PAT-2026-000003,jumelle,Mère diabétique,Père diabétique,Jumelle diabétique,diabete,admin@chumea.mg
+PAT-2026-000004,1er,Aucun antécédent,Aucun antécédent,Aucun antécédent,,admin@chumea.mg

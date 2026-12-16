@@ -1,0 +1,14 @@
+code,nom,description,actif
+patients,Patients,Gestion des patients,true
+admission,Admission,Admission et file d'attente,true
+consultation,Consultation,Actes de consultation,true
+mesures,Mesures,Constantes et mesures,true
+vaccination,Vaccination,Suivi vaccinal,true
+maternite,Maternité,Suivi grossesse et accouchement,true
+laboratoire,Laboratoire,Prélèvements et résultats,false
+pharmacie,Pharmacie,Stock et dispensation,false
+facturation,Facturation,Caisse et factures,false
+referentiels,Référentiels,Référentiels du socle,true
+utilisateurs,Utilisateurs,Gestion des comptes,true
+geographie,Géographie,Hiérarchie administrative,true
+permissions,Permissions,Matrice de droits,true

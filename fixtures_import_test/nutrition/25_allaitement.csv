@@ -1,0 +1,4 @@
+patient_numero,type_allaitement,age_allaitement_maternel_exclusif,frequence_allaitement,age_diversification,aliment_diversification,age_sevrage,remarque
+PAT-2026-000001,maternel_exclusif,6,5_6,6,Bouillie de riz; purée de carottes,24,
+PAT-2026-000002,mixte,4,3_4,6,Purée de légumes; viande hachée,18,Légère difficulté de succion au début
+PAT-2026-000003,artificiel,,variable,6,Lait infantile 2ème âge,12,

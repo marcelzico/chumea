@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — Importer — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">Importer — {{ titre }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-md-6"><label class="form-label">{{ form.fichier.label }}</label>{{ form.fichier }}<div class="form-text">{{ form.fichier.help_text }}</div></div>
+        <div class="col-12 col-md-6"><label class="form-label">{{ form.mode.label }}</label>{{ form.mode }}</div>
+      </div>
+      <div class="mt-3">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-upload"></i> Lancer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header fw-semibold">Colonnes attendues</div>
+  <div class="card-body">
+    <p class="small text-muted mb-2">Exemple de ligne :</p>
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered mb-0">
+        <thead class="table-light">
+          <tr>{% for c in colonnes_exemple %}<th>{{ c }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          <tr>{% for v in exemple_ligne %}<td><code>{{ v }}</code></td>{% endfor %}</tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if rapport %}
+<div class="card">
+  <div class="card-header fw-semibold">
+    Résultat — {{ rapport.nb_valides }} valide(s) / {{ rapport.nb_invalides }} invalide(s) sur {{ rapport.total }}
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>#</th><th>Statut</th><th>Erreurs</th></tr></thead>
+        <tbody>
+          {% for l in rapport.lignes %}
+          <tr>
+            <td>{{ l.index }}</td>
+            <td>{% if l.valide %}<span class="badge bg-success">OK</span>{% else %}<span class="badge bg-danger">Erreur</span>{% endif %}</td>
+            <td>{% for e in l.erreurs %}<div class="text-danger small">{{ e }}</div>{% empty %}—{% endfor %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+

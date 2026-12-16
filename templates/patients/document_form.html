@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url_retour patient.pk %}?onglet=documents"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="col-12 {% if field.name == 'description' %}col-md-12{% else %}col-md-6{% endif %}">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+  <a class="btn btn-outline-secondary" href="{% url_retour patient.pk %}?onglet=documents">Annuler</a>
+</form>
+{% endblock %}

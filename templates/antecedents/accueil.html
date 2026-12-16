@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="h3 mb-4">{{ titre_page }}</h1>
+
+<div class="row g-3">
+  <div class="col-12 col-md-6 col-lg-4">
+    <a class="card h-100 text-decoration-none shadow-sm" href="{% url 'antecedents_web:medical_liste' %}">
+      <div class="card-body">
+        <h5 class="card-title">Antécédents médicaux</h5>
+        <p class="display-6 mb-0">{{ stats.medical }}</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-12 col-md-6 col-lg-4">
+    <a class="card h-100 text-decoration-none shadow-sm" href="{% url 'antecedents_web:chirurgical_liste' %}">
+      <div class="card-body">
+        <h5 class="card-title">Antécédents chirurgicaux</h5>
+        <p class="display-6 mb-0">{{ stats.chirurgical }}</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-12 col-md-6 col-lg-4">
+    <a class="card h-100 text-decoration-none shadow-sm" href="{% url 'antecedents_web:familial_liste' %}">
+      <div class="card-body">
+        <h5 class="card-title">Antécédents familiaux</h5>
+        <p class="display-6 mb-0">{{ stats.familial }}</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-12 col-md-6 col-lg-4">
+    <a class="card h-100 text-decoration-none shadow-sm" href="{% url 'antecedents_web:maladie_chronique_liste' %}">
+      <div class="card-body">
+        <h5 class="card-title">Maladies chroniques</h5>
+        <p class="display-6 mb-0">{{ stats.maladie_chronique }}</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-12 col-md-6 col-lg-4">
+    <a class="card h-100 text-decoration-none shadow-sm" href="{% url 'antecedents_web:allergie_liste' %}">
+      <div class="card-body">
+        <h5 class="card-title">Allergies</h5>
+        <p class="display-6 mb-0">{{ stats.allergie }}</p>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

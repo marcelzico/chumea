@@ -1,0 +1,5 @@
+patient_numero,problem_libelle,type,libelle,code_cim,date_diagnostic,statut
+PAT-2026-000001,Fièvre prolongée,principal,Paludisme,B54,2026-03-15 10:30,confirme
+PAT-2026-000001,,secondaire,Anémie,D64,2026-03-15 10:35,presomption
+PAT-2026-000002,,principal,Fièvre typhoïde,A01,2026-03-15 11:00,confirme
+PAT-2026-000002,Convulsions,differentiel,Neuropaludisme,B50,2026-03-15 11:15,en_attente

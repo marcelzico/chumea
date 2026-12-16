@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load obstetrique_extras %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-person me-1"></i>Identification</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-8"><label class="form-label">{{ form.patient.label }} <span class="text-danger">*</span></label>{{ form.patient }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-clipboard-pulse me-1"></i>Antécédents obstétricaux</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.gravida.label }}</label>{{ form.gravida }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.parite.label }}</label>{{ form.parite }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.avortement.label }}</label>{{ form.avortement }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.nombre_enfant.label }}</label>{{ form.nombre_enfant }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-calendar-heart me-1"></i>CPN</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.cpn_debut.label }}</label>{{ form.cpn_debut }}</div>
+        <div class="col-6 col-md-3 d-flex align-items-end"><div class="form-check">{{ form.cpn_debut_approximative }}<label class="form-check-label small">{{ form.cpn_debut_approximative.label }}</label></div></div>
+        <div class="col-6 col-md-2"><label class="form-label">{{ form.cpn_nombre.label }}</label>{{ form.cpn_nombre }}</div>
+        <div class="col-6 col-md-2"><label class="form-label">{{ form.cpn_rythme.label }}</label>{{ form.cpn_rythme }}</div>
+        <div class="col-6 col-md-2"><label class="form-label">{{ form.cpn_lieu.label }}</label>{{ form.cpn_lieu }}</div>
+        <div class="col-6 col-md-2"><label class="form-label">{{ form.vat_nombre.label }}</label>{{ form.vat_nombre }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-droplet me-1"></i>Sérologies</div>
+    <div class="card-body">
+      {{ form.serologie_faite }}
+      {{ form.serologie_resultat }}
+      <p class="small text-muted mb-2">Cocher les sérologies réalisées et renseigner leur résultat.</p>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead class="table-light"><tr><th>Item</th><th class="text-center">Fait</th><th>Résultat</th></tr></thead>
+          <tbody>
+            {% for code, label in serologie_items %}
+            <tr>
+              <td>{{ label }}</td>
+              <td class="text-center">
+                <input type="checkbox" class="form-check-input" name="serologie_faite_{{ code }}"
+                       {% if serologie_faite_data|get_item:code %}checked{% endif %}>
+              </td>
+              <td>
+                <select class="form-select form-select-sm" name="serologie_resultat_{{ code }}">
+                  <option value="">—</option>
+                  {% for v, lbl in serologie_resultat_choices %}
+                  <option value="{{ v }}" {% if serologie_resultat_data|get_item:code == v %}selected{% endif %}>{{ lbl }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-image me-1"></i>Échographie</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.echographie_nombre.label }}</label>{{ form.echographie_nombre }}</div>
+        <div class="col-12"><label class="form-label">{{ form.echographie_resultat.label }}</label>{{ form.echographie_resultat }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-bandaid me-1"></i>Pathologies & leucorrhées</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label">{{ form.pathologie_grossesse.label }}</label>{{ form.pathologie_grossesse }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.leucorrhee_couleur.label }}</label>{{ form.leucorrhee_couleur }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.leucorrhee_odeur.label }}</label>{{ form.leucorrhee_odeur }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.leucorrhee_quantite.label }}</label>{{ form.leucorrhee_quantite }}</div>
+        <div class="col-6 col-md-3 d-flex align-items-end"><div class="form-check">{{ form.leucorrhee_traitee }}<label class="form-check-label small">{{ form.leucorrhee_traitee.label }}</label></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-capsule me-1"></i>FAF & prises</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-3 d-flex align-items-end"><div class="form-check">{{ form.prise_faf }}<label class="form-check-label small">{{ form.prise_faf.label }}</label></div></div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.duree_faf_mois.label }}</label>{{ form.duree_faf_mois }}</div>
+        <div class="col-6 col-md-2 d-flex align-items-end"><div class="form-check">{{ form.prise_tabac }}<label class="form-check-label small">{{ form.prise_tabac.label }}</label></div></div>
+        <div class="col-6 col-md-2 d-flex align-items-end"><div class="form-check">{{ form.prise_alcool }}<label class="form-check-label small">{{ form.prise_alcool.label }}</label></div></div>
+        <div class="col-6 col-md-2 d-flex align-items-end"><div class="form-check">{{ form.prise_decoction }}<label class="form-check-label small">{{ form.prise_decoction.label }}</label></div></div>
+        <div class="col-12"><label class="form-label">{{ form.prise_medicament.label }}</label>{{ form.prise_medicament }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-journal-medical me-1"></i>Notes</div>
+    <div class="card-body">{{ form.note_grossesse }}</div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold">
+      <label class="form-label">{{ form.conclusion.label }}</label>
+      {{ form.conclusion }}
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+    <a class="btn btn-outline-secondary" href="{{ url_retour }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

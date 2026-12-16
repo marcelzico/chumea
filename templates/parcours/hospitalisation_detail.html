@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block breadcrumb %}
+  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">Hospitalisation — {{ object.patient.nom_complet }}</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    {% if est_active %}
+    <form method="post" action="{% url url_sortir object.pk %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-warning" onclick="return confirm('Clôturer l\\'hospitalisation ? Le lit sera libéré.')">
+        <i class="bi bi-box-arrow-right me-1"></i>Sortir
+      </button>
+    </form>
+    {% endif %}
+    <a href="{% url url_update object.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Informations</strong></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Patient</dt><dd class="col-sm-7">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+          <dt class="col-sm-5">Admission</dt><dd class="col-sm-7"><a href="{% url 'parcours_web:admission_detail' object.admission.pk %}">{{ object.admission.numero_admission }}</a></dd>
+          <dt class="col-sm-5">Service</dt><dd class="col-sm-7">{{ object.service.nom|default:"—" }}</dd>
+          <dt class="col-sm-5">Chambre / unité</dt><dd class="col-sm-7">{{ object.chambre.numero|default:"—" }} / {{ object.unite|default:"—" }}</dd>
+          <dt class="col-sm-5">Entrée</dt><dd class="col-sm-7">{{ object.date_heure_entree|date:"d/m/Y H:i" }}</dd>
+          <dt class="col-sm-5">Sortie</dt><dd class="col-sm-7">{{ object.date_heure_sortie|date:"d/m/Y H:i"|default:"—" }}</dd>
+          <dt class="col-sm-5">Durée</dt><dd class="col-sm-7">{{ object.duree_sejour }}</dd>
+          <dt class="col-sm-5">Motif</dt><dd class="col-sm-7">{{ object.motif_hospitalisation|default:"—"|linebreaksbr }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Actions</strong></div>
+      <div class="card-body d-grid gap-2">
+        <a href="{% url url_affectation_create object.pk %}" class="btn btn-outline-primary"><i class="bi bi-bed me-1"></i>Affecter un lit</a>
+        <a href="{% url url_mouvement_create object.pk %}" class="btn btn-outline-info"><i class="bi bi-arrow-left-right me-1"></i>Nouveau mouvement</a>
+        <a href="{% url url_etape_create object.pk %}" class="btn btn-outline-secondary"><i class="bi bi-list-ol me-1"></i>Nouvelle étape PEC</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><strong>Affectations de lit ({{ affectations|length }})</strong></div>
+      <ul class="list-group list-group-flush">
+        {% for a in affectations %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ a.lit.numero_lit|default:"—" }}</div>
+              <div class="small text-muted">{{ a.date_heure_affectation|date:"d/m/Y H:i" }} → {{ a.date_heure_liberation|date:"d/m/Y H:i"|default:"…" }}</div>
+            </div>
+            {% if not a.date_heure_liberation %}
+              <form method="post" action="{% url 'parcours_web:affectation_liberer' a.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-warning">Libérer</button>
+              </form>
+            {% endif %}
+          </li>
+        {% empty %}<li class="list-group-item text-muted">Aucune affectation.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><strong>Mouvements ({{ mouvements|length }})</strong></div>
+      <ul class="list-group list-group-flush">
+        {% for m in mouvements %}
+          <li class="list-group-item">
+            <div class="fw-semibold">{{ m.get_type_mouvement_display }}</div>
+            <div class="small text-muted">{{ m.date_heure|date:"d/m/Y H:i" }}</div>
+          </li>
+        {% empty %}<li class="list-group-item text-muted">Aucun mouvement.</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><strong>Étapes PEC ({{ etapes|length }})</strong></div>
+  <ul class="list-group list-group-flush">
+    {% for e in etapes %}
+      <li class="list-group-item d-flex justify-content-between">
+        <div>
+          <div class="fw-semibold">{{ e.get_type_etape_display }}</div>
+          <div class="small text-muted">{{ e.service.nom|default:"—" }}</div>
+        </div>
+        <div class="text-end small">
+          {{ e.date_heure_debut|date:"d/m/Y H:i" }} → {{ e.date_heure_fin|date:"d/m/Y H:i"|default:"…" }}
+          {% if e.delai_minutes %}<div class="badge bg-secondary">{{ e.delai_minutes }} min</div>{% endif %}
+        </div>
+      </li>
+    {% empty %}<li class="list-group-item text-muted">Aucune étape.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

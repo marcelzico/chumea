@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Sortie — {{ object.patient.nom_complet }}</h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a href="{% url 'parcours_web:sortie_update' object.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Patient</dt><dd class="col-sm-8">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+      <dt class="col-sm-4">Type de sortie</dt><dd class="col-sm-8">{{ object.get_type_sortie_display }}</dd>
+      <dt class="col-sm-4">Date</dt><dd class="col-sm-8">{{ object.date_heure|date:"d/m/Y H:i" }}</dd>
+      <dt class="col-sm-4">Médecin</dt><dd class="col-sm-8">{{ object.id_medecin.get_full_name|default:"—" }}</dd>
+      <dt class="col-sm-4">Motif</dt><dd class="col-sm-8">{{ object.motif|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-4">Note</dt><dd class="col-sm-8">{{ object.note|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-4">Diagnostic</dt><dd class="col-sm-8">{{ object.diagnostic|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-4">Engagement</dt><dd class="col-sm-8">{{ object.engagement|default:"—"|linebreaksbr }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

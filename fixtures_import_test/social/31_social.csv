@@ -1,0 +1,3 @@
+patient_numero,nom_mere,age_mere,profession_mere,education_mere,mere_vivant,nom_pere,age_pere,profession_pere,education_pere,pere_vivant,statut_marital,type_maison,nombre_chambres,nombre_personnes,cuisine_dehors,eau,eau_traitee,toilette,eclairage,combustible,niveau_social,observations
+PAT-2026-000001,Rasoanaivo,28,Ménagère,lycee,true,Rakoto,32,Chauffeur,college,true,marie,brique_entier,2,5,true,borne,true,wc_latrine,electricite,charbon,moyen,
+PAT-2026-000002,Randria,22,Étudiante,superieur,true,Rabe,25,Commerçant,lycee,true,concubin,beton,3,4,false,robinet,true,wc_chasse,electricite,gaz,eleve,

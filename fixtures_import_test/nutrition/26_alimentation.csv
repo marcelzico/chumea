@@ -1,0 +1,4 @@
+patient_numero,type_alimentation,aliments,description,frequence,appetit,conclusion
+PAT-2026-000001,Diversifiée,"Riz, légumes, viande hachée",Bon appétit général,3_4,normal,normocalorique
+PAT-2026-000002,Diversifiée,"Purée de légumes, lait infantile",Reflux fréquent,5_6,diminue,hypocalorique
+PAT-2026-000003,Solide,"Riz, haricots, poisson",Alimentation équilibrée,3_4,normal,normocalorique

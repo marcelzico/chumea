@@ -1,0 +1,7 @@
+code,libelle,description
+medecin,Médecin,Personnel médical diplômé
+infirmier,Infirmier(ère),Personnel soignant
+administrateur,Administrateur,Gestion du système
+stagiaire,Stagiaire,En stage dans l'établissement
+etudiant,Étudiant,Étudiant en médecine ou paramédical
+responsable_service,Responsable de service,Chef de service

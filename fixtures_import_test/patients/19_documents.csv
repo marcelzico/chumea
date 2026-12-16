@@ -1,0 +1,6 @@
+patient_numero,titre,contexte,statut,description
+PAT-2026-000001,Acte de naissance,admission,valide,
+PAT-2026-000002,Acte de naissance,admission,valide,
+PAT-2026-000004,Carnet de santé,consultation,valide,
+PAT-2026-000007,Acte de naissance,admission,valide,
+PAT-2026-000011,Acte de naissance,admission,brouillon,En attente de vérification

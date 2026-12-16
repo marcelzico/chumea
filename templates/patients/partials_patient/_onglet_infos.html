@@ -1,0 +1,21 @@
+{# ===== ONGLET : infos ===== #}
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-5 col-sm-3">Nom complet</dt><dd class="col-7 col-sm-9">{{ object.nom_complet }}</dd>
+      <dt class="col-5 col-sm-3">Genre</dt><dd class="col-7 col-sm-9">{{ object.get_genre_display }}</dd>
+      <dt class="col-5 col-sm-3">Date de naissance</dt><dd class="col-7 col-sm-9">{{ object.date_naissance|date:"d/m/Y" }} ({{ object.age }} ans)</dd>
+      <dt class="col-5 col-sm-3">Lieu de naissance</dt><dd class="col-7 col-sm-9">{{ object.lieu_naissance|default:'—' }}</dd>
+      <dt class="col-5 col-sm-3">Adresse</dt><dd class="col-7 col-sm-9">{{ object.adresse_exacte|default:'—' }}</dd>
+      <dt class="col-5 col-sm-3">Commune</dt><dd class="col-7 col-sm-9">{{ object.commune.nom|default:'—' }}</dd>
+      <dt class="col-5 col-sm-3">Fokontany</dt>
+      <dd class="col-7 col-sm-9">
+        {% if object.fokontany %}{{ object.fokontany.nom }}
+        {% elif object.fokontany_libre %}<span class="badge bg-warning text-dark">{{ object.fokontany_libre }}</span> <small class="text-muted">(saisie libre)</small>
+        {% else %}—{% endif %}
+      </dd>
+      <dt class="col-5 col-sm-3">Téléphone</dt><dd class="col-7 col-sm-9">{{ object.telephone|default:'—' }}</dd>
+      <dt class="col-5 col-sm-3">Groupe sanguin</dt><dd class="col-7 col-sm-9">{{ object.get_groupe_sanguin_display }}</dd>
+    </dl>
+  </div>
+</div>

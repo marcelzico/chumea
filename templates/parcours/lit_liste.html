@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Lits — CHUMEA{% endblock %}
+{% block breadcrumb %}
+  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">Lits</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url url_import %}" class="btn btn-outline-secondary"><i class="bi bi-upload me-1"></i>Importer</a>
+    <a href="{% url url_export %}" class="btn btn-outline-secondary"><i class="bi bi-download me-1"></i>Exporter</a>
+    <a href="{% url url_create %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouveau</a>
+  </div>
+</div>
+
+{% if object_list %}
+<div class="table-responsive table-mobile">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Service</th>
+        <th>Chambre</th>
+        <th>Lit</th>
+        <th>Statut</th>
+        <th>Patient affecté</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for obj in object_list %}
+      <tr>
+        <td>{{ obj.service.nom }}</td>
+        <td>{{ obj.chambre.numero|default:"—" }}</td>
+        <td class="fw-semibold">{{ obj.numero_lit }}</td>
+        <td>
+          {% if obj.statut.statut == 'libre' %}<span class="badge bg-success">{{ obj.statut.libelle|default:"Libre" }}</span>
+          {% elif obj.statut.statut == 'occupe' %}<span class="badge bg-danger">{{ obj.statut.libelle|default:"Occupé" }}</span>
+          {% else %}<span class="badge bg-secondary">{{ obj.statut.libelle|default:"—" }}</span>{% endif %}
+        </td>
+        <td>{{ obj.patient_affecte.nom_complet|default:"—" }}</td>
+        <td class="text-end">
+          <a href="{% url url_update obj.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+          <a href="{% url url_delete obj.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/_pagination.html" with page_obj=page_obj %}
+{% else %}
+{% include "partials/_empty_state.html" with message="Aucun lit enregistré." url_create=url_create %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ titre|default:"Mouvement patient" }} — CHUMEA{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ titre|default:"Nouveau mouvement patient" }}</h1>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-header"><strong>Mouvement</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-6"><label class="form-label">{{ form.hospitalisation.label }} *</label>{{ form.hospitalisation }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.type_mouvement.label }} *</label>{{ form.type_mouvement }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.date_heure.label }} *</label>{{ form.date_heure }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.id_utilisateur.label }}</label>{{ form.id_utilisateur }}</div>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header"><strong>Ancien emplacement</strong></div>
+        <div class="card-body row g-3">
+          <div class="col-12"><label class="form-label">{{ form.ancien_service.label }}</label>{{ form.ancien_service }}</div>
+          <div class="col-12"><label class="form-label">{{ form.ancienne_unite.label }}</label>{{ form.ancienne_unite }}</div>
+          <div class="col-12"><label class="form-label">{{ form.ancienne_chambre.label }}</label>{{ form.ancienne_chambre }}</div>
+          <div class="col-12"><label class="form-label">{{ form.ancien_lit.label }}</label>{{ form.ancien_lit }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header"><strong>Nouvel emplacement</strong></div>
+        <div class="card-body row g-3">
+          <div class="col-12"><label class="form-label">{{ form.nouveau_service.label }}</label>{{ form.nouveau_service }}</div>
+          <div class="col-12"><label class="form-label">{{ form.nouvelle_unite.label }}</label>{{ form.nouvelle_unite }}</div>
+          <div class="col-12"><label class="form-label">{{ form.nouvelle_chambre.label }}</label>{{ form.nouvelle_chambre }}</div>
+          <div class="col-12"><label class="form-label">{{ form.nouveau_lit.label }}</label>{{ form.nouveau_lit }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12"><label class="form-label">{{ form.motif.label }}</label>{{ form.motif }}</div>
+  </div>
+  <div class="d-flex justify-content-end gap-2 mt-3">
+    <a href="{{ url_retour|default:'#' }}" class="btn btn-outline-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Nutrition & Vaccination — CHUMEA{% endblock %}
+{% block content %}
+<h1 class="page-title mb-4">Nutrition & Vaccination</h1>
+<div class="row g-3 card-stats">
+  <div class="col-6 col-md-3">
+    <a href="{% url 'nutrition_web:allaitement_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-droplet me-1"></i>Allaitements</div>
+      <div class="display-6">{{ total_allaitements }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'nutrition_web:alimentation_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-egg-fried me-1"></i>Alimentations</div>
+      <div class="display-6">{{ total_alimentations }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'nutrition_web:vaccination_pev_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-shield-plus me-1"></i>Vaccinations PEV</div>
+      <div class="display-6">{{ total_vaccinations_pev }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'nutrition_web:vaccination_hors_pev_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-shield-exclamation me-1"></i>Hors PEV</div>
+      <div class="display-6">{{ total_vaccinations_hors_pev }}</div>
+    </a>
+  </div>
+</div>
+{% endblock %}

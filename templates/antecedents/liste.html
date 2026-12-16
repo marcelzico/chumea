@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ titre_page }}</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url url_import %}" class="btn btn-outline-secondary btn-sm">Importer</a>
+    <a href="{% url url_export %}" class="btn btn-outline-secondary btn-sm">Exporter</a>
+    <a href="{% url url_create %}" class="btn btn-primary btn-sm">+ Nouveau</a>
+  </div>
+</div>
+
+<form method="get" class="mb-3">
+  <div class="input-group">
+    {{ search.q }}
+    <button class="btn btn-outline-secondary" type="submit">Rechercher</button>
+  </div>
+</form>
+
+{# Desktop : table #}
+<div class="table-responsive d-none d-md-block">
+  <table class="table table-striped align-middle table-mobile">
+    <thead>
+      <tr>
+        <th>Patient</th>
+        <th>Détail</th>
+        <th>Créé par</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for objet in objets %}
+      <tr>
+        <td>{{ objet.patient.numero_patient }} — {{ objet.patient.nom_complet }}</td>
+        <td>{{ objet }}</td>
+        <td>{{ objet.cree_par|default:"—" }}</td>
+        <td class="text-end">
+          <a href="{% url url_detail objet.pk %}" class="btn btn-sm btn-outline-primary">Détail</a>
+          <a href="{% url url_update objet.pk %}" class="btn btn-sm btn-outline-secondary">Éditer</a>
+          <a href="{% url url_delete objet.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4">{% include "partials/_empty_state.html" %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{# Mobile : cards #}
+<div class="d-md-none cards-mobile">
+  {% for objet in objets %}
+  <div class="card mb-2">
+    <div class="card-body">
+      <h6 class="card-title mb-1">{{ objet }}</h6>
+      <p class="small text-muted mb-1">
+        {{ objet.patient.numero_patient }} — {{ objet.patient.nom_complet }}
+      </p>
+      <p class="small text-muted mb-2">Créé par : {{ objet.cree_par|default:"—" }}</p>
+      <div class="d-flex gap-2">
+        <a href="{% url url_detail objet.pk %}" class="btn btn-sm btn-outline-primary">Détail</a>
+        <a href="{% url url_update objet.pk %}" class="btn btn-sm btn-outline-secondary">Éditer</a>
+        <a href="{% url url_delete objet.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  {% include "partials/_empty_state.html" %}
+  {% endfor %}
+</div>
+{% endblock %}

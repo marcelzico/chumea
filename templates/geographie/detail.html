@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="page-title">{{ titre }}</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url url_retour %}"><i class="bi bi-arrow-left"></i> Retour</a>
+    <a class="btn btn-outline-primary" href="{% url url_update object.pk %}"><i class="bi bi-pencil"></i> Éditer</a>
+    <a class="btn btn-outline-danger" href="{% url url_delete object.pk %}"><i class="bi bi-trash"></i> Supprimer</a>
+  </div>
+</div>
+<div class="card mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Code</dt><dd class="col-sm-9">{{ object.code }}</dd>
+      <dt class="col-sm-3">Nom</dt><dd class="col-sm-9">{{ object.nom }}</dd>
+      {% if object.province %}<dt class="col-sm-3">Province</dt><dd class="col-sm-9">{{ object.province.nom }}</dd>{% endif %}
+      {% if object.region %}<dt class="col-sm-3">Région</dt><dd class="col-sm-9">{{ object.region.nom }}</dd>{% endif %}
+      {% if object.district %}<dt class="col-sm-3">District</dt><dd class="col-sm-9">{{ object.district.nom }}</dd>{% endif %}
+      {% if object.commune %}<dt class="col-sm-3">Commune</dt><dd class="col-sm-9">{{ object.commune.nom }}</dd>{% endif %}
+    </dl>
+  </div>
+</div>
+{% if regions %}
+<div class="card">
+  <div class="card-header fw-semibold">Régions ({{ regions|length }})</div>
+  <ul class="list-group list-group-flush">
+    {% for r in regions %}
+    <li class="list-group-item d-flex justify-content-between">
+      <span>{{ r.nom }} <span class="text-muted small">({{ r.code }})</span></span>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'geographie_web:region_detail' r.pk %}">Détail</a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

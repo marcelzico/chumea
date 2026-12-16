@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Permissions — CHUMEA{% endblock %}
+{% block content %}
+<h1 class="page-title mb-4">Permissions</h1>
+
+<div class="row g-3 card-stats">
+  <div class="col-12 col-md-4">
+    <a href="{% url 'permissions_web:droit_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-shield-check me-1"></i>Droits d'accès</div>
+      <div class="display-6">{{ total_droits }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4">
+    <a href="{% url 'permissions_web:droit_liste' %}?q=" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-check-circle me-1"></i>Autorisés</div>
+      <div class="display-6">{{ total_autorises }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4">
+    <a href="{% url 'permissions_web:droit_liste' %}?q=" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-x-circle me-1"></i>Refusés</div>
+      <div class="display-6">{{ total_refuses }}</div>
+    </a>
+  </div>
+</div>
+{% endblock %}

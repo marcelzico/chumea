@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ titre_page|default:"Observations" }} — CHUMEA{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        rel="stylesheet">
+  <style>
+    /* Table desktop → cards mobile (convention socle) */
+    @media (max-width: 767.98px) {
+      .table-mobile { display: none; }
+      .cards-mobile { display: block; }
+    }
+    @media (min-width: 768px) {
+      .table-mobile { display: block; }
+      .cards-mobile { display: none; }
+    }
+    .card-mobile-item { margin-bottom: .75rem; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-light">
+
+<!-- Barre supérieure -->
+<nav class="navbar navbar-light bg-white border-bottom sticky-top">
+  <div class="container-fluid">
+    <button class="btn btn-outline-secondary btn-sm me-2" type="button"
+            data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"
+            aria-controls="sidebarMenu" aria-label="Menu">
+      <i class="bi bi-list"></i>
+    </button>
+    <span class="navbar-brand mb-0 h1">
+      <i class="bi bi-clipboard-pulse me-1"></i>Observations & Évolutions
+    </span>
+    <div class="ms-auto d-flex gap-2">
+      {% if url_liste %}
+        <a href="{% url url_liste %}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-list-ul me-1"></i>Liste
+        </a>
+      {% endif %}
+      {% if url_retour %}
+        <a href="{{ url_retour }}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-arrow-left me-1"></i>Retour
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{% include "partials/_sidebar.html" %}
+
+<main class="container-fluid py-4">
+  <!-- Breadcrumb -->
+  {% include "partials/_breadcrumb.html" %}
+
+  <!-- Titre -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h4 mb-0">{{ titre_page|default:"Observations" }}</h1>
+    {% block actions %}{% endblock %}
+  </div>
+
+  <!-- Messages / toasts -->
+  {% if messages %}
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1080">
+      {% for message in messages %}
+        <div class="toast align-items-center text-bg-{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %} border-0 show"
+             role="alert" aria-live="assertive" aria-atomic="true">
+          <div class="d-flex">
+            <div class="toast-body">{{ message }}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast" aria-label="Fermer"></button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Auto-init toasts
+  document.querySelectorAll('.toast').forEach(el => {
+    if (window.bootstrap && bootstrap.Toast) new bootstrap.Toast(el).show();
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

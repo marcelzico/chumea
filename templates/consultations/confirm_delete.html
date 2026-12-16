@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% include 'partials/_breadcrumb.html' with breadcrumb=breadcrumb %}
+  <h1 class="h3 mb-4">{{ titre }}</h1>
+  <p>Confirmez-vous la suppression de « {{ object }} » ?</p>
+  {% if warning_extra %}<p class="text-warning">{{ warning_extra }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Supprimer</button>
+    <a href="{{ url_retour }}" class="btn btn-secondary">Annuler</a>
+  </form>
+</div>
+{% endblock %}
+

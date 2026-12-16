@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Référentiels — CHUMEA{% endblock %}
+{% block content %}
+<h1 class="page-title mb-4">Référentiels</h1>
+
+<div class="row g-3 card-stats">
+  <div class="col-6 col-md-4 col-lg-3">
+    <a href="{% url 'referentiels_web:hopital_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-hospital me-1"></i>Hôpitaux</div>
+      <div class="display-6">{{ total_hopitaux }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-lg-3">
+    <a href="{% url 'referentiels_web:service_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-diagram-3 me-1"></i>Services</div>
+      <div class="display-6">{{ total_services }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-lg-3">
+    <a href="{% url 'referentiels_web:chambre_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-door-closed me-1"></i>Chambres</div>
+      <div class="display-6">{{ total_chambres }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-lg-3">
+    <a href="{% url 'referentiels_web:materiel_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-tools me-1"></i>Matériels</div>
+      <div class="display-6">{{ total_materiels }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-lg-3">
+    <a href="{% url 'referentiels_web:niveau_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-exclamation-triangle me-1"></i>Priorités</div>
+      <div class="display-6">{{ total_niveaux }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-lg-3">
+    <a href="{% url 'referentiels_web:statut_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-bed me-1"></i>Statuts lit</div>
+      <div class="display-6">{{ total_statuts }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-lg-3">
+    <a href="{% url 'referentiels_web:module_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-puzzle me-1"></i>Modules</div>
+      <div class="display-6">{{ total_modules }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-4 col-lg-3">
+    <a href="{% url 'referentiels_web:action_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-lightning me-1"></i>Actions</div>
+      <div class="display-6">{{ total_actions }}</div>
+    </a>
+  </div>
+</div>
+{% endblock %}

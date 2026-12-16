@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+
+{% block breadcrumb %}
+  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">{{ titre }}</h1>
+  <a href="{{ url_retour }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate id="atu-form">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  {# ═══════════════════════════════════════════════════════════ #}
+  {# BLOC 1 — Identification                                    #}
+  {# ═══════════════════════════════════════════════════════════ #}
+  <div class="card mb-3">
+    <div class="card-header"><strong>Identification</strong></div>
+    <div class="card-body row g-3">
+
+      <div class="col-md-12">
+        <div class="form-check">
+          {{ form.patient_anonyme }}
+          <label class="form-check-label" for="{{ form.patient_anonyme.id_for_label }}">
+            {{ form.patient_anonyme.label }}
+          </label>
+          <div class="form-text">
+            Si coché, la visite n'est pas requise (patient non encore identifié).
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6" id="bloc-visite">
+        <label for="{{ form.visite.id_for_label }}" class="form-label">
+          {{ form.visite.label }}
+        </label>
+        {{ form.visite }}
+        {% for e in form.visite.errors %}
+          <div class="invalid-feedback d-block">{{ e }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="col-md-6">
+        <label for="{{ form.date_heure_arrivee.id_for_label }}" class="form-label">
+          {{ form.date_heure_arrivee.label }} *
+        </label>
+        {{ form.date_heure_arrivee }}
+        {% for e in form.date_heure_arrivee.errors %}
+          <div class="invalid-feedback d-block">{{ e }}</div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+
+  {# ═══════════════════════════════════════════════════════════ #}
+  {# BLOC 2 — Urgence                                          #}
+  {# ═══════════════════════════════════════════════════════════ #}
+  <div class="card mb-3">
+    <div class="card-header"><strong>Urgence</strong></div>
+    <div class="card-body row g-3">
+
+      <div class="col-md-4">
+        <label for="{{ form.mode_arrivee.id_for_label }}" class="form-label">
+          {{ form.mode_arrivee.label }}
+        </label>
+        {{ form.mode_arrivee }}
+      </div>
+
+      <div class="col-md-4">
+        <label for="{{ form.triage.id_for_label }}" class="form-label">
+          {{ form.triage.label }}
+        </label>
+        {{ form.triage }}
+      </div>
+
+      <div class="col-md-4">
+        <label for="{{ form.statut_episode.id_for_label }}" class="form-label">
+          {{ form.statut_episode.label }} *
+        </label>
+        {{ form.statut_episode }}
+        {% for e in form.statut_episode.errors %}
+          <div class="invalid-feedback d-block">{{ e }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="col-md-4">
+        <label for="{{ form.duree.id_for_label }}" class="form-label">
+          {{ form.duree.label }}
+        </label>
+        {{ form.duree }}
+        <div class="form-text">{{ form.duree.help_text }}</div>
+      </div>
+
+      <div class="col-md-8">
+        <label for="{{ form.decision.id_for_label }}" class="form-label">
+          {{ form.decision.label }}
+        </label>
+        {{ form.decision }}
+      </div>
+
+    </div>
+  </div>
+
+  {# ═══════════════════════════════════════════════════════════ #}
+  {# BLOC 3 — Narratif médical                                 #}
+  {# ═══════════════════════════════════════════════════════════ #}
+  <div class="card mb-3">
+    <div class="card-header"><strong>Narratif médical</strong></div>
+    <div class="card-body row g-3">
+
+      <div class="col-12">
+        <label for="{{ form.raison.id_for_label }}" class="form-label">
+          {{ form.raison.label }}
+        </label>
+        {{ form.raison }}
+        <div class="form-text">{{ form.raison.help_text }}</div>
+      </div>
+
+      <div class="col-12">
+        <label for="{{ form.action.id_for_label }}" class="form-label">
+          {{ form.action.label }}
+        </label>
+        {{ form.action }}
+        <div class="form-text">{{ form.action.help_text }}</div>
+      </div>
+
+    </div>
+  </div>
+
+  {# ═══════════════════════════════════════════════════════════ #}
+  {# BLOC 4 — Enregistrement audio                             #}
+  {# ═══════════════════════════════════════════════════════════ #}
+  <div class="card mb-3">
+    <div class="card-header"><strong>Enregistrement audio</strong></div>
+    <div class="card-body">
+
+      {% if object and object.enregistrement %}
+        <div class="alert alert-info small mb-3">
+          <i class="bi bi-volume-up"></i> Un enregistrement audio est déjà associé :
+          <a href="{{ object.enregistrement.url }}" target="_blank">écouter</a>
+        </div>
+      {% endif %}
+
+      <div class="d-flex gap-2 align-items-center mb-3 flex-wrap">
+        <button type="button" id="btn-record" class="btn btn-outline-danger">
+          <i class="bi bi-mic"></i> Démarrer l'enregistrement
+        </button>
+        <button type="button" id="btn-stop" class="btn btn-outline-secondary" disabled>
+          <i class="bi bi-stop-circle"></i> Arrêter
+        </button>
+        <button type="button" id="btn-reset" class="btn btn-outline-warning" style="display:none;">
+          <i class="bi bi-arrow-counterclockwise"></i> Recommencer
+        </button>
+        <span id="rec-status" class="text-muted small align-self-center">Prêt</span>
+      </div>
+
+      <audio id="audio-preview" controls class="w-100 mb-3" style="display:none"></audio>
+
+      <div class="small text-muted mb-2">
+        Ou uploader un fichier audio existant :
+      </div>
+      <input type="file" name="{{ form.enregistrement.name }}"
+             id="{{ form.enregistrement.id_for_label }}"
+             accept="audio/*" class="form-control">
+      {% for e in form.enregistrement.errors %}
+        <div class="invalid-feedback d-block">{{ e }}</div>
+      {% endfor %}
+
+      <div class="alert alert-warning small mt-3 mb-0">
+        <i class="bi bi-info-circle"></i>
+        <strong>Mode urgence :</strong> si l'épisode n'existe pas encore,
+        l'audio enregistré sera envoyé avec le formulaire classique (multipart).
+        En mode édition, l'audio est uploadé immédiatement via AJAX vers l'endpoint dédié.
+      </div>
+
+    </div>
+  </div>
+
+  {# ═══════════════════════════════════════════════════════════ #}
+  {# Boutons                                                    #}
+  {# ═══════════════════════════════════════════════════════════ #}
+  <div class="d-flex justify-content-end gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary" id="btn-submit">
+      <i class="bi bi-check-lg me-1"></i>Enregistrer
+    </button>
+  </div>
+</form>
+
+{# ═══════════════════════════════════════════════════════════════ #}
+{# JavaScript                                                     #}
+{# ═══════════════════════════════════════════════════════════════ #}
+<script>
+(function() {
+  'use strict';
+
+  // ─── 1. Masquage dynamique du champ "visite" si patient anonyme ───
+  const chkAnonyme = document.getElementById('{{ form.patient_anonyme.id_for_label }}');
+  const blocVisite = document.getElementById('bloc-visite');
+  const selectVisite = document.getElementById('{{ form.visite.id_for_label }}');
+
+  function toggleVisite() {
+    if (!chkAnonyme || !blocVisite) return;
+    if (chkAnonyme.checked) {
+      blocVisite.style.display = 'none';
+      if (selectVisite) selectVisite.value = '';
+    } else {
+      blocVisite.style.display = '';
+    }
+  }
+  if (chkAnonyme) chkAnonyme.addEventListener('change', toggleVisite);
+  toggleVisite();  // au chargement
+
+  // ─── 2. Enregistrement audio (MediaRecorder) ─────────────────────
+  let mediaRecorder = null;
+  let chunks = [];
+  let audioBlob = null;
+
+  const btnRec   = document.getElementById('btn-record');
+  const btnStop  = document.getElementById('btn-stop');
+  const btnReset = document.getElementById('btn-reset');
+  const status   = document.getElementById('rec-status');
+  const preview  = document.getElementById('audio-preview');
+  const form     = document.getElementById('atu-form');
+  const btnSubmit = document.getElementById('btn-submit');
+  const inputFile = document.getElementById('{{ form.enregistrement.id_for_label }}');
+
+  const isEdition = {% if object and object.pk %}true{% else %}false{% endif %};
+  const episodeId = '{% if object %}{{ object.pk }}{% endif %}';
+  const audioUrl  = '{% if object %}{% url "parcours_web:atu_audio_upload" object.pk %}{% else %}{% endif %}';
+
+  function setStatus(msg, cls) {
+    status.textContent = msg;
+    status.className = 'small align-self-center ' + (cls || 'text-muted');
+  }
+
+  if (btnRec) {
+    btnRec.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        chunks = [];
+
+        mediaRecorder.ondataavailable = function(e) {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = function() {
+          audioBlob = new Blob(chunks, { type: 'audio/webm' });
+          preview.src = URL.createObjectURL(audioBlob);
+          preview.style.display = 'block';
+          btnReset.style.display = 'inline-block';
+          setStatus('Enregistrement terminé. Cliquez sur Enregistrer pour sauvegarder.', 'text-success');
+          // On désactive l'input file classique (priorité à l'audio JS)
+          if (inputFile) inputFile.disabled = true;
+        };
+
+        mediaRecorder.start();
+        btnRec.disabled = true;
+        btnStop.disabled = false;
+        setStatus('● Enregistrement en cours…', 'text-danger');
+
+      } catch (err) {
+        setStatus('Erreur : ' + err.message, 'text-danger');
+        console.error(err);
+      }
+    });
+  }
+
+  if (btnStop) {
+    btnStop.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        mediaRecorder.stream.getTracks().forEach(t => t.stop());
+        btnRec.disabled = false;
+        btnStop.disabled = true;
+      }
+    });
+  }
+
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      audioBlob = null;
+      chunks = [];
+      preview.src = '';
+      preview.style.display = 'none';
+      btnReset.style.display = 'none';
+      btnRec.disabled = false;
+      btnStop.disabled = true;
+      setStatus('Prêt', 'text-muted');
+      // Réactiver l'input file
+      if (inputFile) {
+        inputFile.disabled = false;
+        inputFile.value = '';
+      }
+    });
+  }
+
+  // ─── 3. Soumission du formulaire ─────────────────────────────────
+  // Cas A : création → l'audio (Blob) est injecté dans un champ caché
+  //          et envoyé via le formulaire multipart classique.
+  // Cas B : édition → l'audio est uploadé via AJAX avant la soumission.
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      // Si un audio a été enregistré via JS
+      if (audioBlob) {
+        // Empêcher la double soumission
+        btnSubmit.disabled = true;
+        const originalHTML = btnSubmit.innerHTML;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Enregistrement…';
+
+        try {
+          if (isEdition && episodeId && audioUrl) {
+            // ─── Cas B : upload AJAX de l'audio vers l'épisode existant ───
+            const fd = new FormData();
+            fd.append('audio', audioBlob, 'atu-audio.webm');
+            const resp = await fetch(audioUrl, {
+              method: 'POST',
+              body: fd,
+              headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+              credentials: 'same-origin',
+            });
+            if (!resp.ok) {
+              const data = await resp.json().catch(() => ({}));
+              throw new Error(data.error || ('HTTP ' + resp.status));
+            }
+            setStatus('Audio uploadé.', 'text-success');
+            // On retire le Blob pour laisser le formulaire se soumettre normalement
+            audioBlob = null;
+          } else {
+            // ─── Cas A : création → on injecte le Blob dans l'input file ───
+            // (l'input accepte audio/* ; on simule File via DataTransfer si supporté)
+            try {
+              const dt = new DataTransfer();
+              const file = new File([audioBlob], 'atu-audio.webm', { type: 'audio/webm' });
+              dt.items.add(file);
+              inputFile.files = dt.files;
+            } catch (err) {
+              // Fallback : on laisse le formulaire se soumettre sans audio,
+              // l'utilisateur uploadera via le champ classique plus tard.
+              console.warn('Impossible d\'attacher le Blob au formulaire :', err);
+            }
+            audioBlob = null;
+          }
+        } catch (err) {
+          e.preventDefault();
+          setStatus('Erreur upload audio : ' + err.message, 'text-danger');
+          btnSubmit.disabled = false;
+          btnSubmit.innerHTML = originalHTML;
+          return;
+        }
+      }
+      // Sinon : laisser le formulaire se soumettre normalement
+    });
+  }
+
+})();
+</script>
+{% endblock %}

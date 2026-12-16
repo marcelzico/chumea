@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ titre|default:"Examen" }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ titre|default:"Nouvel examen" }}</h1>
+  <a href="{{ url_retour|default:'#' }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="alert alert-info small">
+    <i class="bi bi-info-circle"></i> Renseigner <strong>exactement</strong> l'un des deux champs : Épisode ATU <strong>ou</strong> Hospitalisation.
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Prescription</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-4"><label class="form-label">{{ form.patient.label }} *</label>{{ form.patient }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.episode_atu.label }}</label>{{ form.episode_atu }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.hospitalisation.label }}</label>{{ form.hospitalisation }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.type_examen.label }} *</label>{{ form.type_examen }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.nom_examen.label }} *</label>{{ form.nom_examen }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.nom_examen_autre.label }}</label>{{ form.nom_examen_autre }}</div>
+      <div class="col-12"><label class="form-label">{{ form.motif.label }}</label>{{ form.motif }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.date_heure_prescription.label }} *</label>{{ form.date_heure_prescription }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.id_prescripteur.label }}</label>{{ form.id_prescripteur }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.service_destinataire.label }}</label>{{ form.service_destinataire }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.statut.label }} *</label>{{ form.statut }}</div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Résultat</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-12"><label class="form-label">{{ form.resultat.label }}</label>{{ form.resultat }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.unite.label }}</label>{{ form.unite }}</div>
+      <div class="col-md-8"><label class="form-label">{{ form.valeurs_reference.label }}</label>{{ form.valeurs_reference }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.date_realisation.label }}</label>{{ form.date_realisation }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.date_validation.label }}</label>{{ form.date_validation }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.id_professionnel_validateur.label }}</label>{{ form.id_professionnel_validateur }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.interpretation.label }}</label>{{ form.interpretation }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.conclusion.label }}</label>{{ form.conclusion }}</div>
+      <div class="col-12"><label class="form-label">{{ form.document_associe.label }}</label>{{ form.document_associe }}</div>
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a href="{{ url_retour|default:'#' }}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

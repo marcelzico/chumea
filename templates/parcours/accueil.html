@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Parcours patient — CHUMEA{% endblock %}
+{% block breadcrumb %}
+  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><i class="bi bi-signpost-split me-2"></i>Parcours patient</h1>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card border-primary h-100">
+      <div class="card-body text-center">
+        <div class="display-6 text-primary">{{ stats.episodes_atu }}</div>
+        <div class="text-muted small">Épisodes ATU</div>
+        <div class="small text-success">{{ stats.episodes_atu_ouverts }} en cours</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-info h-100">
+      <div class="card-body text-center">
+        <div class="display-6 text-info">{{ stats.admissions }}</div>
+        <div class="text-muted small">Admissions</div>
+        <div class="small text-success">{{ stats.admissions_validees }} validées</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-warning h-100">
+      <div class="card-body text-center">
+        <div class="display-6 text-warning">{{ stats.hospitalisations_actives }}</div>
+        <div class="text-muted small">Hospitalisations actives</div>
+        <div class="small text-muted">/ {{ stats.lits_total }} lits</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-success h-100">
+      <div class="card-body text-center">
+        <div class="display-6 text-success">{{ stats.sorties }}</div>
+        <div class="text-muted small">Sorties</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-3">
+    <a href="{% url 'parcours_web:atu_liste' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm card-hover">
+        <div class="card-body text-center">
+          <i class="bi bi-clock-history display-5 text-primary"></i>
+          <h5 class="mt-2 mb-1">Épisodes ATU</h5>
+          <div class="text-muted small">Accueil, triage, motifs, orientation</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{% url 'parcours_web:admission_liste' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm card-hover">
+        <div class="card-body text-center">
+          <i class="bi bi-clipboard-check display-5 text-info"></i>
+          <h5 class="mt-2 mb-1">Admissions</h5>
+          <div class="text-muted small">Validation, situation, administratif</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{% url 'parcours_web:hospitalisation_liste' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm card-hover">
+        <div class="card-body text-center">
+          <i class="bi bi-hospital display-5 text-warning"></i>
+          <h5 class="mt-2 mb-1">Hospitalisations</h5>
+          <div class="text-muted small">Séjours, mouvements, étapes</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-3">
+    <a href="{% url 'parcours_web:lit_liste' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm card-hover">
+        <div class="card-body text-center">
+          <i class="bi bi-bed display-5 text-success"></i>
+          <h5 class="mt-2 mb-1">Lits</h5>
+          <div class="text-muted small">{{ stats.lits_disponibles }} disponibles</div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6 col-md-2">
+    <div class="card border-danger h-100">
+      <div class="card-body text-center">
+        <div class="display-6 text-danger">{{ stats.deces }}</div>
+        <div class="text-muted small">Décès</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card-hover { transition: transform .15s ease, box-shadow .15s ease; }
+.card-hover:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important; }
+</style>
+{% endblock %}

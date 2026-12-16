@@ -1,0 +1,26 @@
+{# ===== ONGLET : contacts ===== #}
+<div class="d-flex justify-content-end mb-2">
+  <a class="btn btn-primary btn-sm" href="{% url 'patients_web:patient_update' object.pk %}">
+    <i class="bi bi-pencil"></i> Gérer les contacts
+  </a>
+</div>
+<div class="card">
+  {% for c in contacts %}
+  <div class="list-group list-group-flush">
+    <div class="list-group-item">
+      <div class="d-flex justify-content-between">
+        <div>
+          <strong>{{ c.nom }} {{ c.prenom }}</strong>
+          {% if c.principal %}<span class="badge bg-primary ms-1">Principal</span>{% endif %}
+          <div class="small text-muted">{{ c.get_relation_display }}{% if c.qualite %} — {{ c.get_qualite_display }}{% endif %}</div>
+          {% if c.telephone %}<div class="small"><i class="bi bi-telephone"></i> {{ c.telephone }}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="card-body">
+    {% include "partials/_empty_state.html" with titre="Aucun contact" %}
+  </div>
+  {% endfor %}
+</div>

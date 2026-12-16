@@ -1,0 +1,14 @@
+[
+  {"model": "utilisateur.profil", "pk": "b0000000-0000-0000-0000-000000000001",
+   "fields": {"code": "medecin", "libelle": "Médecin", "description": "", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "utilisateur.profil", "pk": "b0000000-0000-0000-0000-000000000002",
+   "fields": {"code": "infirmier", "libelle": "Infirmier(ère)", "description": "", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "utilisateur.profil", "pk": "b0000000-0000-0000-0000-000000000003",
+   "fields": {"code": "administrateur", "libelle": "Administrateur", "description": "", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "utilisateur.profil", "pk": "b0000000-0000-0000-0000-000000000004",
+   "fields": {"code": "stagiaire", "libelle": "Stagiaire", "description": "", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "utilisateur.profil", "pk": "b0000000-0000-0000-0000-000000000005",
+   "fields": {"code": "etudiant", "libelle": "Étudiant", "description": "", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "utilisateur.profil", "pk": "b0000000-0000-0000-0000-000000000006",
+   "fields": {"code": "responsable_service", "libelle": "Responsable de service", "description": "", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}}
+]

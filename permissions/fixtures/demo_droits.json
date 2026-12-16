@@ -1,0 +1,31 @@
+[
+  {"model": "permissions.droitacces", "pk": "e0000000-0000-0000-0000-000000000001",
+   "fields": {"profil": "b0000000-0000-0000-0000-000000000003", "module": "d0000000-0000-0000-0000-000000000001",
+              "action": "d0000000-0000-0000-0000-000000000100", "autorise": true, "portee": "globale", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "permissions.droitacces", "pk": "e0000000-0000-0000-0000-000000000002",
+   "fields": {"profil": "b0000000-0000-0000-0000-000000000003", "module": "d0000000-0000-0000-0000-000000000001",
+              "action": "d0000000-0000-0000-0000-000000000101", "autorise": true, "portee": "globale", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "permissions.droitacces", "pk": "e0000000-0000-0000-0000-000000000003",
+   "fields": {"profil": "b0000000-0000-0000-0000-000000000003", "module": "d0000000-0000-0000-0000-000000000001",
+              "action": "d0000000-0000-0000-0000-000000000102", "autorise": true, "portee": "globale", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "permissions.droitacces", "pk": "e0000000-0000-0000-0000-000000000004",
+   "fields": {"profil": "b0000000-0000-0000-0000-000000000003", "module": "d0000000-0000-0000-0000-000000000001",
+              "action": "d0000000-0000-0000-0000-000000000103", "autorise": true, "portee": "globale", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+
+  {"model": "permissions.droitacces", "pk": "e0000000-0000-0000-0000-000000000010",
+   "fields": {"profil": "b0000000-0000-0000-0000-000000000001", "module": "d0000000-0000-0000-0000-000000000001",
+              "action": "d0000000-0000-0000-0000-000000000100", "autorise": true, "portee": "hopital", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "permissions.droitacces", "pk": "e0000000-0000-0000-0000-000000000011",
+   "fields": {"profil": "b0000000-0000-0000-0000-000000000001", "module": "d0000000-0000-0000-0000-000000000001",
+              "action": "d0000000-0000-0000-0000-000000000101", "autorise": true, "portee": "hopital", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "permissions.droitacces", "pk": "e0000000-0000-0000-0000-000000000012",
+   "fields": {"profil": "b0000000-0000-0000-0000-000000000001", "module": "d0000000-0000-0000-0000-000000000001",
+              "action": "d0000000-0000-0000-0000-000000000102", "autorise": true, "portee": "hopital", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+
+  {"model": "permissions.droitacces", "pk": "e0000000-0000-0000-0000-000000000020",
+   "fields": {"profil": "b0000000-0000-0000-0000-000000000002", "module": "d0000000-0000-0000-0000-000000000001",
+              "action": "d0000000-0000-0000-0000-000000000100", "autorise": true, "portee": "hopital", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}},
+  {"model": "permissions.droitacces", "pk": "e0000000-0000-0000-0000-000000000021",
+   "fields": {"profil": "b0000000-0000-0000-0000-000000000002", "module": "d0000000-0000-0000-0000-000000000001",
+              "action": "d0000000-0000-0000-0000-000000000101", "autorise": true, "portee": "hopital", "is_deleted": false, "deleted_at": null, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"}}
+]

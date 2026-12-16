@@ -1,0 +1,4 @@
+patient_numero,carnet_ref,multiple_lieu,lieu,bcg,date_bcg,vpo_0,date_vpo_0,sem_6,date_sem_6,sem_10,date_sem_10,sem_14,date_sem_14,mois_9,date_mois_9,mois_15,date_mois_15,remarque,conclusion
+PAT-2026-000001,CARNET-2026-001,false,CHU Mère-Enfant Ambohomiandra,true,2026-01-15,true,2026-01-15,true,2026-02-15,true,2026-03-15,true,2026-04-15,true,2026-10-15,true,2027-04-15,,complete
+PAT-2026-000002,CARNET-2026-002,false,CSB Ambohimiandra,true,2026-02-10,true,2026-02-10,true,2026-03-20,false,,false,,false,,false,,,incorrecte
+PAT-2026-000003,CARNET-2026-003,true,"CHU; CSB Ankadifotsy",true,2026-03-01,true,2026-03-01,true,2026-04-10,false,,false,,false,,false,,,non_vaccinee

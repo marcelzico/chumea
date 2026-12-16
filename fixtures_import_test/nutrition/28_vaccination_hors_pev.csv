@@ -1,0 +1,4 @@
+patient_numero,reference,lieu,date,vaccin,dose_recu,dose_total_prevu,indication,remarque
+PAT-2026-000001,REF-001,CHU Mère-Enfant Ambohomiandra,2026-03-01,Vaccin Hépatite A,1,2,Indication médicale,
+PAT-2026-000002,REF-002,CSB Ambohimiandra,2026-04-15,Vaccin Grippe,1,1,Campagne saisonnière,
+PAT-2026-000003,REF-003,CSB Ankadifotsy,2026-05-01,Vaccin Typhoïde,1,1,Voyage,Surveillance 30 min

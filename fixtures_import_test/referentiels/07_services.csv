@@ -1,0 +1,11 @@
+hopital_code,code,nom,description
+CHUMEA,CHUMEA-PED,Pédiatrie,Service de pédiatrie générale
+CHUMEA,CHUMEA-GYN,Gynécologie-Obstétrique,Maternité et suivi gynécologique
+CHUMEA,CHUMEA-NEO,Néonatologie,Soins intensifs néonatals
+CHUMEA,CHUMEA-URG,Urgences pédiatriques,Accueil et orientation des urgences
+CHUMEA,CHUMEA-VAC,Vaccination,Campagne et suivi vaccinal
+CHU-FIA,FIA-PED,Pédiatrie,Pédiatrie CHU Fianarantsoa
+CHU-FIA,FIA-GYN,Gynécologie,Maternité CHU Fianarantsoa
+CHU-TOA,TOA-PED,Pédiatrie,Pédiatrie CHU Toamasina
+CHU-TOL,TOL-PED,Pédiatrie,Pédiatrie CHU Toliara
+CHU-ANTS,ANTS-PED,Pédiatrie,Pédiatrie CHU Antsiranana

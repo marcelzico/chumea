@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Géographie — CHUMEA{% endblock %}
+{% block content %}
+<h1 class="page-title mb-4">Géographie</h1>
+
+<div class="row g-3 card-stats">
+  <div class="col-md-4 col-lg-2">
+    <a href="{% url 'geographie_web:province_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>Provinces</div>
+      <div class="display-6">{{ total_provinces }}</div>
+    </a>
+  </div>
+  <div class="col-md-4 col-lg-2">
+    <a href="{% url 'geographie_web:region_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-map me-1"></i>Régions</div>
+      <div class="display-6">{{ total_regions }}</div>
+    </a>
+  </div>
+  <div class="col-md-4 col-lg-2">
+    <a href="{% url 'geographie_web:district_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-building me-1"></i>Districts</div>
+      <div class="display-6">{{ total_districts }}</div>
+    </a>
+  </div>
+  <div class="col-md-4 col-lg-3">
+    <a href="{% url 'geographie_web:commune_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-bank me-1"></i>Communes</div>
+      <div class="display-6">{{ total_communes }}</div>
+    </a>
+  </div>
+  <div class="col-md-4 col-lg-3">
+    <a href="{% url 'geographie_web:fokontany_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-pin-map me-1"></i>Fokontany</div>
+      <div class="display-6">{{ total_fokontany }}</div>
+    </a>
+  </div>
+</div>
+{% endblock %}

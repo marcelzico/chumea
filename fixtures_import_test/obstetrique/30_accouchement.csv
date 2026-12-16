@@ -1,0 +1,3 @@
+patient_numero,lieu,travail_duree,poussee_duree,la_aspect,la_odeur,la_quantite,voie,cri,asphyxie,reanimation,reanimation_duree,mode_accouchement,apgar_indice,terme,poids_naissance,trophie,presentation,observations
+PAT-2026-000001,CHU Mère-Enfant,8h,30min,clair,normale,normale,basse,true,false,false,,spontane,9,a_terme,3200,normal,cephale,
+PAT-2026-000002,CHU Mère-Enfant,12h,45min,meconial,fetide,rupture_prematuree,cesarienne,true,true,true,5min,cesarienne_urgence,7,a_terme,2800,hypotrophie,cephale,Surveillance néonatale

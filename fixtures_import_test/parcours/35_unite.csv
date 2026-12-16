@@ -1,0 +1,5 @@
+service_code,nom,code,description
+PED,Pédiatrie A,PEDA,Unité de pédiatrie générale
+PED,Pédiatrie B,PEDB,Unité de pédiatrie générale
+MAT,Maternité A,MATA,Salle d'accouchement
+NEO,Néonatologie,NEO,Unité de soins intensifs néonatals

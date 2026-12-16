@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="page-title">{{ titre }}</h1>
+    <p class="text-muted small mb-0">Patient : {{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}"><i class="bi bi-arrow-left"></i> Retour</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url url_update object.pk %}"><i class="bi bi-pencil"></i> Modifier</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url url_delete object.pk %}"><i class="bi bi-trash"></i> Supprimer</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Travail</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6">Lieu</dt><dd class="col-6">{{ object.lieu|default:'—' }}</dd>
+          <dt class="col-6">Durée travail</dt><dd class="col-6">{{ object.travail_duree|default:'—' }}</dd>
+          <dt class="col-6">Durée poussée</dt><dd class="col-6">{{ object.poussee_duree|default:'—' }}</dd>
+          <dt class="col-6">Présentation</dt><dd class="col-6">{{ object.get_presentation_display|default:'—' }}</dd>
+          <dt class="col-6">Terme</dt><dd class="col-6">{{ object.get_terme_display|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Liquide amniotique</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6">Aspect</dt><dd class="col-6">{{ object.get_la_aspect_display|default:'—' }}</dd>
+          <dt class="col-6">Odeur</dt><dd class="col-6">{{ object.get_la_odeur_display|default:'—' }}</dd>
+          <dt class="col-6">Quantité</dt><dd class="col-6">{{ object.get_la_quantite_display|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Accouchement</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6">Voie</dt><dd class="col-6">{{ object.get_voie_display|default:'—' }}</dd>
+          <dt class="col-6">Mode</dt><dd class="col-6">{{ object.get_mode_accouchement_display|default:'—' }}</dd>
+          <dt class="col-6">Cri</dt><dd class="col-6">{{ object.cri|yesno:"Oui,Non,—" }}</dd>
+          <dt class="col-6">Asphyxie</dt><dd class="col-6">{{ object.asphyxie|yesno:"Oui,Non,—" }}</dd>
+          <dt class="col-6">Réanimation</dt><dd class="col-6">{{ object.reanimation|yesno:"Oui,Non,—" }}</dd>
+          <dt class="col-6">Durée réanimation</dt><dd class="col-6">{{ object.reanimation_duree|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Nouveau-né</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6">APGAR</dt><dd class="col-6">{{ object.apgar_indice|default:'—' }}</dd>
+          <dt class="col-6">Poids</dt><dd class="col-6">{{ object.poids_naissance|default:'—' }} g</dd>
+          <dt class="col-6">Trophie</dt><dd class="col-6">{{ object.get_trophie_display|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header fw-semibold">Observations</div>
+      <div class="card-body">{{ object.observations|default:'—'|linebreaksbr }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

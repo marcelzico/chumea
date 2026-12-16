@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">ATU — {{ object }}</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Retour
+    </a>
+    {% if peut_clore %}
+      <form method="post" action="{% url url_clore patient.pk object.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-warning"
+                onclick="return confirm('Clôturer cet épisode ATU ?')">
+          <i class="bi bi-lock me-1"></i>Clôturer
+        </button>
+      </form>
+    {% endif %}
+    <a href="{% url url_update patient.pk object.pk %}" class="btn btn-primary">
+      <i class="bi bi-pencil me-1"></i>Modifier
+    </a>
+  </div>
+</div>
+
+{% include "parcours/patient/_breadcrumb_patient.html" with page_courante="ATU "|add:object.date_heure_arrivee|date:"d/m/Y H:i" %}
+
+<div class="row g-3 mb-3">
+  {# ─── Infos ─── #}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Informations</strong></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Patient</dt>
+          <dd class="col-sm-7">
+            <a href="{% url 'patients_web:patient_detail' patient.pk %}" class="fw-semibold text-decoration-none">
+              {{ patient.numero_patient }}
+            </a>
+            <div class="small text-muted">{{ patient.nom_complet }}</div>
+          </dd>
+
+          <dt class="col-sm-5">Visite</dt>
+          <dd class="col-sm-7">{{ object.visite|default:"—" }}</dd>
+
+          <dt class="col-sm-5">Arrivée</dt>
+          <dd class="col-sm-7">{{ object.date_heure_arrivee|date:"d/m/Y H:i" }}</dd>
+
+          <dt class="col-sm-5">Mode</dt>
+          <dd class="col-sm-7">{{ object.get_mode_arrivee_display|default:"—" }}</dd>
+
+          <dt class="col-sm-5">Triage</dt>
+          <dd class="col-sm-7">
+            {% if object.triage %}
+              <span class="badge
+                {% if object.triage == 'rouge' %}bg-danger
+                {% elif object.triage == 'orange' %}bg-warning text-dark
+                {% elif object.triage == 'jaune' %}bg-info text-dark
+                {% elif object.triage == 'vert' %}bg-success
+                {% else %}bg-secondary{% endif %}">
+                {{ object.get_triage_display }}
+              </span>
+            {% else %}—{% endif %}
+          </dd>
+
+          <dt class="col-sm-5">Statut</dt>
+          <dd class="col-sm-7">
+            {% if object.statut_episode == 'en_cours' %}<span class="badge bg-primary">{{ object.get_statut_episode_display }}</span>
+            {% elif object.statut_episode == 'cloture' %}<span class="badge bg-secondary">{{ object.get_statut_episode_display }}</span>
+            {% elif object.statut_episode == 'sorti' %}<span class="badge bg-success">{{ object.get_statut_episode_display }}</span>
+            {% else %}<span class="badge bg-info">{{ object.get_statut_episode_display }}</span>{% endif %}
+          </dd>
+
+          <dt class="col-sm-5">Clôture</dt>
+          <dd class="col-sm-7">{{ object.date_heure_cloture|date:"d/m/Y H:i"|default:"—" }}</dd>
+
+          <dt class="col-sm-5">Durée</dt>
+          <dd class="col-sm-7">{{ object.duree|default:"—" }}</dd>
+
+          <dt class="col-sm-5">Décision</dt>
+          <dd class="col-sm-7">{{ object.get_decision_display|default:"—" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  {# ─── Actions ─── #}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Actions</strong></div>
+      <div class="card-body d-grid gap-2">
+        <a href="{% url url_admission_create patient.pk object.pk %}" class="btn btn-success">
+          <i class="bi bi-clipboard-check me-1"></i>Créer une admission
+        </a>
+        <a href="{% url url_deces_create patient.pk object.pk %}" class="btn btn-outline-danger">
+          <i class="bi bi-heart-pulse me-1"></i>Enregistrer un décès
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ─── Narratif ─── #}
+{% if object.raison or object.action %}
+<div class="card mb-3">
+  <div class="card-header"><strong>Narratif médical</strong></div>
+  <div class="card-body">
+    {% if object.raison %}
+      <div class="mb-3">
+        <h6 class="text-muted mb-1">Raison / signe d'appel</h6>
+        <div>{{ object.raison|linebreaksbr }}</div>
+      </div>
+    {% endif %}
+    {% if object.action %}
+      <div>
+        <h6 class="text-muted mb-1">Gestes de prise en charge</h6>
+        <div>{{ object.action|linebreaksbr }}</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{# ─── Audio ─── #}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong><i class="bi bi-volume-up me-1"></i>Enregistrement audio</strong>
+    {% if object.enregistrement %}
+      <span class="badge bg-success">Audio disponible</span>
+    {% else %}
+      <span class="badge bg-secondary">Aucun audio</span>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    {% if object.enregistrement %}
+      <div class="mb-3">
+        <audio controls preload="metadata" class="w-100">
+          <source src="{{ object.enregistrement.url }}" type="audio/webm">
+          <source src="{{ object.enregistrement.url }}" type="audio/mpeg">
+          <source src="{{ object.enregistrement.url }}" type="audio/wav">
+          Votre navigateur ne supporte pas la lecture audio.
+        </audio>
+        <div class="small text-muted mt-2">
+          <i class="bi bi-file-earmark-music"></i>
+          {{ object.enregistrement.name }}
+          — <a href="{{ object.enregistrement.url }}" download>
+            <i class="bi bi-download"></i> Télécharger
+          </a>
+        </div>
+      </div>
+      <hr>
+      <div class="small text-muted mb-2">Remplacer l'audio existant :</div>
+    {% else %}
+      <div class="alert alert-info small mb-3">
+        <i class="bi bi-info-circle"></i>
+        Aucun enregistrement audio associé à cet épisode.
+      </div>
+    {% endif %}
+
+    <div class="d-flex gap-2 align-items-center mb-3 flex-wrap">
+      <button type="button" id="btn-record" class="btn btn-outline-danger">
+        <i class="bi bi-mic"></i> Démarrer l'enregistrement
+      </button>
+      <button type="button" id="btn-stop" class="btn btn-outline-secondary" disabled>
+        <i class="bi bi-stop-circle"></i> Arrêter
+      </button>
+      <button type="button" id="btn-reset" class="btn btn-outline-warning" style="display:none;">
+        <i class="bi bi-arrow-counterclockwise"></i> Recommencer
+      </button>
+      <span id="rec-status" class="text-muted small align-self-center">Prêt</span>
+    </div>
+
+    <audio id="audio-preview" controls class="w-100 mb-3" style="display:none"></audio>
+
+    <form method="post" action="{% url url_audio_upload patient.pk object.pk %}"
+          enctype="multipart/form-data" id="audio-upload-form">
+      {% csrf_token %}
+      <div class="input-group">
+        <input type="file" name="audio" id="id_audio_file"
+               accept=".webm,.mp3,.wav,.ogg,audio/webm,audio/mpeg,audio/wav,audio/ogg"
+               class="form-control">
+        <button type="submit" class="btn btn-outline-primary">
+          <i class="bi bi-upload me-1"></i>Uploader
+        </button>
+      </div>
+      <div class="form-text">Formats acceptés : WebM, MP3, WAV, OGG. Taille max : 50 Mo.</div>
+    </form>
+  </div>
+</div>
+
+{# ─── Admissions liées ─── #}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Admissions ({{ admissions|length }})</strong>
+    <a href="{% url url_admission_create patient.pk object.pk %}"
+       class="btn btn-sm btn-outline-success">
+      <i class="bi bi-plus-lg me-1"></i>Nouvelle admission
+    </a>
+  </div>
+  {% if admissions %}
+    <div class="list-group list-group-flush">
+      {% for ad in admissions %}
+        <a href="{% url 'parcours_patient_web:admission_detail' patient.pk ad.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ ad.numero_admission }}</div>
+              <div class="small text-muted">
+                {{ ad.get_type_admission_display }} — {{ ad.get_statut_display }}
+                {% if ad.service %}— {{ ad.service.nom }}{% endif %}
+              </div>
+            </div>
+            <div class="text-end small text-muted">{{ ad.date_heure_admission|date:"d/m/Y H:i" }}</div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucune admission liée.</div>
+  {% endif %}
+</div>
+
+{# ─── Décès liés ─── #}
+{% if deces %}
+<div class="card mb-3 border-danger">
+  <div class="card-header bg-danger bg-opacity-10">
+    <strong class="text-danger">
+      <i class="bi bi-heart-pulse me-1"></i>Décès ({{ deces|length }})
+    </strong>
+  </div>
+  <div class="list-group list-group-flush">
+    {% for d in deces %}
+      <a href="{% url 'parcours_patient_web:deces_detail' patient.pk d.pk %}"
+         class="list-group-item list-group-item-action">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold">{{ d.cause_directe|truncatechars:80 }}</div>
+            <div class="small text-muted">Certificat : {{ d.certificat_etabli|yesno:"oui,non" }}</div>
+          </div>
+          <div class="text-end small text-muted">{{ d.date_heure_deces|date:"d/m/Y H:i" }}</div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<script>
+(function() {
+  'use strict';
+  const audioUrl = '{% url url_audio_upload patient.pk object.pk %}';
+  const csrfToken = '{{ csrf_token }}';
+  let mediaRecorder = null, chunks = [], audioBlob = null;
+  const btnRec = document.getElementById('btn-record');
+  const btnStop = document.getElementById('btn-stop');
+  const btnReset = document.getElementById('btn-reset');
+  const status = document.getElementById('rec-status');
+  const preview = document.getElementById('audio-preview');
+
+  function setStatus(msg, cls) {
+    status.textContent = msg;
+    status.className = 'small align-self-center ' + (cls || 'text-muted');
+  }
+
+  async function uploadBlob(blob) {
+    setStatus('Upload en cours…', 'text-primary');
+    const fd = new FormData();
+    fd.append('audio', blob, 'atu-audio.webm');
+    try {
+      const resp = await fetch(audioUrl, {
+        method: 'POST', body: fd,
+        headers: { 'X-CSRFToken': csrfToken },
+        credentials: 'same-origin',
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || ('HTTP ' + resp.status));
+      setStatus('Audio uploadé. Rechargement…', 'text-success');
+      setTimeout(() => window.location.reload(), 800);
+    } catch (err) {
+      setStatus('Erreur : ' + err.message, 'text-danger');
+    }
+  }
+
+  btnRec.addEventListener('click', async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      chunks = [];
+      mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        audioBlob = new Blob(chunks, { type: 'audio/webm' });
+        preview.src = URL.createObjectURL(audioBlob);
+        preview.style.display = 'block';
+        btnReset.style.display = 'inline-block';
+        setStatus('Enregistrement terminé. Prêt à uploader.', 'text-success');
+        if (audioBlob) uploadBlob(audioBlob);
+      };
+      mediaRecorder.start();
+      btnRec.disabled = true; btnStop.disabled = false;
+      setStatus('● Enregistrement en cours…', 'text-danger');
+    } catch (err) {
+      setStatus('Erreur : ' + err.message, 'text-danger');
+    }
+  });
+
+  btnStop.addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+      mediaRecorder.stream.getTracks().forEach(t => t.stop());
+      btnRec.disabled = false; btnStop.disabled = true;
+    }
+  });
+
+  btnReset.addEventListener('click', () => {
+    audioBlob = null; chunks = []; preview.src = ''; preview.style.display = 'none';
+    btnReset.style.display = 'none'; btnRec.disabled = false; btnStop.disabled = true;
+    setStatus('Prêt', 'text-muted');
+  });
+})();
+</script>
+{% endblock %}

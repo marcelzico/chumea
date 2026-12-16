@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url url_retour %}">
+    <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Retour</span>
+  </a>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-5">
+    <div class="card">
+      <div class="card-header fw-semibold"><i class="bi bi-download me-1"></i>Paramètres</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+            </div>
+          {% endfor %}
+          <button class="btn btn-primary w-100" type="submit"><i class="bi bi-download"></i> Télécharger</button>
+        </form>
+        <p class="small text-muted mt-3 mb-0">
+          Le fichier exporté utilise <strong>exactement les mêmes colonnes que l'import</strong> : il peut être réimporté tel quel pour restaurer les données.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-7">
+    <div class="card">
+      <div class="card-header fw-semibold"><i class="bi bi-list-columns me-1"></i>Colonnes exportées</div>
+      <div class="card-body">
+        <ul class="mb-0">{% for c in colonnes %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

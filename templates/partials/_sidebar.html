@@ -1,0 +1,60 @@
+<aside class="sidebar">
+  <div class="brand">
+    CHUMEA
+    <small>CHU Mère-Enfant Ambohomiandra</small>
+  </div>
+  <nav class="nav flex-column">
+    <div class="nav-section">Principal</div>
+    <a class="nav-link" href="/"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+    <a class="nav-link" href="/patients/"><i class="bi bi-people"></i> Patients</a>
+    <a class="nav-link" href="{% url 'antecedents_web:accueil' %}">
+      <i class="bi bi-clipboard-pulse"></i> Antécédents
+    </a>
+    <a class="nav-link" href="{% url 'nutrition_web:accueil' %}">
+      <i class="bi bi-clipboard-pulse"></i> Nutritions
+    </a>
+    <a class="nav-link {% if '/obstetrique' in request.path %}active{% endif %}"
+       href="{% url 'obstetrique_web:accueil' %}">
+      <i class="bi bi-heart-pulse"></i> Obstétrique
+    </a>
+    <a class="nav-link {% if '/social' in request.path %}active{% endif %}"
+       href="{% url 'social_web:accueil' %}">
+      <i class="bi bi-people"></i> Social
+    </a>
+    <a class="nav-link {% if '/developpement' in request.path %}active{% endif %}"
+       href="{% url 'developpement_web:accueil' %}">
+      <i class="bi bi-activity"></i> Développement
+    </a>
+    <a class="nav-link {% if '/parcours' in request.path %}active{% endif %}"
+       href="{% url 'parcours_web:accueil' %}">
+      <i class="bi bi-activity"></i> Parcours
+    </a>
+    <a class="nav-link {% if '/diagnostics' in request.path %}active{% endif %}"
+       href="{% url 'diagnostics_web:accueil' %}">
+      <i class="bi bi-activity"></i> Diagnostics
+    </a>
+    <a class="nav-link {% if '/actes' in request.path %}active{% endif %}"
+       href="{% url 'actes_web:accueil' %}">
+      <i class="bi bi-activity"></i> Actes
+    </a>
+    <a class="nav-link {% if '/consultations' in request.path %}active{% endif %}"
+       href="{% url 'consultations_web:accueil' %}">
+      <i class="bi bi-activity"></i> Consultations
+    </a>
+    
+    <div class="nav-section">Référentiels</div>
+    <a class="nav-link {% if '/geographie' in request.path %}active{% endif %}" href="{% url 'geographie_web:accueil' %}">
+      <i class="bi bi-geo-alt"></i> Géographie
+    </a>
+    <a class="nav-link {% if '/referentiels' in request.path %}active{% endif %}" href="{% url 'referentiels_web:accueil' %}">
+      <i class="bi bi-collection"></i> Référentiels
+    </a>
+
+    <div class="nav-section">Administration</div>
+    <a class="nav-link" href="/utilisateurs/profils/"><i class="bi bi-person-badge"></i> Profils</a>
+    <a class="nav-link" href="/utilisateurs/utilisateurs/"><i class="bi bi-person"></i> Utilisateurs</a>
+    <a class="nav-link" href="/permissions/droits/"><i class="bi bi-shield-lock"></i> Droits d'accès</a>
+    <a class="nav-link" href="/admin/" target="_blank"><i class="bi bi-gear"></i> Admin Django</a>
+    <a class="nav-link" href="/api/docs/" target="_blank"><i class="bi bi-code-square"></i> API Swagger</a>
+  </nav>
+</aside>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Unité — CHUMEA{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ titre|default:"Unité" }}</h1>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-body row g-3">
+      <div class="col-md-6"><label class="form-label">{{ form.service.label }} *</label>{{ form.service }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.nom.label }} *</label>{{ form.nom }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.code.label }}</label>{{ form.code }}</div>
+      <div class="col-12"><label class="form-label">{{ form.description.label }}</label>{{ form.description }}</div>
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a href="{% url 'parcours_web:unite_liste' %}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
+

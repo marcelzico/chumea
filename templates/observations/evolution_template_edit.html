@@ -1,0 +1,215 @@
+{% extends "observations/_base_observations.html" %}
+
+{% block title %}Template d'évolution — {{ patient }} — CHUMEA{% endblock %}
+
+{% block actions %}
+  <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal"
+          data-bs-target="#modalAddAppareil">
+    <i class="bi bi-plus-lg me-1"></i>Ajouter un appareil
+  </button>
+{% endblock %}
+
+{% block content %}
+
+<!-- Info template -->
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="row g-2">
+      <div class="col-md-6">
+        <div class="text-muted small">Nom</div>
+        <div class="fw-semibold">{{ template.nom }} (v{{ template.version }})</div>
+      </div>
+      <div class="col-md-6">
+        <div class="text-muted small">Patient</div>
+        <div class="fw-semibold">{{ patient }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Appareils -->
+{% for app in appareils %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">
+        <i class="bi bi-activity me-1"></i>{{ app.get_appareil_display }}
+        <span class="text-muted small">#{{ app.ordre }}</span>
+      </span>
+      <form method="post" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="model" value="appareil">
+        <input type="hidden" name="obj_id" value="{{ app.pk }}">
+        <button class="btn btn-sm btn-outline-danger" type="submit"
+                onclick="return confirm('Supprimer cet appareil ?')">
+          <i class="bi bi-trash"></i>
+        </button>
+      </form>
+    </div>
+    <div class="card-body">
+
+      <!-- Temps -->
+      {% for temps in app.temps.all %}
+        <div class="border rounded p-2 mb-2">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-semibold small">
+              {{ temps.get_nom_display }}
+              <span class="text-muted">#{{ temps.ordre }}</span>
+            </span>
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="model" value="temps">
+              <input type="hidden" name="obj_id" value="{{ temps.pk }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit"
+                      onclick="return confirm('Supprimer ce temps ?')">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </div>
+
+          <!-- Signes à cocher -->
+          {% if temps.signes_cocher.exists %}
+            <div class="mb-2">
+              <div class="small text-muted mb-1">Signes à cocher</div>
+              <ul class="list-unstyled mb-0">
+                {% for sc in temps.signes_cocher.all %}
+                  <li class="d-flex justify-content-between align-items-center border-bottom py-1">
+                    <span class="small">{{ sc.nom }}</span>
+                    <form method="post" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete">
+                      <input type="hidden" name="model" value="signe_cocher">
+                      <input type="hidden" name="obj_id" value="{{ sc.pk }}">
+                      <button class="btn btn-sm btn-link text-danger p-0" type="submit">
+                        <i class="bi bi-x-circle"></i>
+                      </button>
+                    </form>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <!-- Signes à compléter -->
+          {% if temps.signes_completer.exists %}
+            <div class="mb-2">
+              <div class="small text-muted mb-1">Signes à compléter</div>
+              <ul class="list-unstyled mb-0">
+                {% for scom in temps.signes_completer.all %}
+                  <li class="d-flex justify-content-between align-items-center border-bottom py-1">
+                    <span class="small">
+                      {{ scom.nom }}
+                      <span class="text-muted">({{ scom.get_type_valeur_display }}{% if scom.unite %} — {{ scom.unite }}{% endif %})</span>
+                    </span>
+                    <form method="post" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete">
+                      <input type="hidden" name="model" value="signe_completer">
+                      <input type="hidden" name="obj_id" value="{{ scom.pk }}">
+                      <button class="btn btn-sm btn-link text-danger p-0" type="submit">
+                        <i class="bi bi-x-circle"></i>
+                      </button>
+                    </form>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <!-- Formulaires d'ajout rapide -->
+          <div class="row g-2 mt-2">
+            <div class="col-md-6">
+              <form method="post" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_signe_cocher">
+                <input type="hidden" name="temps_id" value="{{ temps.pk }}">
+                <input type="text" name="nom" class="form-control form-control-sm"
+                       placeholder="Signe à cocher…" required>
+                <button class="btn btn-sm btn-outline-primary" type="submit">
+                  <i class="bi bi-plus-lg"></i>
+                </button>
+              </form>
+            </div>
+            <div class="col-md-6">
+              <form method="post" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_signe_completer">
+                <input type="hidden" name="temps_id" value="{{ temps.pk }}">
+                <input type="text" name="nom" class="form-control form-control-sm"
+                       placeholder="Signe à compléter…" required>
+                <select name="type_valeur" class="form-select form-select-sm"
+                        style="max-width:8rem">
+                  {% for val, label in type_valeur_choices %}
+                    <option value="{{ val }}">{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <input type="text" name="unite" class="form-control form-control-sm"
+                       placeholder="Unité" style="max-width:6rem">
+                <button class="btn btn-sm btn-outline-primary" type="submit">
+                  <i class="bi bi-plus-lg"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="text-muted small">Aucun temps. Ajoutez-en un.</div>
+      {% endfor %}
+
+      <!-- Ajout d'un temps -->
+      <form method="post" class="d-flex gap-2 mt-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_temps">
+        <input type="hidden" name="appareil_id" value="{{ app.pk }}">
+        <select name="nom" class="form-select form-select-sm" required>
+          <option value="">— Temps —</option>
+          {% for val, label in temps_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-sm btn-outline-primary" type="submit">
+          <i class="bi bi-plus-lg me-1"></i>Ajouter un temps
+        </button>
+      </form>
+
+    </div>
+  </div>
+{% empty %}
+  {% include "partials/_empty_state.html" with icon="activity" title="Aucun appareil" text="Ajoutez un appareil pour structurer le template." %}
+{% endfor %}
+
+<a href="{{ url_retour }}" class="btn btn-outline-secondary">
+  <i class="bi bi-arrow-left me-1"></i>Retour
+</a>
+
+<!-- Modal ajout appareil -->
+<div class="modal fade" id="modalAddAppareil" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_appareil">
+      <div class="modal-header">
+        <h5 class="modal-title">Ajouter un appareil</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="id_appareil_modal">Appareil</label>
+        <select name="appareil" id="id_appareil_modal" class="form-select" required>
+          <option value="">— Choisir —</option>
+          {% for val, label in appareil_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary"
+                data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-primary">Ajouter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

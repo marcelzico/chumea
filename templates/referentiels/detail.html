@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url url_retour %}">
+      <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Retour</span>
+    </a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url url_update object.pk %}">
+      <i class="bi bi-pencil"></i><span class="d-none d-sm-inline"> Éditer</span>
+    </a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url url_delete object.pk %}">
+      <i class="bi bi-trash"></i><span class="d-none d-sm-inline"> Supprimer</span>
+    </a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-5 col-sm-3">Code</dt><dd class="col-7 col-sm-9">{{ object.code }}</dd>
+      <dt class="col-5 col-sm-3">Nom</dt>
+      <dd class="col-7 col-sm-9">
+        {% if object.nom %}{{ object.nom }}{% elif object.libelle %}{{ object.libelle }}{% else %}—{% endif %}
+      </dd>
+      {% if object.telephone %}<dt class="col-5 col-sm-3">Téléphone</dt><dd class="col-7 col-sm-9">{{ object.telephone }}</dd>{% endif %}
+      {% if object.email %}<dt class="col-5 col-sm-3">Email</dt><dd class="col-7 col-sm-9">{{ object.email }}</dd>{% endif %}
+      {% if object.adresse %}<dt class="col-5 col-sm-3">Adresse</dt><dd class="col-7 col-sm-9">{{ object.adresse }}</dd>{% endif %}
+      {% if object.hopital %}<dt class="col-5 col-sm-3">Hôpital</dt><dd class="col-7 col-sm-9">{{ object.hopital.nom }}</dd>{% endif %}
+      {% if object.service %}<dt class="col-5 col-sm-3">Service</dt><dd class="col-7 col-sm-9">{{ object.service.nom }}</dd>{% endif %}
+      {% if object.description %}<dt class="col-5 col-sm-3">Description</dt><dd class="col-7 col-sm-9">{{ object.description }}</dd>{% endif %}
+    </dl>
+  </div>
+</div>
+
+{% if services %}
+<div class="card">
+  <div class="card-header fw-semibold">Services ({{ services|length }})</div>
+  <ul class="list-group list-group-flush">
+    {% for s in services %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>{{ s.nom }} <small class="text-muted">({{ s.code }})</small></span>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'referentiels_web:service_detail' s.pk %}">Détail</a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

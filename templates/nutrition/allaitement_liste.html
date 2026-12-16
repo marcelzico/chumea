@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div><h1 class="page-title">{{ titre }}</h1><p class="text-muted small mb-0">{{ paginator.count }} élément(s)</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url url_export %}"><i class="bi bi-download"></i> Exporter</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url url_import %}"><i class="bi bi-upload"></i> Importer</a>
+    <a class="btn btn-primary btn-sm" href="{% url url_create %}"><i class="bi bi-plus-lg"></i> Nouveau</a>
+  </div>
+</div>
+<form method="get" class="card card-body mb-3 py-2">
+  <div class="row g-2 align-items-center">
+    <div class="col-12 col-md-8">{{ form_recherche.q }}</div>
+    <div class="col-12 col-md-4"><button class="btn btn-outline-primary w-100" type="submit"><i class="bi bi-search"></i> Rechercher</button></div>
+  </div>
+</form>
+<div class="card table-mobile">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light"><tr><th>Patient</th><th>Type</th><th>Fréquence</th><th>Âge diversification</th><th>Âge sevrage</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for obj in object_list %}
+        <tr>
+          <td><code>{{ obj.patient.numero_patient }}</code> — {{ obj.patient.nom_complet }}</td>
+          <td>{{ obj.get_type_allaitement_display }}</td>
+          <td>{{ obj.get_frequence_allaitement_display|default:'—' }}</td>
+          <td>{{ obj.age_diversification|default:'—' }}</td>
+          <td>{{ obj.age_sevrage|default:'—' }}</td>
+          <td class="text-end table-actions">
+            <a class="btn btn-outline-secondary" href="{% url url_detail obj.pk %}"><i class="bi bi-eye"></i></a>
+            <a class="btn btn-outline-primary" href="{% url url_update obj.pk %}"><i class="bi bi-pencil"></i></a>
+            <a class="btn btn-outline-danger" href="{% url url_delete obj.pk %}"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="100" class="p-0">{% include "partials/_empty_state.html" with titre="Aucun allaitement" url_create=url_create %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="cards-mobile">
+  {% for obj in object_list %}
+  <div class="mobile-card">
+    <div class="d-flex justify-content-between mb-1"><span class="label">Patient</span><span class="value">{{ obj.patient.nom_complet }}</span></div>
+    <div class="d-flex justify-content-between mb-1"><span class="label">Type</span><span class="value">{{ obj.get_type_allaitement_display }}</span></div>
+    <div class="mobile-card-actions">
+      <a class="btn btn-sm btn-outline-secondary" href="{% url url_detail obj.pk %}"><i class="bi bi-eye"></i></a>
+      <a class="btn btn-sm btn-outline-primary" href="{% url url_update obj.pk %}"><i class="bi bi-pencil"></i></a>
+      <a class="btn btn-sm btn-outline-danger" href="{% url url_delete obj.pk %}"><i class="bi bi-trash"></i></a>
+    </div>
+  </div>
+  {% empty %}{% include "partials/_empty_state.html" with titre="Aucun allaitement" url_create=url_create %}{% endfor %}
+</div>
+{% endblock %}

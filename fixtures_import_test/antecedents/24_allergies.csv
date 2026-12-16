@@ -1,0 +1,6 @@
+patient_numero,allergene,classification,type_reaction,manifestations,gravite,date_decouverte,statut,observations,cree_par_email
+PAT-2026-000001,Pénicilline,medicamenteuse,Urticaire,Éruption cutanée + prurit,moderee,2015-06-10,actif,Traitement antihistaminique,admin@chumea.mg
+PAT-2026-000002,Arachide,alimentaire,Anaphylaxie,Œdème laryngé + choc,anaphylaxie,2018-09-05,actif,Port d'adrénaline auto-injectable,
+PAT-2026-000003,Aspirine,medicamenteuse,Bronchospasme,Crise d'asthme sévère,severe,2020-02-12,actif,Contre-indication absolue,admin@chumea.mg
+PAT-2026-000004,Piqûre de guêpe,piqure,Réaction locale étendue,Œdème du membre,moderee,2019-07-20,inactif,Désensibilisation réalisée,
+PAT-2026-000005,Latex,contact,Dermatite de contact,Éruption sur les mains,legere,2021-11-30,actif,Gants alternatifs,admin@chumea.mg

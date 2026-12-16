@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}"><i class="bi bi-arrow-left"></i> Retour</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url url_update object.pk %}"><i class="bi bi-pencil"></i> Éditer</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url url_delete object.pk %}"><i class="bi bi-trash"></i> Supprimer</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    {% if objet_type == 'allaitement' %}
+      <dl class="row mb-0">
+        <dt class="col-5 col-sm-3">Patient</dt><dd class="col-7 col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+        <dt class="col-5 col-sm-3">Type</dt><dd class="col-7 col-sm-9">{{ object.get_type_allaitement_display }}</dd>
+        <dt class="col-5 col-sm-3">Âge allaitement maternel exclusif</dt><dd class="col-7 col-sm-9">{{ object.age_allaitement_maternel_exclusif|default:'—' }} mois</dd>
+        <dt class="col-5 col-sm-3">Fréquence</dt><dd class="col-7 col-sm-9">{{ object.get_frequence_allaitement_display|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">Âge diversification</dt><dd class="col-7 col-sm-9">{{ object.age_diversification|default:'—' }} mois</dd>
+        <dt class="col-5 col-sm-3">Aliments diversification</dt><dd class="col-7 col-sm-9">{{ object.aliment_diversification|default:'—'|linebreaksbr }}</dd>
+        <dt class="col-5 col-sm-3">Âge sevrage</dt><dd class="col-7 col-sm-9">{{ object.age_sevrage|default:'—' }} mois</dd>
+        <dt class="col-5 col-sm-3">Remarque</dt><dd class="col-7 col-sm-9">{{ object.remarque|default:'—'|linebreaksbr }}</dd>
+      </dl>
+    {% elif objet_type == 'alimentation' %}
+      <dl class="row mb-0">
+        <dt class="col-5 col-sm-3">Patient</dt><dd class="col-7 col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+        <dt class="col-5 col-sm-3">Type</dt><dd class="col-7 col-sm-9">{{ object.type_alimentation|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">Aliments</dt><dd class="col-7 col-sm-9">{{ object.aliments|default:'—'|linebreaksbr }}</dd>
+        <dt class="col-5 col-sm-3">Description</dt><dd class="col-7 col-sm-9">{{ object.description|default:'—'|linebreaksbr }}</dd>
+        <dt class="col-5 col-sm-3">Fréquence</dt><dd class="col-7 col-sm-9">{{ object.get_frequence_display|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">Appétit</dt><dd class="col-7 col-sm-9">{{ object.get_appetit_display|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">Conclusion</dt><dd class="col-7 col-sm-9">{{ object.get_conclusion_display|default:'—' }}</dd>
+      </dl>
+    {% elif objet_type == 'vaccination_pev' %}
+      <dl class="row mb-0">
+        <dt class="col-5 col-sm-3">Patient</dt><dd class="col-7 col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+        <dt class="col-5 col-sm-3">Carnet</dt><dd class="col-7 col-sm-9">{{ object.carnet_ref|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">BCG</dt><dd class="col-7 col-sm-9">{% if object.bcg %}Oui{% else %}Non{% endif %} — {{ object.date_bcg|date:"d/m/Y"|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">VPO 0</dt><dd class="col-7 col-sm-9">{% if object.vpo_0 %}Oui{% else %}Non{% endif %} — {{ object.date_vpo_0|date:"d/m/Y"|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">6 semaines</dt><dd class="col-7 col-sm-9">{% if object.sem_6 %}Oui{% else %}Non{% endif %} — {{ object.date_sem_6|date:"d/m/Y"|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">10 semaines</dt><dd class="col-7 col-sm-9">{% if object.sem_10 %}Oui{% else %}Non{% endif %} — {{ object.date_sem_10|date:"d/m/Y"|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">14 semaines</dt><dd class="col-7 col-sm-9">{% if object.sem_14 %}Oui{% else %}Non{% endif %} — {{ object.date_sem_14|date:"d/m/Y"|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">9 mois</dt><dd class="col-7 col-sm-9">{% if object.mois_9 %}Oui{% else %}Non{% endif %} — {{ object.date_mois_9|date:"d/m/Y"|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">15 mois</dt><dd class="col-7 col-sm-9">{% if object.mois_15 %}Oui{% else %}Non{% endif %} — {{ object.date_mois_15|date:"d/m/Y"|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">Remarque</dt><dd class="col-7 col-sm-9">{{ object.remarque|default:'—'|linebreaksbr }}</dd>
+        <dt class="col-5 col-sm-3">Conclusion</dt><dd class="col-7 col-sm-9">{{ object.get_conclusion_display|default:'—' }}</dd>
+      </dl>
+    {% elif objet_type == 'vaccination_hors_pev' %}
+      <dl class="row mb-0">
+        <dt class="col-5 col-sm-3">Patient</dt><dd class="col-7 col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+        <dt class="col-5 col-sm-3">Vaccin</dt><dd class="col-7 col-sm-9">{{ object.vaccin }}</dd>
+        <dt class="col-5 col-sm-3">Référence</dt><dd class="col-7 col-sm-9">{{ object.reference|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">Lieu</dt><dd class="col-7 col-sm-9">{{ object.lieu|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">Date</dt><dd class="col-7 col-sm-9">{{ object.date|date:"d/m/Y"|default:'—' }}</dd>
+        <dt class="col-5 col-sm-3">Dose</dt><dd class="col-7 col-sm-9">{{ object.dose_recu }} / {{ object.dose_total_prevu }}</dd>
+        <dt class="col-5 col-sm-3">Indication</dt><dd class="col-7 col-sm-9">{{ object.indication|default:'—'|linebreaksbr }}</dd>
+        <dt class="col-5 col-sm-3">Remarque</dt><dd class="col-7 col-sm-9">{{ object.remarque|default:'—'|linebreaksbr }}</dd>
+      </dl>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

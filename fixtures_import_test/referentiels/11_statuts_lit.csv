@@ -1,0 +1,6 @@
+code,libelle,statut
+LIBRE,Libre,libre
+OCCUPE,Occupé,occupe
+RESERVE,Réservé,reserve
+NETTOYAGE,En nettoyage,nettoyage
+MAINTENANCE,En maintenance,maintenance

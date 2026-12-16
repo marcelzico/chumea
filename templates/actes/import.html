@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — Importer — CHUMEA{% endblock %}
+{% block breadcrumb %}
+  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
+{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Importer — {{ titre }}</h1>
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><strong>Fichier</strong></div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">{{ form.fichier.label }}</label>
+            {{ form.fichier }}
+            <div class="form-text">{{ form.fichier.help_text }}</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{{ form.mode.label }}</label>
+            {{ form.mode }}
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{{ url_retour }}" class="btn btn-outline-secondary">Retour</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Lancer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><strong>Colonnes attendues</strong></div>
+      <div class="card-body">
+        <ul class="mb-2 small">{% for c in colonnes_exemple %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+        <div class="alert alert-info small mb-0">
+          <strong>Exemple de ligne :</strong><br>
+          <code>{{ exemple_ligne|join:" | " }}</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if rapport %}
+<div class="card mt-3">
+  <div class="card-header"><strong>Rapport</strong> — {{ rapport.nb_valides }} valide(s), {{ rapport.nb_invalides }} en erreur</div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>#</th><th>Statut</th><th>Erreurs</th></tr></thead>
+      <tbody>
+        {% for ligne in rapport.lignes %}
+        <tr class="{% if ligne.valide %}table-success{% else %}table-danger{% endif %}">
+          <td>{{ ligne.index }}</td>
+          <td>{% if ligne.valide %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-x-circle-fill text-danger"></i>{% endif %}</td>
+          <td>{% for e in ligne.erreurs %}<div class="small">{{ e }}</div>{% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

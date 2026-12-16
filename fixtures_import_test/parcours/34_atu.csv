@@ -1,0 +1,4 @@
+visite_id,patient_anonyme,date_heure_arrivee,mode_arrivee,triage,statut_episode,duree,raison,action,decision
+,True,2026-03-15 08:30,spontane,orange,en_cours,2h,Fièvre + déshydratation,Perfusion SSI 500 mL + paracétamol,hospitalisation
+,True,2026-03-15 09:15,transfert,jaune,cloture,1h30,Douleur abdominale,Antalgique,retour_domicile
+,True,2026-03-14 14:00,spontane,vert,cloture,45min,Consultation de contrôle,,autre

@@ -1,0 +1,66 @@
+{% extends "observations/_base_observations.html" %}
+
+{% block title %}Créer un template depuis JSON — CHUMEA{% endblock %}
+
+{% block content %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">
+      <i class="bi bi-braces me-1"></i>Contenu JSON
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label for="id_json" class="form-label">JSON <span class="text-danger">*</span></label>
+        <textarea name="json" id="id_json" class="form-control font-monospace"
+                  rows="16" required placeholder='{
+  "type": "observation",
+  "nom": "Mon template",
+  "appareils": [
+    {"appareil": "digestif", "temps": [
+      {"nom": "inspection", "signes_cocher": [{"nom": "Douleur"}]}
+    ]}
+  ]
+}'></textarea>
+        <div class="form-text">
+          Le champ <code>type</code> doit valoir <code>observation</code>,
+          <code>evolution</code> ou <code>gabarit</code>.
+        </div>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-6">
+          <label for="id_service" class="form-label">Service (observations)</label>
+          <select name="service" id="id_service" class="form-select">
+            <option value="">— Aucun —</option>
+            {% for s in services %}
+              <option value="{{ s.pk }}">{{ s.nom }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label for="id_patient" class="form-label">Patient (évolutions)</label>
+          <select name="patient" id="id_patient" class="form-select">
+            <option value="">— Aucun —</option>
+            {% for p in patients %}
+              <option value="{{ p.pk }}">{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Annuler
+    </a>
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check2 me-1"></i>Créer le template
+    </button>
+  </div>
+</form>
+
+{% endblock %}

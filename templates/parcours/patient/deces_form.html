@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}{{ titre|default:"Nouveau décès" }} — CHUMEA{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">{{ titre|default:"Nouveau décès" }}</h1>
+  <a href="{{ url_retour }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+{% include "parcours/patient/_breadcrumb_patient.html" with page_courante="Décès" %}
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card mb-3 border-danger">
+    <div class="card-header bg-danger bg-opacity-10">
+      <strong class="text-danger"><i class="bi bi-heart-pulse me-1"></i>Identification</strong>
+    </div>
+    <div class="card-body row g-3">
+      <div class="col-md-6">
+        <label class="form-label">{{ form.date_heure_deces.label }} *</label>
+        {{ form.date_heure_deces }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.type_cause.label }}</label>
+        {{ form.type_cause }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.episode_atu.label }}</label>
+        {{ form.episode_atu }}
+        <div class="form-text">Épisodes ATU de {{ patient.nom_complet }} uniquement.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.hospitalisation.label }}</label>
+        {{ form.hospitalisation }}
+        <div class="form-text">Hospitalisations de {{ patient.nom_complet }} uniquement.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Causes</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-12">
+        <label class="form-label">{{ form.cause_directe.label }} *</label>
+        {{ form.cause_directe }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.cause_initiale.label }}</label>
+        {{ form.cause_initiale }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.cause_associee.label }}</label>
+        {{ form.cause_associee }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Réanimation</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-12">
+        <label class="form-label">{{ form.manoeuvres_choisies.label }}</label>
+        <div class="row g-2">
+          {% for cb in form.manoeuvres_choisies %}
+            <div class="col-md-4 col-sm-6">
+              <div class="form-check">
+                {{ cb.tag }}
+                <label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.manoeuvres_reanimation.label }}</label>
+        {{ form.manoeuvres_reanimation }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.duree_reanimation.label }}</label>
+        {{ form.duree_reanimation }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Administratif</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-4">
+        <div class="form-check">{{ form.autopsie_demandee }}<label class="form-check-label">{{ form.autopsie_demandee.label }}</label></div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-check">{{ form.autopsie_realisee }}<label class="form-check-label">{{ form.autopsie_realisee.label }}</label></div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-check">{{ form.certificat_etabli }}<label class="form-check-label">{{ form.certificat_etabli.label }}</label></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.id_medecin_constat.label }}</label>
+        {{ form.id_medecin_constat }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.id_medecin_certificateur.label }}</label>
+        {{ form.id_medecin_certificateur }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.observations.label }}</label>
+        {{ form.observations }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.enregistrement.label }}</label>
+        {{ form.enregistrement }}
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check-lg me-1"></i>Enregistrer
+    </button>
+  </div>
+</form>
+{% endblock %}
+

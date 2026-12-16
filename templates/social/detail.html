@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="page-title">{{ titre }}</h1>
+    <p class="text-muted small mb-0">Patient : {{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}"><i class="bi bi-arrow-left"></i> Retour</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url url_update object.pk %}"><i class="bi bi-pencil"></i> Modifier</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url url_delete object.pk %}"><i class="bi bi-trash"></i> Supprimer</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold"><i class="bi bi-person-hearts me-1"></i>Mère</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5">Nom</dt><dd class="col-7">{{ object.nom_mere|default:'—' }}</dd>
+          <dt class="col-5">Âge</dt><dd class="col-7">{{ object.age_mere|default:'—' }}</dd>
+          <dt class="col-5">Profession</dt><dd class="col-7">{{ object.profession_mere|default:'—' }}</dd>
+          <dt class="col-5">Éducation</dt><dd class="col-7">{{ object.get_education_mere_display|default:'—' }}</dd>
+          <dt class="col-5">Vivante</dt><dd class="col-7">{{ object.mere_vivant|yesno:"Oui,Non,—" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold"><i class="bi bi-person-badge me-1"></i>Père</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5">Nom</dt><dd class="col-7">{{ object.nom_pere|default:'—' }}</dd>
+          <dt class="col-5">Âge</dt><dd class="col-7">{{ object.age_pere|default:'—' }}</dd>
+          <dt class="col-5">Profession</dt><dd class="col-7">{{ object.profession_pere|default:'—' }}</dd>
+          <dt class="col-5">Éducation</dt><dd class="col-7">{{ object.get_education_pere_display|default:'—' }}</dd>
+          <dt class="col-5">Vivant</dt><dd class="col-7">{{ object.pere_vivant|yesno:"Oui,Non,—" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold"><i class="bi bi-house me-1"></i>Foyer</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6">Statut marital</dt><dd class="col-6">{{ object.get_statut_marital_display|default:'—' }}</dd>
+          <dt class="col-6">Type de maison</dt><dd class="col-6">{{ object.get_type_maison_display|default:'—' }}</dd>
+          <dt class="col-6">Chambres</dt><dd class="col-6">{{ object.nombre_chambres|default:'—' }}</dd>
+          <dt class="col-6">Personnes</dt><dd class="col-6">{{ object.nombre_personnes|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold"><i class="bi bi-droplet me-1"></i>Hygiène & conditions</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6">Eau</dt><dd class="col-6">{{ object.get_eau_display|default:'—' }}</dd>
+          <dt class="col-6">Eau traitée</dt><dd class="col-6">{{ object.eau_traitee|yesno:"Oui,Non" }}</dd>
+          <dt class="col-6">Toilette</dt><dd class="col-6">{{ object.get_toilette_display|default:'—' }}</dd>
+          <dt class="col-6">Éclairage</dt><dd class="col-6">{{ object.get_eclairage_display|default:'—' }}</dd>
+          <dt class="col-6">Combustible</dt><dd class="col-6">{{ object.get_combustible_display|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header fw-semibold"><i class="bi bi-clipboard-check me-1"></i>Évaluation</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-12 col-md-3">Niveau social</dt><dd class="col-12 col-md-9">{{ object.get_niveau_social_display|default:'—' }}</dd>
+          <dt class="col-12 col-md-3">Observations</dt><dd class="col-12 col-md-9">{{ object.observations|default:'—'|linebreaksbr }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{# templates/patients/partials_patient/_onglets.html #}
+<ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto">
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'infos' or not onglet_actif %}active{% endif %}" href="?onglet=infos">
+      <i class="bi bi-person"></i> Infos
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'contacts' %}active{% endif %}" href="?onglet=contacts">
+      <i class="bi bi-telephone"></i> Contacts
+    </a>
+  </li>
+  
+  {# ... Tes onglets existants (nutrition, observations, etc.) ... #}
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'nutrition' %}active{% endif %}" href="?onglet=nutrition">
+      <i class="bi bi-egg-fried"></i> Nutrition
+    </a>
+  </li>
+
+  {# --- NOUVEAUX ONGLETS M07 --- #}
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'obstetrique' %}active{% endif %}" href="?onglet=obstetrique">
+      <i class="bi bi-heart-pulse"></i> Obstétrique
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'social' %}active{% endif %}" href="?onglet=social">
+      <i class="bi bi-people"></i> Social
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'developpement' %}active{% endif %}" href="?onglet=developpement">
+      <i class="bi bi-activity"></i> Développement
+    </a>
+  </li>
+
+    {# --- NOUVEL ONGLET M10 PARCOURS --- #}
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'parcours' %}active{% endif %}"
+      href="?onglet=parcours">
+      <i class="bi bi-signpost-split"></i> Parcours
+    </a>
+  </li>
+  
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'documents' %}active{% endif %}" href="?onglet=documents">
+      <i class="bi bi-file-earmark"></i> Documents
+    </a>
+  </li>
+</ul>

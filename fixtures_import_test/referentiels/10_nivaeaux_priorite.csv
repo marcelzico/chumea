@@ -1,0 +1,5 @@
+code,libelle,niveau,couleur
+CRITIQUE,Critique,critique,#dc3545
+URGENT,Urgent,urgent,#fd7e14
+NORMAL,Normal,normal,#0d6efd
+FAIBLE,Faible,faible,#6c757d

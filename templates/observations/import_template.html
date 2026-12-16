@@ -1,0 +1,58 @@
+{% extends "observations/_base_observations.html" %}
+
+{% block title %}Importer un template — CHUMEA{% endblock %}
+
+{% block content %}
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">
+      <i class="bi bi-upload me-1"></i>Fichier à importer
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label for="id_fichier" class="form-label">Fichier (.json ou .csv) <span class="text-danger">*</span></label>
+        <input type="file" name="fichier" id="id_fichier" class="form-control"
+               accept=".json,.csv" required>
+        <div class="form-text">
+          JSON : un template complet (avec type `observation`, `evolution` ou `gabarit`).<br>
+          CSV : format plat, 1 ligne par signe.
+        </div>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-6">
+          <label for="id_service" class="form-label">Service (observations)</label>
+          <select name="service" id="id_service" class="form-select">
+            <option value="">— Aucun —</option>
+            {% for s in services %}
+              <option value="{{ s.pk }}">{{ s.nom }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label for="id_patient" class="form-label">Patient (évolutions)</label>
+          <select name="patient" id="id_patient" class="form-select">
+            <option value="">— Aucun —</option>
+            {% for p in patients %}
+              <option value="{{ p.pk }}">{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Annuler
+    </a>
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-upload me-1"></i>Importer
+    </button>
+  </div>
+</form>
+
+{% endblock %}

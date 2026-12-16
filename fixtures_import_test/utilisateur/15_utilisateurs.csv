@@ -1,0 +1,10 @@
+email,nom,prenom,telephone,profil_code,specialite,is_active,password
+admin@chumea.mg,Admin,Système,+261340000001,administrateur,,true,Admin1234!
+dr.rakoto@chumea.mg,Rakoto,Jean,+261340000002,medecin,pediatrie,true,Medecin1234!
+dr.randria@chumea.mg,Randria,Soa,+261340000003,medecin,gynecologie,true,Medecin1234!
+dr.rabe@chumea.mg,Rabe,Paul,+261340000004,medecin,chirurgie,true,Medecin1234!
+inf.rasoa@chumea.mg,Rasoa,Noro,+261340000005,infirmier,,true,Infirm1234!
+inf.rakoto2@chumea.mg,Rakoto,Lalao,+261340000006,infirmier,,true,Infirm1234!
+stag.rakoto@chumea.mg,Rakoto,Stéphane,+261340000007,stagiaire,pediatrie,true,Stage1234!
+etu.rabe@chumea.mg,Rabe,Étudiant,+261340000008,etudiant,medecine_generale,true,Etud1234!
+resp.ped@chumea.mg,Chef,Pédiatrie,+261340000009,responsable_service,pediatrie,true,Resp1234!

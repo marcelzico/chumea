@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}">
+    <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Retour</span>
+  </a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-person me-1"></i>Patient</div>
+    <div class="card-body">
+      <label class="form-label">{{ form.patient.label }} <span class="text-danger">*</span></label>
+      {{ form.patient }}
+      {% if form.patient.errors %}<div class="text-danger small">{{ form.patient.errors }}</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-person-hearts me-1"></i>Mère</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-6"><label class="form-label">{{ form.nom_mere.label }}</label>{{ form.nom_mere }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.age_mere.label }}</label>{{ form.age_mere }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.profession_mere.label }}</label>{{ form.profession_mere }}</div>
+        <div class="col-6 col-md-4"><label class="form-label">{{ form.education_mere.label }}</label>{{ form.education_mere }}</div>
+        <div class="col-6 col-md-4 d-flex align-items-end">
+          <div class="form-check">{{ form.mere_vivant }}<label class="form-check-label small">{{ form.mere_vivant.label }}</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-person-badge me-1"></i>Père</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-6"><label class="form-label">{{ form.nom_pere.label }}</label>{{ form.nom_pere }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.age_pere.label }}</label>{{ form.age_pere }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.profession_pere.label }}</label>{{ form.profession_pere }}</div>
+        <div class="col-6 col-md-4"><label class="form-label">{{ form.education_pere.label }}</label>{{ form.education_pere }}</div>
+        <div class="col-6 col-md-4 d-flex align-items-end">
+          <div class="form-check">{{ form.pere_vivant }}<label class="form-check-label small">{{ form.pere_vivant.label }}</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-house me-1"></i>Foyer</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.statut_marital.label }}</label>{{ form.statut_marital }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.type_maison.label }}</label>{{ form.type_maison }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.nombre_chambres.label }}</label>{{ form.nombre_chambres }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.nombre_personnes.label }}</label>{{ form.nombre_personnes }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-droplet me-1"></i>Hygiène & conditions</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.eau.label }}</label>{{ form.eau }}</div>
+        <div class="col-6 col-md-3 d-flex align-items-end">
+          <div class="form-check">{{ form.eau_traitee }}<label class="form-check-label small">{{ form.eau_traitee.label }}</label></div>
+        </div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.toilette.label }}</label>{{ form.toilette }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.eclairage.label }}</label>{{ form.eclairage }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.combustible.label }}</label>{{ form.combustible }}</div>
+        <div class="col-6 col-md-3 d-flex align-items-end">
+          <div class="form-check">{{ form.cuisine_dehors }}<label class="form-check-label small">{{ form.cuisine_dehors.label }}</label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-clipboard-check me-1"></i>Évaluation</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-4"><label class="form-label">{{ form.niveau_social.label }}</label>{{ form.niveau_social }}</div>
+        <div class="col-12"><label class="form-label">{{ form.observations.label }}</label>{{ form.observations }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+    <a class="btn btn-outline-secondary" href="{{ url_retour }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

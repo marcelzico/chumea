@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="page-title">{{ titre }}</h1>
+    <p class="text-muted small mb-0">Patient : {{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}"><i class="bi bi-arrow-left"></i> Retour</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url url_update object.pk %}"><i class="bi bi-pencil"></i> Modifier</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url url_delete object.pk %}"><i class="bi bi-trash"></i> Supprimer</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Antécédents</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6">Gravida</dt><dd class="col-6">{{ object.gravida|default:'—' }}</dd>
+          <dt class="col-6">Parité</dt><dd class="col-6">{{ object.parite|default:'—' }}</dd>
+          <dt class="col-6">Avortements</dt><dd class="col-6">{{ object.avortement|default:'—' }}</dd>
+          <dt class="col-6">Enfants vivants</dt><dd class="col-6">{{ object.nombre_enfant|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">CPN</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6">Début</dt><dd class="col-6">{{ object.cpn_debut|date:"d/m/Y"|default:'—' }}</dd>
+          <dt class="col-6">Nombre</dt><dd class="col-6">{{ object.cpn_nombre|default:'—' }}</dd>
+          <dt class="col-6">Rythme</dt><dd class="col-6">{{ object.cpn_rythme|default:'—' }}</dd>
+          <dt class="col-6">Lieu</dt><dd class="col-6">{{ object.cpn_lieu|default:'—' }}</dd>
+          <dt class="col-6">VAT</dt><dd class="col-6">{{ object.vat_nombre|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Sérologie & échographie</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6">Sérologie faite</dt><dd class="col-6">{{ object.serologie_faite|yesno:"Oui,Non" }}</dd>
+          <dt class="col-6">Résultat</dt><dd class="col-6">{{ object.serologie_resultat|default:'—' }}</dd>
+          <dt class="col-6">Échographies</dt><dd class="col-6">{{ object.echographie_nombre|default:'—' }}</dd>
+          <dt class="col-6">Résultat</dt><dd class="col-6">{{ object.echographie_resultat|default:'—'|linebreaksbr }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header fw-semibold">Pathologies & leucorrhées</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6">Pathologie</dt><dd class="col-6">{{ object.pathologie_grossesse|default:'—'|linebreaksbr }}</dd>
+          <dt class="col-6">Leucorrhée</dt><dd class="col-6">{{ object.leucorrhee_couleur|default:'—' }} / {{ object.leucorrhee_odeur|default:'—' }} / {{ object.leucorrhee_quantite|default:'—' }}</dd>
+          <dt class="col-6">Traitée</dt><dd class="col-6">{{ object.leucorrhee_traitee|yesno:"Oui,Non" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header fw-semibold">Habitudes & notes</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-12 col-md-3">Médicaments</dt><dd class="col-12 col-md-9">{{ object.prise_medicament|default:'—'|linebreaksbr }}</dd>
+          <dt class="col-12 col-md-3">Toxiques</dt><dd class="col-12 col-md-9">{{ object.prise_toxique|default:'—'|linebreaksbr }}</dd>
+          <dt class="col-12 col-md-3">Notes</dt><dd class="col-12 col-md-9">{{ object.note_grossesse|default:'—'|linebreaksbr }}</dd>
+          <dt class="col-12 col-md-3">Conclusion</dt><dd class="col-12 col-md-9">{{ object.get_conclusion_display|default:'—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

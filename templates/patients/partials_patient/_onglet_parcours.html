@@ -1,0 +1,173 @@
+{# ===== ONGLET : parcours (M10) ===== #}
+{# Reçoit : patient, episodes, admissions_actives, hospitalisations_actives, #}
+{#          nb_episodes, nb_admissions, nb_hospitalisations, nb_sorties, nb_deces #}
+
+{% load parcours_tags %}
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-2">
+    <div class="card border-primary h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-primary">{{ nb_episodes }}</div>
+        <div class="small text-muted">ATU</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card border-info h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-info">{{ nb_admissions }}</div>
+        <div class="small text-muted">Admissions</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card border-warning h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-warning">{{ nb_hospitalisations }}</div>
+        <div class="small text-muted">Hospitalisations</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card border-success h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-success">{{ nb_sorties }}</div>
+        <div class="small text-muted">Sorties</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card border-danger h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-danger">{{ nb_deces }}</div>
+        <div class="small text-muted">Décès</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <a href="{% url 'parcours_patient_web:patient_parcours' patient.pk %}"
+       class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+      <i class="bi bi-box-arrow-up-right"></i>
+      <span class="small">Voir tout</span>
+    </a>
+  </div>
+</div>
+
+{# ─── Actions rapides ─── #}
+<div class="card mb-3">
+  <div class="card-body d-flex flex-wrap gap-2">
+    <a href="{% url 'parcours_patient_web:atu_create' patient.pk %}"
+       class="btn btn-success btn-sm">
+      <i class="bi bi-plus-lg me-1"></i>Nouvel épisode ATU
+    </a>
+    <a href="{% url 'parcours_patient_web:admission_create' patient.pk %}"
+       class="btn btn-outline-success btn-sm">
+      <i class="bi bi-clipboard-check me-1"></i>Nouvelle admission
+    </a>
+    <a href="{% url 'parcours_patient_web:hospitalisation_create' patient.pk %}"
+       class="btn btn-outline-warning btn-sm">
+      <i class="bi bi-hospital me-1"></i>Nouvelle hospitalisation
+    </a>
+    <a href="{% url 'parcours_patient_web:sortie_create' patient.pk %}"
+       class="btn btn-outline-info btn-sm">
+      <i class="bi bi-box-arrow-right me-1"></i>Nouvelle sortie
+    </a>
+    <a href="{% url 'parcours_patient_web:deces_create' patient.pk %}"
+       class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-heart-pulse me-1"></i>Enregistrer un décès
+    </a>
+  </div>
+</div>
+
+{# ─── Derniers épisodes ATU ─── #}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Derniers épisodes ATU</strong>
+    <a href="{% url 'parcours_patient_web:patient_parcours' patient.pk %}"
+       class="small">Tout voir</a>
+  </div>
+  {% if episodes %}
+    <div class="list-group list-group-flush">
+      {% for ep in episodes %}
+        <a href="{% url 'parcours_patient_web:atu_detail' patient.pk ep.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ ep.date_heure_arrivee|date:"d/m/Y H:i" }}</div>
+              <div class="small text-muted">
+                {% if ep.triage %}{{ ep.get_triage_display }} — {% endif %}
+                {{ ep.raison|default:"—"|truncatechars:60 }}
+              </div>
+            </div>
+            <span class="badge
+              {% if ep.statut_episode == 'en_cours' %}bg-primary
+              {% elif ep.statut_episode == 'cloture' %}bg-secondary
+              {% elif ep.statut_episode == 'sorti' %}bg-success
+              {% else %}bg-info{% endif %}">
+              {{ ep.get_statut_episode_display }}
+            </span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun épisode ATU.</div>
+  {% endif %}
+</div>
+
+{# ─── Hospitalisations actives ─── #}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Hospitalisations actives</strong>
+    <a href="{% url 'parcours_patient_web:patient_parcours' patient.pk %}"
+       class="small">Tout voir</a>
+  </div>
+  {% if hospitalisations_actives %}
+    <div class="list-group list-group-flush">
+      {% for h in hospitalisations_actives %}
+        <a href="{% url 'parcours_patient_web:hospitalisation_detail' patient.pk h.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">
+                {{ h.service.nom|default:"—" }}
+                {% if h.lit %}— Lit {{ h.lit.numero_lit }}{% endif %}
+              </div>
+              <div class="small text-muted">
+                Depuis le {{ h.date_heure_entree|date:"d/m/Y H:i" }}
+                {% if h.unite %}— {{ h.unite.nom }}{% endif %}
+              </div>
+            </div>
+            <span class="badge bg-warning text-dark">Active</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucune hospitalisation active.</div>
+  {% endif %}
+</div>
+
+{# ─── Admissions en attente ─── #}
+{% if admissions_actives %}
+<div class="card">
+  <div class="card-header"><strong>Admissions en attente</strong></div>
+  <div class="list-group list-group-flush">
+    {% for ad in admissions_actives %}
+      <a href="{% url 'parcours_patient_web:admission_detail' patient.pk ad.pk %}"
+         class="list-group-item list-group-item-action">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-semibold">{{ ad.numero_admission }}</div>
+            <div class="small text-muted">
+              {{ ad.get_type_admission_display }} — {{ ad.get_statut_display }}
+            </div>
+          </div>
+          <span class="badge bg-info">{{ ad.get_statut_display }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

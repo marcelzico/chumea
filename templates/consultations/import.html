@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ titre }} — Importer{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% include 'partials/_breadcrumb.html' with breadcrumb=breadcrumb %}
+  <h1 class="h3 mb-4">Importer — {{ titre }}</h1>
+  <form method="post" enctype="multipart/form-data" class="mb-4">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Lancer</button>
+    <a href="{{ url_retour }}" class="btn btn-secondary">Retour</a>
+  </form>
+  <h2 class="h5">Colonnes attendues</h2>
+  <pre>{{ colonnes_exemple|join:", " }}</pre>
+  <h2 class="h5">Exemple de ligne</h2>
+  <pre>{{ exemple_ligne|join:", " }}</pre>
+  {% if rapport %}
+  <h2 class="h5 mt-4">Rapport</h2>
+  <p>{{ rapport.nb_valides }} valides / {{ rapport.total }} — {{ rapport.nb_invalides }} en erreur</p>
+  <table class="table table-sm">
+    <thead><tr><th>#</th><th>Statut</th><th>Erreurs</th></tr></thead>
+    <tbody>
+      {% for l in rapport.lignes %}
+      <tr>
+        <td>{{ l.index }}</td>
+        <td>{% if l.valide %}OK{% else %}ERREUR{% endif %}</td>
+        <td>{{ l.erreurs|join:"; " }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}"><i class="bi bi-arrow-left"></i> Retour</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url url_update object.pk %}"><i class="bi bi-pencil"></i> Modifier</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url url_delete object.pk %}"><i class="bi bi-trash"></i> Supprimer</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-muted small">Poids</div><div class="fs-4 fw-bold">{{ object.poids|default:'—' }} kg</div></div></div>
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-muted small">Taille</div><div class="fs-4 fw-bold">{{ object.taille|default:'—' }} cm</div></div></div>
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-muted small">IMC</div><div class="fs-4 fw-bold">{{ object.imc|default:'—' }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card card-body"><div class="text-muted small">Z poids/âge</div><div class="fs-4 fw-bold">{{ object.z_poids_age|default:'—' }}</div></div></div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header fw-semibold">Courbe de croissance</div>
+  <div class="card-body"><canvas id="croissanceChart" height="120"></canvas></div>
+</div>
+
+<div class="card">
+  <div class="card-header fw-semibold">Détails</div>
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-6 col-md-3">Date mesure</dt><dd class="col-6 col-md-9">{{ object.date_mesure|date:"d/m/Y" }}</dd>
+      <dt class="col-6 col-md-3">Périmètre crânien</dt><dd class="col-6 col-md-9">{{ object.perimetre_cranien|default:'—' }} cm</dd>
+      <dt class="col-6 col-md-3">Périmètre thoracique</dt><dd class="col-6 col-md-9">{{ object.perimetre_thoracique|default:'—' }} cm</dd>
+      <dt class="col-6 col-md-3">Périmètre brachial</dt><dd class="col-6 col-md-9">{{ object.perimetre_brachial|default:'—' }} cm</dd>
+      <dt class="col-6 col-md-3">Z taille/âge</dt><dd class="col-6 col-md-9">{{ object.z_taille_age|default:'—' }}</dd>
+      <dt class="col-6 col-md-3">Z BMI/âge</dt><dd class="col-6 col-md-9">{{ object.z_bmi_age|default:'—' }}</dd>
+      <dt class="col-6 col-md-3">Z poids/taille</dt><dd class="col-6 col-md-9">{{ object.z_poids_taille|default:'—' }}</dd>
+      <dt class="col-6 col-md-3">Observations</dt><dd class="col-6 col-md-9">{{ object.observations|default:'—'|linebreaksbr }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+(function () {
+  const mesures = {{ mesures_chart|safe }};
+  const ctx = document.getElementById('croissanceChart');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: mesures.map(m => m.date),
+      datasets: [
+        { label: 'Poids (kg)', data: mesures.map(m => m.poids), borderColor: '#0d6e6e', tension: 0.2 },
+        { label: 'Taille (cm)', data: mesures.map(m => m.taille), borderColor: '#d97706', tension: 0.2, yAxisID: 'y2' },
+        { label: 'IMC', data: mesures.map(m => m.imc), borderColor: '#7c3aed', tension: 0.2 },
+      ],
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        y: { beginAtZero: false, title: { display: true, text: 'Poids / IMC' } },
+        y2: { beginAtZero: false, position: 'right', title: { display: true, text: 'Taille (cm)' }, grid: { drawOnChartArea: false } },
+      },
+    },
+  });
+})();
+</script>
+{% endblock %}

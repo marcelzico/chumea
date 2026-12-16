@@ -1,0 +1,22 @@
+<header class="topbar">
+  <div class="d-flex align-items-center gap-2">
+    <button class="btn btn-sm btn-outline-secondary btn-hamburger" id="sidebarToggle" type="button" style="display:none">
+      <i class="bi bi-list"></i>
+    </button>
+    <div>
+      {% block breadcrumb %}
+        {% include "partials/_breadcrumb.html" with items=breadcrumb|default:None %}
+      {% endblock %}
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    {% if user.is_authenticated %}
+      <span class="text-muted small user-name">
+        <i class="bi bi-person-circle me-1"></i>{{ user.nom_complet }}
+      </span>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'utilisateur:logout' %}" title="Déconnexion">
+        <i class="bi bi-box-arrow-right"></i><span class="d-none d-sm-inline"> Déconnexion</span>
+      </a>
+    {% endif %}
+  </div>
+</header>

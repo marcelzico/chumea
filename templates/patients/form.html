@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}">
+    <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Retour</span>
+  </a>
+</div>
+
+<form method="post" novalidate id="patientForm">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-person me-1"></i>Identité</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label">{{ form.numero_patient.label }}</label>
+          {{ form.numero_patient }}
+          <div class="form-text">{{ form.numero_patient.help_text }}</div>
+          {% if form.numero_patient.errors %}<div class="text-danger small">{{ form.numero_patient.errors }}</div>{% endif %}
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">{{ form.nom.label }} <span class="text-danger">*</span></label>
+          {{ form.nom }}
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label">{{ form.prenom.label }} <span class="text-danger">*</span></label>
+          {{ form.prenom }}
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">{{ form.genre.label }} <span class="text-danger">*</span></label>
+          {{ form.genre }}
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">{{ form.date_naissance.label }} <span class="text-danger">*</span></label>
+          {{ form.date_naissance }}
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">{{ form.lieu_naissance.label }}</label>
+          {{ form.lieu_naissance }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# Panneau anti-doublon #}
+  <div id="doublonsPanel" class="alert alert-warning d-none">
+    <strong><i class="bi bi-exclamation-triangle me-1"></i>Doublons potentiels détectés :</strong>
+    <ul id="doublonsList" class="mb-0 mt-2"></ul>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-geo-alt me-1"></i>Localisation</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">{{ form.adresse_exacte.label }}</label>
+          {{ form.adresse_exacte }}
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">{{ form.commune.label }}</label>
+          {{ form.commune }}
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">{{ form.fokontany.label }}</label>
+          {{ form.fokontany }}
+          <div class="form-text">{{ form.fokontany.help_text }}</div>
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label">{{ form.fokontany_libre.label }}</label>
+          {{ form.fokontany_libre }}
+          <div class="form-text">{{ form.fokontany_libre.help_text }}</div>
+        </div>
+        <div class="col-12 col-md-6 d-flex align-items-end">
+          <div class="form-check">
+            {{ form.forcer_incoherence }}
+            <label class="form-check-label small">{{ form.forcer_incoherence.label }}</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-telephone me-1"></i>Contact & Médical</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-6"><label class="form-label">{{ form.telephone.label }}</label>{{ form.telephone }}</div>
+        <div class="col-12 col-md-6"><label class="form-label">{{ form.groupe_sanguin.label }}</label>{{ form.groupe_sanguin }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% if inline_formset %}
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-person-lines-fill me-1"></i>{{ inline_titre }}</div>
+    <div class="card-body">
+      {{ inline_formset.management_form }}
+      {% if inline_formset.non_form_errors %}<div class="alert alert-danger">{{ inline_formset.non_form_errors }}</div>{% endif %}
+      <div class="table-responsive table-mobile">
+        <table class="table table-sm align-middle mb-2">
+          <thead><tr>
+            {% for field in inline_formset.forms.0 %}{% if field.name != 'id' and field.name != 'DELETE' %}<th>{{ field.label }}</th>{% endif %}{% endfor %}
+            <th class="text-center">Suppr.</th>
+          </tr></thead>
+          <tbody>
+            {% for subform in inline_formset %}
+            <tr>
+              {% for field in subform %}
+                {% if field.name == 'DELETE' %}<td class="text-center">{{ field }}</td>
+                {% elif field.name != 'id' %}<td>{{ field }}{% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}</td>{% endif %}
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="cards-mobile">
+        {% for subform in inline_formset %}
+        <div class="mobile-card">
+          {% for field in subform %}{% if field.name != 'id' and field.name != 'DELETE' %}
+            <div class="mb-2"><label class="form-label small">{{ field.label }}</label>{{ field }}</div>
+          {% endif %}{% endfor %}
+          <div class="form-check">{{ subform.DELETE }}<label class="form-check-label small">Supprimer</label></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+    <a class="btn btn-outline-secondary" href="{{ url_retour }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+(function () {
+  // --- Anti-doublon AJAX ---
+  const form = document.getElementById('patientForm');
+  const panel = document.getElementById('doublonsPanel');
+  const list = document.getElementById('doublonsList');
+  const champs = ['id_nom', 'id_prenom', 'id_date_naissance', 'id_telephone'];
+  let timer = null;
+
+  function verifierDoublons() {
+    const params = new URLSearchParams();
+    const nom = document.getElementById('id_nom').value.trim();
+    const prenom = document.getElementById('id_prenom').value.trim();
+    const dn = document.getElementById('id_date_naissance').value;
+    const tel = document.getElementById('id_telephone').value.trim();
+    if (!nom && !prenom && !tel) { panel.classList.add('d-none'); return; }
+    if (nom) params.append('nom', nom);
+    if (prenom) params.append('prenom', prenom);
+    if (dn) params.append('date_naissance', dn);
+    if (tel) params.append('telephone', tel);
+    fetch("{% url 'patients_web:api_recherche_doublon' %}?" + params.toString(), { credentials: 'same-origin' })
+      .then(r => r.json())
+      .then(data => {
+        list.innerHTML = '';
+        if (!data.results || data.results.length === 0) { panel.classList.add('d-none'); return; }
+        data.results.forEach(p => {
+          const li = document.createElement('li');
+          li.innerHTML = `<a href="/patients/patients/${p.id}/" target="_blank">${p.nom_complet}</a> — ${p.numero} (${p.date_naissance}, ${p.genre})`;
+          list.appendChild(li);
+        });
+        panel.classList.remove('d-none');
+      })
+      .catch(() => {});
+  }
+  champs.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(verifierDoublons, 500); });
+  });
+
+  // --- Cascading commune → fokontany ---
+  const commune = document.getElementById('id_commune');
+  const fokontany = document.getElementById('id_fokontany');
+  if (commune && fokontany) {
+    commune.addEventListener('change', function () {
+      fokontany.innerHTML = '<option value="">---------</option>';
+      if (!commune.value) return;
+      fetch("{% url 'patients_web:api_fokontany' %}?commune=" + encodeURIComponent(commune.value), { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(data => data.results.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = `${item.nom} (${item.code})`;
+          fokontany.appendChild(opt);
+        }));
+    });
+  }
+})();
+</script>
+{% endblock %}

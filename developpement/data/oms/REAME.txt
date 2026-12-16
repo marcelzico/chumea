@@ -1,0 +1,31 @@
+DOSSIER DES TABLES DE RÉFÉRENCE LMS OMS (Z-SCORES)
+===================================================
+
+Placez ici les fichiers CSV officiels de l'OMS pour le calcul des Z-scores
+de croissance (méthode LMS).
+
+FICHIERS ATTENDUS (télécharger depuis who.int/tools/child-growth-standards)
+----------------------------------------------------------------------------
+- wfa_boys_0_5.csv    → Weight-for-age, garçons 0-5 ans
+- wfa_girls_0_5.csv   → Weight-for-age, filles 0-5 ans
+- hfa_boys_0_5.csv    → Height-for-age, garçons
+- hfa_girls_0_5.csv   → Height-for-age, filles
+- bfa_boys_0_5.csv    → BMI-for-age, garçons
+- bfa_girls_0_5.csv   → BMI-for-age, filles
+- wfh_boys_0_5.csv    → Weight-for-height, garçons
+- wfh_girls_0_5.csv   → Weight-for-height, filles
+
+STRUCTURE CSV ATTENDUE
+----------------------
+Chaque fichier doit contenir au minimum les colonnes :
+    Age (mois) ou Length (cm), L, M, S
+(ou : Month, L, M, S ; AgeMonths, L, M, S ; etc. — le code est tolérant)
+
+Si un fichier est absent, les Z-scores correspondants resteront à null et la
+méthode calculer_z_scores() n'échouera pas (dégradation gracieuse).
+
+FORMULE Z-SCORE (LMS)
+---------------------
+    Z = ((valeur / M)^L - 1) / (L * S)    si L ≠ 0
+    Z = ln(valeur / M) / S                si L = 0
+

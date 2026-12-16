@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Confirmer la suppression</h2>
+<p>Supprimer <strong>{{ object }}</strong> ? (soft delete)</p>
+<form method="post">
+  {% csrf_token %}
+  <button class="btn btn-danger" type="submit">Confirmer</button>
+  <a class="btn btn-secondary" href="{% url url_liste %}">Annuler</a>
+</form>
+{% endblock %}

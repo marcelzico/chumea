@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="h3 mb-3">{{ titre_page }}</h1>
+
+<p class="text-muted">Choisissez le format d'export.</p>
+
+<div class="d-flex gap-2">
+    <a class="btn btn-primary" href="?format=csv">Télécharger CSV</a>
+    <a class="btn btn-success" href="?format=xlsx">Télécharger XLSX</a>
+    <a class="btn btn-secondary" href="{{ url_retour }}">Retour</a>
+</div>
+{% endblock %}

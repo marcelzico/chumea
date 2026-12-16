@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">{{ titre }}</h1>
+  <a href="{{ url_retour }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+{% include "parcours/patient/_breadcrumb_patient.html" with page_courante="Hospitalisation" %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Identification</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-6">
+        <label class="form-label">{{ form.admission.label }} *</label>
+        {{ form.admission }}
+        <div class="form-text">Admissions de {{ patient.nom_complet }} uniquement.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.date_heure_entree.label }} *</label>
+        {{ form.date_heure_entree }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Emplacement</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-6">
+        <label class="form-label">{{ form.service.label }}</label>
+        {{ form.service }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.unite.label }}</label>
+        {{ form.unite }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.chambre.label }}</label>
+        {{ form.chambre }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.lit.label }}</label>
+        {{ form.lit }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Médical</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-12">
+        <label class="form-label">{{ form.motif_hospitalisation.label }}</label>
+        {{ form.motif_hospitalisation }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.diagnostic_admission.label }}</label>
+        {{ form.diagnostic_admission }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.id_medecin_responsable.label }}</label>
+        {{ form.id_medecin_responsable }}
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check-lg me-1"></i>Enregistrer
+    </button>
+  </div>
+</form>
+{% endblock %}

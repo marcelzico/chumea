@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Social — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="page-title">Social</h1>
+    <p class="text-muted small mb-0">Fiches sociales des patients</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4">
+    <div class="card card-body">
+      <div class="text-muted small">Fiches sociales</div>
+      <div class="fs-3 fw-bold">{{ total_fiches }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="card card-body">
+      <div class="text-muted small">Patients sans fiche</div>
+      <div class="fs-3 fw-bold">{{ total_patients_sans_fiche }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-primary" href="{% url 'social_web:create' %}">
+    <i class="bi bi-plus-lg"></i> Nouvelle fiche sociale
+  </a>
+  <a class="btn btn-outline-secondary" href="{% url 'social_web:liste' %}">
+    <i class="bi bi-list"></i> Voir la liste
+  </a>
+</div>
+{% endblock %}

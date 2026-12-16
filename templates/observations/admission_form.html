@@ -1,0 +1,76 @@
+{% extends "observations/_base_observations.html" %}
+
+{% block title %}Nouvelle admission — {{ patient }} — CHUMEA{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">
+      <i class="bi bi-person-badge me-1"></i>Patient
+    </div>
+    <div class="card-body">
+      <div class="row g-2">
+        <div class="col-md-6">
+          <div class="text-muted small">Nom complet</div>
+          <div class="fw-semibold">{{ patient }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="text-muted small">N° patient</div>
+          <div class="fw-semibold">{{ patient.numero_patient|default:"—" }}</div>
+        </div>
+        <div class="col-md-3">
+          <div class="text-muted small">Sexe</div>
+          <div class="fw-semibold">{{ patient.get_sexe_display|default:"—" }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">
+      <i class="bi bi-clipboard2-plus me-1"></i>Admission
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label for="id_service" class="form-label">Service <span class="text-danger">*</span></label>
+        <select name="service" id="id_service" class="form-select" required>
+          <option value="">— Choisir un service —</option>
+          {% for s in services %}
+            <option value="{{ s.pk }}">{{ s.nom }}{% if s.hopital %} — {{ s.hopital.nom }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="id_motif" class="form-label">Motif</label>
+        <textarea name="motif" id="id_motif" class="form-control" rows="2"
+                  placeholder="Motif de l'admission…"></textarea>
+      </div>
+
+      {# Champ M10 : nom configurable via constants.CHAMP_DECISION_ADMISSION. #}
+      <div class="mb-3">
+        <label for="id_decision" class="form-label">Décision</label>
+        <select name="type_admission" id="id_decision" class="form-select">
+          <option value="hospitalisation">Hospitalisation</option>
+          <option value="consultation">Consultation</option>
+          <option value="retour_maison">Retour à la maison</option>
+        </select>
+        <div class="form-text">
+          Une hospitalisation déclenche la création de l'observation initiale.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Annuler
+    </a>
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check2 me-1"></i>Enregistrer l'admission
+    </button>
+  </div>
+</form>
+{% endblock %}

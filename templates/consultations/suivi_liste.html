@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Suivis — M12{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% include 'partials/_breadcrumb.html' with breadcrumb=breadcrumb %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">{{ titre }}</h1>
+    <div>
+      <a href="{% url url_import %}" class="btn btn-outline-secondary btn-sm">Importer</a>
+      <a href="{% url url_export %}" class="btn btn-outline-secondary btn-sm">Exporter</a>
+      <a href="{% url url_create %}" class="btn btn-primary btn-sm">Nouveau suivi</a>
+    </div>
+  </div>
+  <form method="get" class="mb-3">{{ form_recherche.as_p }}</form>
+  <div class="table-mobile">
+    <table class="table table-striped">
+      <thead><tr><th>Date</th><th>Patient</th><th>Type</th><th>Statut</th><th>Professionnel</th><th></th></tr></thead>
+      <tbody>
+        {% for s in object_list %}
+        <tr>
+          <td>{{ s.date_heure }}</td>
+          <td>{{ s.patient.numero_patient }} — {{ s.patient.nom_complet }}</td>
+          <td>{{ s.get_type_suivi_display }}</td>
+          <td><span class="badge bg-secondary">{{ s.get_statut_display }}</span></td>
+          <td>{{ s.id_professionnel.username|default:"—" }}</td>
+          <td>
+            <a href="{% url url_detail s.pk %}" class="btn btn-sm btn-outline-info">Détail</a>
+            <a href="{% url url_update s.pk %}" class="btn btn-sm btn-outline-warning">Modifier</a>
+            <a href="{% url url_delete s.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">{% include 'partials/_empty_state.html' with message="Aucun suivi." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="cards-mobile d-md-none">
+    {% for s in object_list %}
+    <div class="card mb-2"><div class="card-body">
+      <h5 class="card-title">{{ s.date_heure }} — {{ s.patient.nom_complet }}</h5>
+      <p class="card-text">{{ s.get_type_suivi_display }} — {{ s.get_statut_display }}</p>
+      <a href="{% url url_detail s.pk %}" class="btn btn-sm btn-outline-info">Détail</a>
+    </div></div>
+    {% endfor %}
+  </div>
+  {% if is_paginated %}
+  <nav><ul class="pagination">
+    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}">Précédent</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}">Suivant</a></li>{% endif %}
+  </ul></nav>
+  {% endif %}
+</div>
+{% endblock %}
+

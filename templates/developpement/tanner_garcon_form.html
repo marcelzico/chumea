@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load developpement_extras %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <!-- BLOC IDENTIFICATION -->
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-person me-1"></i>Identification</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label">{{ form.patient.label }} <span class="text-danger">*</span></label>
+          {{ form.patient }}
+          {% if form.patient.errors %}<div class="text-danger small">{{ form.patient.errors }}</div>{% endif %}
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label">{{ form.date_evaluation.label }} <span class="text-danger">*</span></label>
+          {{ form.date_evaluation }}
+          {% if form.date_evaluation.errors %}<div class="text-danger small">{{ form.date_evaluation.errors }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+          <label class="form-label">{{ form.observations.label }}</label>
+          {{ form.observations }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOC GRILLE TANNER -->
+  {% for domaine, stades in grille.items %}
+  <div class="card mb-3">
+    <div class="card-header fw-semibold text-capitalize">
+      <i class="bi bi-check2-square me-1"></i>
+      {% if domaine == 'poils_pubiens' %}Poils pubiens{% elif domaine == 'genital' %}Organes génitaux{% else %}{{ domaine|title }}{% endif %}
+    </div>
+    <div class="card-body">
+      
+      <div class="accordion" id="acc-{{ domaine }}">
+        {% for stade, items in stades.items %}
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#col-{{ domaine }}-{{ stade }}">
+              Stade {{ stade }}
+            </button>
+          </h2>
+          <div id="col-{{ domaine }}-{{ stade }}" class="accordion-collapse collapse">
+            <div class="accordion-body">
+              
+              {% for item in items %}
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" 
+                       name="reponses_{{ domaine }}_{{ stade }}_{{ item.code }}" 
+                       id="id_{{ domaine }}_{{ stade }}_{{ item.code }}"
+                       {% if item.code in reponses|get_item:domaine|get_item:stade %}checked{% endif %}>
+                <label class="form-check-label" for="id_{{ domaine }}_{{ stade }}_{{ item.code }}">
+                  {{ item.label }}
+                </label>
+              </div>
+              {% endfor %}
+
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- BOUTONS -->
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary" type="submit">
+      <i class="bi bi-check-lg"></i> Enregistrer
+    </button>
+    <a class="btn btn-outline-secondary" href="{{ url_retour }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

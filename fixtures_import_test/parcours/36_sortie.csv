@@ -1,0 +1,3 @@
+patient_numero,hospitalisation_id,admission_id,type_sortie,motif,note,diagnostic,date_heure,engagement,service_destinataire_code
+PAT-2026-000001,,,,amelioration,,,2026-03-18 10:00,,
+PAT-2026-000002,,,,transfert,Transfert vers CHU Anosiala,À suivre,2026-03-17 15:30,,PED

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block breadcrumb %}
+  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ titre }}</h1>
+  <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Identification</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-4">
+        <label class="form-label">{{ form.numero_admission.label }}</label>
+        {{ form.numero_admission }}
+        <div class="form-text">{{ form.numero_admission.help_text }}</div>
+        {% for e in form.numero_admission.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.patient.label }} *</label>
+        {{ form.patient }}
+        {% for e in form.patient.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.episode_atu.label }}</label>
+        {{ form.episode_atu }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.type_admission.label }} *</label>
+        {{ form.type_admission }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.decision_orientation.label }}</label>
+        {{ form.decision_orientation }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.diagnostic_initial.label }}</label>
+        {{ form.diagnostic_initial }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Orientation médicale</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-6">
+        <label class="form-label">{{ form.service.label }}</label>
+        {{ form.service }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.unite.label }}</label>
+        {{ form.unite }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.motif_admission.label }}</label>
+        {{ form.motif_admission }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.origine_patient.label }}</label>
+        {{ form.origine_patient }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Dates</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-6">
+        <label class="form-label">{{ form.date_heure_admission.label }} *</label>
+        {{ form.date_heure_admission }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.date_heure_entree_effective.label }}</label>
+        {{ form.date_heure_entree_effective }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.lieu_admission.label }}</label>
+        {{ form.lieu_admission }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Administratif</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-4">
+        <label class="form-label">{{ form.numero_dossier.label }}</label>
+        {{ form.numero_dossier }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.situation_administrative.label }}</label>
+        {{ form.situation_administrative }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.id_medecin_demandeur.label }}</label>
+        {{ form.id_medecin_demandeur }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.pieces_justificatives.label }}</label>
+        {{ form.pieces_justificatives }}
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+  </div>
+</form>
+{% endblock %}

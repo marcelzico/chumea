@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="h3 mb-3">{{ titre_page }}</h1>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <p class="mb-1">
+      <strong>Patient :</strong>
+      {{ objet.patient.numero_patient }} — {{ objet.patient.nom_complet }}
+    </p>
+    {% if objet.cree_par %}
+      <p class="mb-1"><strong>Créé par :</strong> {{ objet.cree_par }}</p>
+    {% endif %}
+    <p class="mb-1"><strong>Créé le :</strong> {{ objet.created_at|date:"d/m/Y H:i" }}</p>
+    <p class="mb-0"><strong>Modifié le :</strong> {{ objet.updated_at|date:"d/m/Y H:i" }}</p>
+  </div>
+</div>
+
+<div class="d-flex gap-2">
+  <a href="{% url url_update objet.pk %}" class="btn btn-primary">Éditer</a>
+  <a href="{% url url_delete objet.pk %}" class="btn btn-danger">Supprimer</a>
+  <a href="{{ url_retour }}" class="btn btn-secondary">Retour</a>
+</div>
+{% endblock %}

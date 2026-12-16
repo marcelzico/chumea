@@ -1,0 +1,3 @@
+patient_numero,medecin_username,type_visite,date,heure_debut,heure_fin,statut,raison,deroulement,conclusion,decision,observation_ref,diagnostic_ref,prescription_ref
+PAT-2026-000001,dr.rakoto,consultation_externe,2026-06-15,08:30,09:00,terminee,Fièvre persistante,Examen clinique normal,Paludisme simple,retour_domicile,,,
+PAT-2026-000002,dr.rakoto,suivi,2026-06-16,09:15,09:45,terminee,Contrôle post-traitement,Évolution favorable,Guérison,retour_domicile,,,

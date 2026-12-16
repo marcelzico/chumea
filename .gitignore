@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+db.sqlite3
+/media/
+/staticfiles/
+.env
+.venv/
+venv/
+env/
+*/migrations/*.py
+!*/migrations/__init__.py

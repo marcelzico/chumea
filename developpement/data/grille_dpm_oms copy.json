@@ -1,0 +1,138 @@
+{
+  "_comment": "Grille standard OMS simplifiée pour le développement psychomoteur. Modifiable / remplaçable par la grille officielle OMS du carnet de santé.",
+  "langage": {
+    "0-3_mois": [
+      {"code": "gazouillis", "label": "Gazouillis"},
+      {"code": "reagit_bruit", "label": "Réagit aux bruits"},
+      {"code": "pleurs_differencies", "label": "Pleurs différenciés (faim, douleur)"},
+      {"code": "vocalises", "label": "Vocalises"}
+    ],
+    "3-6_mois": [
+      {"code": "babillage", "label": "Babillage"},
+      {"code": "rit_eclats", "label": "Rit aux éclats"},
+      {"code": "tourne_tete_voix", "label": "Tourne la tête vers la voix"},
+      {"code": "vocalises_adapte", "label": "Vocalises adaptées au ton"}
+    ],
+    "6-12_mois": [
+      {"code": "syllabes_repetees", "label": "Syllabes répétées (ba-ba, da-da)"},
+      {"code": "comprend_non", "label": "Comprend « non »"},
+      {"code": "reagit_prenom", "label": "Réagit à son prénom"},
+      {"code": "premiers_mots", "label": "Premiers mots"}
+    ],
+    "12-18_mois": [
+      {"code": "vocabulaire_10", "label": "Vocabulaire ~10 mots"},
+      {"code": "designe_du_doigt", "label": "Désigne du doigt"},
+      {"code": "comprend_ordres_simples", "label": "Comprend ordres simples"},
+      {"code": "jargon", "label": "Jargon"}
+    ],
+    "18-24_mois": [
+      {"code": "associe_2_mots", "label": "Associe 2 mots"},
+      {"code": "vocabulaire_50", "label": "Vocabulaire ~50 mots"},
+      {"code": "designer_image", "label": "Désigne images sur demande"},
+      {"code": "pronoms", "label": "Utilise « moi », « toi »"}
+    ],
+    "24-36_mois": [
+      {"code": "phrases_3_mots", "label": "Phrases de 3 mots"},
+      {"code": "vocabulaire_200", "label": "Vocabulaire ~200 mots"},
+      {"code": "comprend_2_ordres", "label": "Comprend 2 ordres successifs"},
+      {"code": "pose_questions", "label": "Pose des questions"}
+    ]
+  },
+  "motricite": {
+    "0-3_mois": [
+      {"code": "tete_souleve_ventre", "label": "Soulève la tête en position ventrale"},
+      {"code": "reflexes_archaiques", "label": "Réflexes archaïques présents"},
+      {"code": "mouvements_symetriques", "label": "Mouvements symétriques"}
+    ],
+    "3-6_mois": [
+      {"code": "tenue_tete", "label": "Tient sa tête"},
+      {"code": "retournement", "label": "Se retourne"},
+      {"code": "assise_aide", "label": "Tient assis avec aide"}
+    ],
+    "6-12_mois": [
+      {"code": "assise_seul", "label": "Tient assis seul"},
+      {"code": "quatre_pattes", "label": "Quatre pattes"},
+      {"code": "debout_aide", "label": "Debout avec aide"},
+      {"code": "marche_aide", "label": "Marche avec aide"}
+    ],
+    "12-18_mois": [
+      {"code": "marche_seul", "label": "Marche seul"},
+      {"code": "monte_marches", "label": "Monte les marches avec aide"},
+      {"code": "court", "label": "Court"}
+    ],
+    "18-24_mois": [
+      {"code": "court_stable", "label": "Court stable"},
+      {"code": "monte_descend_escalier", "label": "Monte/descend escalier"},
+      {"code": "saute_pieds_joints", "label": "Saute pieds joints"}
+    ],
+    "24-36_mois": [
+      {"code": "tricycle", "label": "Pédale tricycle"},
+      {"code": "equilibre_1_pied", "label": "Tient sur 1 pied"},
+      {"code": "escalier_alterne", "label": "Monte escalier en alternant les pieds"}
+    ]
+  },
+  "prehension": {
+    "0-3_mois": [
+      {"code": "reflexe_grab", "label": "Réflexe de grasping"},
+      {"code": "mains_ouvertes", "label": "Mains ouvertes par moments"}
+    ],
+    "3-6_mois": [
+      {"code": "saisit_objet", "label": "Saisit un objet"},
+      {"code": "porte_bouche", "label": "Porte les objets à la bouche"},
+      {"code": "passe_main_main", "label": "Passe d'une main à l'autre"}
+    ],
+    "6-12_mois": [
+      {"code": "pince_pouce_index", "label": "Pince pouce-index"},
+      {"code": "relache_volontaire", "label": "Relâche volontairement"},
+      {"code": "empile_2_objets", "label": "Empile 2 objets"}
+    ],
+    "12-18_mois": [
+      {"code": "empile_3_objets", "label": "Empile 3 objets"},
+      {"code": "gribouille", "label": "Gribouille"},
+      {"code": "tour_de_pages", "label": "Tourne pages d'un livre"}
+    ],
+    "18-24_mois": [
+      {"code": "dessine_ligne", "label": "Dessine une ligne"},
+      {"code": "tourne_poignee", "label": "Tourne une poignée"},
+      {"code": "enfile_grosses_perles", "label": "Enfile grosses perles"}
+    ],
+    "24-36_mois": [
+      {"code": "copie_cercle", "label": "Copie un cercle"},
+      {"code": "utilise_ciseaux", "label": "Utilise ciseaux (avec aide)"},
+      {"code": "tour_6_cubes", "label": "Tour de 6 cubes"}
+    ]
+  },
+  "relationnel": {
+    "0-3_mois": [
+      {"code": "sourire_reponse", "label": "Sourire-réponse"},
+      {"code": "fixe_regard", "label": "Fixe le regard"},
+      {"code": "reconnait_odeur_mere", "label": "Reconnaît odeur/voix mère"}
+    ],
+    "3-6_mois": [
+      {"code": "sourire_social", "label": "Sourire social"},
+      {"code": "reagit_miroir", "label": "Réagit au miroir"},
+      {"code": "rit_aux_jeux", "label": "Rit aux jeux"}
+    ],
+    "6-12_mois": [
+      {"code": "angoisse_etranger", "label": "Angoisse de l'étranger"},
+      {"code": "reconnait_famille", "label": "Reconnaît les proches"},
+      {"code": "jeu_coucou", "label": "Joue à coucou-caché"}
+    ],
+    "12-18_mois": [
+      {"code": "pointe_du_doigt", "label": "Pointe du doigt pour montrer"},
+      {"code": "imite_adulte", "label": "Imite les adultes"},
+      {"code": "jeu_symbolique", "label": "Début jeu symbolique"}
+    ],
+    "18-24_mois": [
+      {"code": "jeu_parallel", "label": "Jeu parallèle"},
+      {"code": "aide_habillage", "label": "Aide à l'habillage"},
+      {"code": "conscience_propre_corps", "label": "Conscience du corps"}
+    ],
+    "24-36_mois": [
+      {"code": "jeu_collectif", "label": "Joue avec d'autres enfants"},
+      {"code": "controle_sphincter", "label": "Début contrôle sphincter"},
+      {"code": "exprime_emotions", "label": "Exprime ses émotions"}
+    ]
+  }
+}
+

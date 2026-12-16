@@ -1,0 +1,3 @@
+patient_numero,date_mesure,perimetre_cranien,perimetre_thoracique,perimetre_brachial,taille,poids,observations
+PAT-2026-000001,2025-01-10,48.5,52.0,15.5,95.0,14.5,
+PAT-2026-000002,2025-02-15,49.0,53.0,15.8,97.0,15.2,Suivi normal

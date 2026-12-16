@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">Prescription v{{ object.version }} — {{ object.patient.nom_complet }}</h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a href="{% url 'actes_web:prescription_update' object.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Patient</dt><dd class="col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+      <dt class="col-sm-3">Version</dt><dd class="col-sm-9">v{{ object.version }} ({{ object.get_type_ajustement_display }})</dd>
+      <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ object.date_heure|date:"d/m/Y H:i" }}</dd>
+      <dt class="col-sm-3">Prescripteur</dt><dd class="col-sm-9">{{ object.id_prescripteur.get_full_name|default:"—" }}</dd>
+      <dt class="col-sm-3">Contexte</dt>
+      <dd class="col-sm-9">
+        {% if object.hospitalisation %}<span class="badge bg-warning text-dark">Hospitalisation</span>
+        {% elif object.episode_atu %}<span class="badge bg-primary">ATU</span>{% endif %}
+      </dd>
+      {% if object.but %}<dt class="col-sm-3">But</dt><dd class="col-sm-9">{{ object.but|linebreaksbr }}</dd>{% endif %}
+      {% if object.surveillance %}<dt class="col-sm-3">Surveillance</dt><dd class="col-sm-9">{{ object.surveillance|linebreaksbr }}</dd>{% endif %}
+    </dl>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Items ({{ items|length }})</strong>
+    <a href="{% url 'actes_web:item_create' object.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Ajouter un item</a>
+  </div>
+  {% if items %}
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead class="table-light"><tr><th>Nom</th><th>Type</th><th>Forme</th><th>Dosage</th><th>Voie</th><th>Fréq.</th><th>Durée</th><th>Administré</th><th></th></tr></thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td class="fw-semibold">{{ it.nom }}</td>
+          <td>{{ it.get_type_display }}</td>
+          <td>{{ it.get_forme_galenique_display|default:"—" }}</td>
+          <td>{{ it.dosage|default:"—" }}</td>
+          <td>{{ it.get_administration_route_display|default:"—" }}</td>
+          <td>{{ it.frequence|default:"—" }}</td>
+          <td>{{ it.duree|default:"—" }}</td>
+          <td>{% if it.administre %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-circle text-muted"></i>{% endif %}</td>
+          <td class="text-end">
+            <a href="{% url 'actes_web:item_update' it.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'actes_web:administration_create' it.pk %}" class="btn btn-sm btn-outline-success"><i class="bi bi-capsule"></i></a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-body text-muted">Aucun item.</div>
+  {% endif %}
+</div>
+{% endblock %}

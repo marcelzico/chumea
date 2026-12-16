@@ -1,0 +1,11 @@
+patient_numero,nom,prenom,relation,qualite,telephone,adresse,principal
+PAT-2026-000001,Rakoto,Paul,pere,parent,+261340000020,Même adresse,true
+PAT-2026-000002,Rabe,Lalao,mere,parent,+261340000021,Même adresse,true
+PAT-2026-000004,Randria,Soa,mere,parent,+261340000023,Même adresse,true
+PAT-2026-000005,Rakoto,Paul,pere,parent,+261340000020,Même adresse,true
+PAT-2026-000007,Razafy,Tojo,pere,parent,+261340000016,Même adresse,true
+PAT-2026-000008,Andria,Fara,mere,parent,+261340000017,Même adresse,true
+PAT-2026-000010,Ramanana,Tahina,pere,parent,+261340000019,Même adresse,true
+PAT-2026-000011,Rakoto,Lova,mere,parent,+261340000020,Même adresse,true
+PAT-2026-000014,Razafy,Tiana,pere,parent,+261340000023,Même adresse,true
+PAT-2026-000015,Rasoanaivo,Koto,pere,parent,+261340000024,Même adresse,true

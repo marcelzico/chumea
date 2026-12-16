@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ titre|default:"Lit" }}</h1>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-body row g-3">
+      <div class="col-md-6"><label class="form-label">{{ form.service.label }} *</label>{{ form.service }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.chambre.label }}</label>{{ form.chambre }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.numero_lit.label }} *</label>{{ form.numero_lit }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.statut.label }}</label>{{ form.statut }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.date_heure_disponibilite.label }}</label>{{ form.date_heure_disponibilite }}</div>
+      <div class="col-12"><label class="form-label">{{ form.patient_affecte.label }}</label>{{ form.patient_affecte }}</div>
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a href="{% url 'parcours_web:lit_liste' %}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

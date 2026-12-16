@@ -1,0 +1,3 @@
+numero_admission,patient_numero,episode_atu_id,date_heure_admission,service_code,unite_nom,motif_admission,type_admission,statut
+,,PAT-2026-000001,,PED,Pédiatrie A,Déshydratation sévère,hospitalisation,valide
+,,PAT-2026-000002,,PED,Pédiatrie B,Fièvre typhoïde,hospitalisation,brouillon

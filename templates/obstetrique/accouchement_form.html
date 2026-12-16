@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-person me-1"></i>Identification</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-12 col-md-8"><label class="form-label">{{ form.patient.label }} <span class="text-danger">*</span></label>{{ form.patient }}</div>
+        <div class="col-12 col-md-4"><label class="form-label">{{ form.lieu.label }}</label>{{ form.lieu }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-hourglass-split me-1"></i>Travail</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.travail_duree.label }}</label>{{ form.travail_duree }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.poussee_duree.label }}</label>{{ form.poussee_duree }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.presentation.label }}</label>{{ form.presentation }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.terme.label }}</label>{{ form.terme }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-droplet me-1"></i>Liquide amniotique</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-4"><label class="form-label">{{ form.la_aspect.label }}</label>{{ form.la_aspect }}</div>
+        <div class="col-6 col-md-4"><label class="form-label">{{ form.la_odeur.label }}</label>{{ form.la_odeur }}</div>
+        <div class="col-6 col-md-4"><label class="form-label">{{ form.la_quantite.label }}</label>{{ form.la_quantite }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-heart-pulse me-1"></i>Accouchement</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.voie.label }}</label>{{ form.voie }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.mode_accouchement.label }}</label>{{ form.mode_accouchement }}</div>
+        <div class="col-6 col-md-3 d-flex align-items-end">
+          <div class="form-check">{{ form.cri }}<label class="form-check-label small">{{ form.cri.label }}</label></div>
+        </div>
+        <div class="col-6 col-md-3 d-flex align-items-end">
+          <div class="form-check">{{ form.asphyxie }}<label class="form-check-label small">{{ form.asphyxie.label }}</label></div>
+        </div>
+        <div class="col-6 col-md-3 d-flex align-items-end">
+          <div class="form-check">{{ form.reanimation }}<label class="form-check-label small">{{ form.reanimation.label }}</label></div>
+        </div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.reanimation_duree.label }}</label>{{ form.reanimation_duree }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header fw-semibold"><i class="bi bi-clipboard-check me-1"></i>Nouveau-né</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.apgar_indice.label }}</label>{{ form.apgar_indice }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.poids_naissance.label }}</label>{{ form.poids_naissance }}</div>
+        <div class="col-6 col-md-3"><label class="form-label">{{ form.trophie.label }}</label>{{ form.trophie }}</div>
+        <div class="col-12"><label class="form-label">{{ form.observations.label }}</label>{{ form.observations }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+    <a class="btn btn-outline-secondary" href="{{ url_retour }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

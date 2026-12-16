@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <h1 class="page-title">{{ titre }}</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}"><i class="bi bi-arrow-left"></i> Retour</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url url_update object.pk %}"><i class="bi bi-pencil"></i> Éditer</a>
+    <a class="btn btn-outline-danger btn-sm" href="{% url url_delete object.pk %}"><i class="bi bi-trash"></i> Supprimer</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-5 col-sm-3">Profil</dt><dd class="col-7 col-sm-9">{{ object.profil.libelle }} <small class="text-muted">({{ object.profil.code }})</small></dd>
+      <dt class="col-5 col-sm-3">Module</dt><dd class="col-7 col-sm-9">{{ object.module.nom }} <small class="text-muted">({{ object.module.code }})</small></dd>
+      <dt class="col-5 col-sm-3">Action</dt><dd class="col-7 col-sm-9">{{ object.action.nom }} <small class="text-muted">({{ object.action.code }})</small></dd>
+      <dt class="col-5 col-sm-3">Autorisé</dt>
+      <dd class="col-7 col-sm-9">
+        {% if object.autorise %}<span class="badge bg-success">Oui</span>{% else %}<span class="badge bg-danger">Non</span>{% endif %}
+      </dd>
+      <dt class="col-5 col-sm-3">Portée</dt><dd class="col-7 col-sm-9">{{ object.get_portee_display }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

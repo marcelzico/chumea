@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">Sortie — {{ patient.nom_complet }}</h1>
+  <a href="{{ url_retour }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+{% include "parcours/patient/_breadcrumb_patient.html" with page_courante="Sortie" %}
+
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Patient</dt>
+      <dd class="col-sm-8">
+        <a href="{% url 'patients_web:patient_detail' patient.pk %}" class="fw-semibold text-decoration-none">
+          {{ patient.numero_patient }} — {{ patient.nom_complet }}
+        </a>
+      </dd>
+      <dt class="col-sm-4">Type de sortie</dt>
+      <dd class="col-sm-8">{{ object.get_type_sortie_display }}</dd>
+      <dt class="col-sm-4">Date</dt>
+      <dd class="col-sm-8">{{ object.date_heure|date:"d/m/Y H:i" }}</dd>
+      <dt class="col-sm-4">Médecin</dt>
+      <dd class="col-sm-8">{{ object.id_medecin.get_full_name|default:"—" }}</dd>
+      <dt class="col-sm-4">Motif</dt>
+      <dd class="col-sm-8">{{ object.motif|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-4">Note</dt>
+      <dd class="col-sm-8">{{ object.note|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-4">Diagnostic</dt>
+      <dd class="col-sm-8">{{ object.diagnostic|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-4">Engagement</dt>
+      <dd class="col-sm-8">{{ object.engagement|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-4">Service destinataire</dt>
+      <dd class="col-sm-8">{{ object.service_destinataire.nom|default:"—" }}</dd>
+      {% if object.document %}
+        <dt class="col-sm-4">Document</dt>
+        <dd class="col-sm-8">
+          <a href="{{ object.document.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-paperclip me-1"></i>Télécharger
+          </a>
+        </dd>
+      {% endif %}
+    </dl>
+  </div>
+</div>
+{% endblock %}

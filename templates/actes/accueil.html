@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Actes — CHUMEA{% endblock %}
+{% block breadcrumb %}
+  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><i class="bi bi-capsule me-2"></i>Actes médicaux</h1>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card border-primary h-100"><div class="card-body text-center">
+      <div class="display-6 text-primary">{{ stats.prescriptions }}</div>
+      <div class="text-muted small">Prescriptions</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-info h-100"><div class="card-body text-center">
+      <div class="display-6 text-info">{{ stats.items }}</div>
+      <div class="text-muted small">Items</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-warning h-100"><div class="card-body text-center">
+      <div class="display-6 text-warning">{{ stats.examens }}</div>
+      <div class="text-muted small">Examens</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-success h-100"><div class="card-body text-center">
+      <div class="display-6 text-success">{{ stats.examens_valides }}</div>
+      <div class="text-muted small">Examens validés</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <a href="{% url 'actes_web:prescription_liste' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body text-center">
+          <i class="bi bi-file-medical display-5 text-primary"></i>
+          <h5 class="mt-2 mb-1">Prescriptions</h5>
+          <div class="text-muted small">Créer, ajuster, administrer</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'actes_web:examen_liste' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body text-center">
+          <i class="bi bi-clipboard2-data display-5 text-warning"></i>
+          <h5 class="mt-2 mb-1">Examens</h5>
+          <div class="text-muted small">Prescrire, valider, documenter</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'actes_web:prescription_create' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm bg-light">
+        <div class="card-body text-center">
+          <i class="bi bi-plus-circle display-5 text-success"></i>
+          <h5 class="mt-2 mb-1">Nouvelle prescription</h5>
+          <div class="text-muted small">Saisie rapide</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

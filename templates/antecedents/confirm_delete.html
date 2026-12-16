@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="h3 mb-3">{{ titre_page }}</h1>
+
+<div class="alert alert-warning">
+  Confirmez-vous la suppression de <strong>{{ objet }}</strong> ?
+  <br><small class="text-muted">Cette action est un soft delete (récupérable en base).</small>
+</div>
+
+<form method="post">
+  {% csrf_token %}
+  <button class="btn btn-danger" type="submit">Supprimer</button>
+  <a href="{{ url_retour }}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}

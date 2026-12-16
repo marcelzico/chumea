@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Patients — CHUMEA{% endblock %}
+{% block content %}
+<h1 class="page-title mb-4">Patients</h1>
+<div class="row g-3 card-stats">
+  <div class="col-6 col-md-3">
+    <a href="{% url 'patients_web:patient_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-people me-1"></i>Patients</div>
+      <div class="display-6">{{ total_patients }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'patients_web:contact_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-person-lines-fill me-1"></i>Contacts</div>
+      <div class="display-6">{{ total_contacts }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'patients_web:document_liste' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-file-medical me-1"></i>Documents</div>
+      <div class="display-6">{{ total_documents }}</div>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'patients_web:fokontany_libres' %}" class="card card-body text-decoration-none h-100">
+      <div class="text-muted small"><i class="bi bi-geo me-1"></i>Fokontany libres</div>
+      <div class="display-6">{{ total_fokontany_libres }}</div>
+    </a>
+  </div>
+</div>
+{% endblock %}

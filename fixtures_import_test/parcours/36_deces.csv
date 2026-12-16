@@ -1,0 +1,2 @@
+patient_numero,episode_atu_id,hospitalisation_id,date_heure_deces,cause_directe,cause_initiale,cause_associee,type_cause,manoeuvres_reanimation,duree_reanimation,autopsie_demandee,autopsie_realisee,certificat_etabli,observations
+PAT-2026-000001,,,2026-03-15 22:00,Arrêt cardio-respiratoire,Paludisme grave,Anémie sévère,naturelle,"RCP 30 min, intubation, adrénaline x3",30 min,false,false,false,

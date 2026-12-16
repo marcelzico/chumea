@@ -1,0 +1,28 @@
+{# ===== ONGLET : documents ===== #}
+<div class="d-flex justify-content-end mb-2">
+  <a class="btn btn-primary btn-sm" href="{% url 'patients_web:document_create' object.pk %}">
+    <i class="bi bi-plus-lg"></i> Ajouter un document
+  </a>
+</div>
+<div class="card">
+  {% for d in documents %}
+  <div class="list-group list-group-flush">
+    <div class="list-group-item d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div>
+        <strong>{{ d.titre }}</strong>
+        <span class="badge bg-secondary ms-1">{{ d.get_contexte_display }}</span>
+        <span class="badge bg-info text-dark">{{ d.get_statut_display }}</span>
+        {% if d.fichier %}<div class="small"><a href="{{ d.fichier.url }}" target="_blank"><i class="bi bi-download"></i> {{ d.fichier.name }}</a></div>{% endif %}
+      </div>
+      <div class="d-flex gap-1">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'patients_web:document_update' d.pk %}"><i class="bi bi-pencil"></i></a>
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'patients_web:document_delete' d.pk %}"><i class="bi bi-trash"></i></a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="card-body">
+    {% include "partials/_empty_state.html" with titre="Aucun document" %}
+  </div>
+  {% endfor %}
+</div>

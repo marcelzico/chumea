@@ -1,0 +1,9 @@
+code,nom,description
+lire,Lire,Consultation en lecture seule
+creer,Créer,Création d'élément
+modifier,Modifier,Modification d'élément
+supprimer,Supprimer,Suppression (soft delete)
+exporter,Exporter,Export CSV/XLSX
+importer,Importer,Import CSV/XLSX
+valider,Valider,Validation d'acte ou document
+signer,Signer,Signature électronique

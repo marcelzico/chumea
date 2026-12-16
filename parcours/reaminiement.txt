@@ -1,0 +1,462 @@
+4  PARCOURS
+4.1  Modèles
+4.1.1  EpisodeATU
+•  patient : ForeignKey vers patients.Patient ; related_name='episodes_atu' ; on_delete=CASCADE ; non nullable
+•  date_heure_arrivee : DateTimeField ; default=timezone.now ; non nullable
+•  mode_arrivee : CharField(max_length=32) ; blank=True ; choices=MODE_ARRIVEE_CHOICES
+•  statut_episode : CharField(max_length=32) ; default='en_cours' ; choices=STATUT_EPISODE_CHOICES
+•  date_heure_cloture : DateTimeField ; null=True ; blank=True
+•  cree_par : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  Relation : FK vers patients.Patient (related_name='episodes_atu', on_delete=CASCADE)
+•  Relation : FK vers utilisateur.Utilisateur via cree_par (related_name='+', on_delete=SET_NULL)
+•  Contraintes : aucune UniqueConstraint ; Index(fields=['patient','-date_heure_arrivee']) ; Index(fields=['statut_episode'])
+•  ordering : ['-date_heure_arrivee']
+•  Méthode clore() : passe statut_episode à 'cloture' et remplit date_heure_cloture = timezone.now() (idempotent)
+•  __str__ : "ATU {patient.numero_patient} — {date_heure_arrivee:%Y-%m-%d %H:%M}"
+
+4.1.2  Triage
+•  episode_atu : ForeignKey vers parcours.EpisodeATU ; related_name='triages' ; on_delete=CASCADE ; non nullable
+•  date_heure_triage : DateTimeField ; default=timezone.now ; non nullable
+•  niveau_priorite : ForeignKey vers referentiels.NiveauPriorite ; related_name='triages' ; on_delete=SET_NULL ; null=True ; blank=True
+•  motif : TextField ; blank=True
+•  signes_alerte : TextField ; blank=True
+•  id_professionnel : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  Relation : FK vers EpisodeATU (related_name='triages', on_delete=CASCADE)
+•  Relation : FK vers referentiels.NiveauPriorite (related_name='triages', on_delete=SET_NULL)
+•  Relation : FK vers utilisateur.Utilisateur (related_name='+', on_delete=SET_NULL)
+•  Contraintes : aucune
+•  ordering : ['-date_heure_triage']
+•  __str__ : "Triage {episode_atu_id} — {date_heure_triage:%Y-%m-%d %H:%M}"
+
+4.1.3  MotifPEC
+•  episode_atu : ForeignKey vers parcours.EpisodeATU ; related_name='motifs_pec' ; on_delete=CASCADE ; non nullable
+•  motif_principal : CharField(max_length=255) ; non nullable
+•  symptomes : TextField ; blank=True
+•  duree_evolution : CharField(max_length=64) ; blank=True
+•  circonstances : TextField ; blank=True
+•  provenance : CharField(max_length=32) ; blank=True ; choices=PROVENANCE_CHOICES
+•  provenance_detail : CharField(max_length=255) ; blank=True
+•  structure_referente : CharField(max_length=255) ; blank=True
+•  Relation : FK vers EpisodeATU (related_name='motifs_pec', on_delete=CASCADE)
+•  Contraintes : aucune
+•  ordering : ['episode_atu','motif_principal']
+•  __str__ : "{motif_principal} — {episode_atu_id}"
+
+4.1.4  DecisionOrientation
+•  episode_atu : ForeignKey vers parcours.EpisodeATU ; related_name='decisions_orientation' ; on_delete=CASCADE ; non nullable
+•  type_orientation : CharField(max_length=32) ; choices=ORIENTATION_CHOICES ; non nullable
+•  motif : TextField ; blank=True
+•  service_destinataire : ForeignKey vers referentiels.Service ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  unite_destinataire : CharField(max_length=128) ; blank=True
+•  date_heure : DateTimeField ; default=timezone.now ; non nullable
+•  id_professionnel : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  Relation : FK vers EpisodeATU (related_name='decisions_orientation', on_delete=CASCADE)
+•  Relation : FK vers referentiels.Service (related_name='+', on_delete=SET_NULL)
+•  Relation : FK vers utilisateur.Utilisateur (related_name='+', on_delete=SET_NULL)
+•  Contraintes : aucune
+•  ordering : ['-date_heure']
+•  __str__ : "{get_type_orientation_display()} — {episode_atu_id}"
+
+4.1.5  Admission
+•  numero_admission : CharField(max_length=32) ; unique=True ; db_index=True ; non nullable ; auto-généré au format ADM-YYYY-NNNNNN par save() si vide
+•  patient : ForeignKey vers patients.Patient ; related_name='admissions' ; on_delete=CASCADE ; non nullable
+•  episode_atu : ForeignKey vers parcours.EpisodeATU ; related_name='admissions' ; on_delete=SET_NULL ; null=True ; blank=True
+•  diagnostic_initial : ForeignKey vers diagnostics.Diagnostic (lazy) ; related_name='admissions_initiales' ; on_delete=SET_NULL ; null=True ; blank=True
+•  decision_orientation : ForeignKey vers parcours.DecisionOrientation ; related_name='admissions' ; on_delete=SET_NULL ; null=True ; blank=True
+•  date_heure_admission : DateTimeField ; default=timezone.now ; non nullable
+•  date_heure_validation : DateTimeField ; null=True ; blank=True
+•  id_utilisateur_enregistreur : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  id_utilisateur_validateur : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  lieu_admission : CharField(max_length=128) ; blank=True
+•  date_heure_entree_effective : DateTimeField ; null=True ; blank=True
+•  service : ForeignKey vers referentiels.Service ; related_name='admissions' ; on_delete=SET_NULL ; null=True ; blank=True
+•  unite : CharField(max_length=128) ; blank=True
+•  motif_admission : TextField ; blank=True
+•  origine_patient : CharField(max_length=64) ; blank=True
+•  type_admission : CharField(max_length=32) ; default='atu' ; choices=TYPE_ADMISSION_CHOICES
+•  id_medecin_demandeur : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  statut : CharField(max_length=32) ; default='brouillon' ; choices=STATUT_ADMISSION_CHOICES
+•  motif_changement_statut : TextField ; blank=True
+•  observation_statut : TextField ; blank=True
+•  date_heure_changement : DateTimeField ; null=True ; blank=True
+•  id_utilisateur_responsable : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  situation_administrative : CharField(max_length=64) ; blank=True
+•  numero_dossier : CharField(max_length=64) ; blank=True
+•  pieces_justificatives : TextField ; blank=True
+•  statut_verification : CharField(max_length=32) ; default='non_verifie' ; choices=STATUT_VERIFICATION_CHOICES
+•  date_heure_verification : DateTimeField ; null=True ; blank=True
+•  id_agent_verificateur : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  Relation : FK vers patients.Patient (related_name='admissions', on_delete=CASCADE)
+•  Relation : FK vers EpisodeATU (related_name='admissions', on_delete=SET_NULL)
+•  Relation : FK vers diagnostics.Diagnostic (related_name='admissions_initiales', on_delete=SET_NULL)
+•  Relation : FK vers DecisionOrientation (related_name='admissions', on_delete=SET_NULL)
+•  Relation : FK vers referentiels.Service (related_name='admissions', on_delete=SET_NULL)
+•  Relation : FK vers utilisateur.Utilisateur (7 FK : enregistreur, validateur, medecin_demandeur, responsable, agent_verificateur, tous related_name='+', on_delete=SET_NULL)
+•  Relation inverse (portée par M08) : observations.ObservationInstance.admission = OneToOne vers parcours.Admission ; related_name='observation_initiale' ; PAS de champ FK sur Admission
+•  Contraintes : aucune UniqueConstraint explicite (l'unicité de numero_admission est portée par le champ)
+•  Index : Index(fields=['patient','-date_heure_admission']) ; Index(fields=['statut']) ; Index(fields=['numero_admission'])
+•  ordering : ['-date_heure_admission']
+•  Méthode save() : auto-génère numero_admission si vide (ADM-YYYY-NNNNNN, séquentiel par année, pattern Patient.numero_patient)
+•  Méthode valider(utilisateur=None) : passe statut à 'valide', remplit date_heure_validation et id_utilisateur_validateur (idempotent)
+•  __str__ : "{numero_admission} — {patient.numero_patient}"
+
+4.1.6  TransmissionATUAdmission
+•  episode_atu : ForeignKey vers parcours.EpisodeATU ; related_name='transmissions' ; on_delete=CASCADE ; non nullable
+•  admission : ForeignKey vers parcours.Admission ; related_name='transmissions' ; on_delete=CASCADE ; non nullable
+•  numero_patient : CharField(max_length=32) ; non nullable
+•  motif_pec : TextField ; blank=True
+•  diagnostic_initial : TextField ; blank=True
+•  orientation : CharField(max_length=32) ; blank=True ; choices=ORIENTATION_CHOICES
+•  service_demande : ForeignKey vers referentiels.Service ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  unite_demandee : CharField(max_length=128) ; blank=True
+•  statut_transmission : CharField(max_length=32) ; default='en_attente' ; choices=STATUT_TRANSMISSION_CHOICES
+•  payload_json : JSONField ; default=dict ; blank=True
+•  Relation : FK vers EpisodeATU (related_name='transmissions', on_delete=CASCADE)
+•  Relation : FK vers Admission (related_name='transmissions', on_delete=CASCADE)
+•  Relation : FK vers referentiels.Service (related_name='+', on_delete=SET_NULL)
+•  Contraintes : aucune
+•  ordering : ['-created_at']
+•  __str__ : "Transmission {episode_atu_id} → {admission_id}"
+
+4.1.7  SituationPatient
+•  admission : ForeignKey vers parcours.Admission ; related_name='situations' ; on_delete=CASCADE ; non nullable
+•  situation : CharField(max_length=32) ; choices=SITUATION_PATIENT_CHOICES ; non nullable
+•  date_heure_changement : DateTimeField ; default=timezone.now ; non nullable
+•  service_unite : CharField(max_length=128) ; blank=True
+•  motif : TextField ; blank=True
+•  id_utilisateur : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  Relation : FK vers Admission (related_name='situations', on_delete=CASCADE)
+•  Relation : FK vers utilisateur.Utilisateur (related_name='+', on_delete=SET_NULL)
+•  Contraintes : aucune
+•  ordering : ['-date_heure_changement']
+•  Méthode est_finale() : retourne True si situation ∈ {'sorti','transfere','decede'}
+•  __str__ : "{get_situation_display()} — {admission_id}"
+
+4.1.8  Lit
+•  service : ForeignKey vers referentiels.Service ; related_name='lits' ; on_delete=CASCADE ; non nullable
+•  chambre : ForeignKey vers referentiels.Chambre ; related_name='lits' ; on_delete=SET_NULL ; null=True ; blank=True
+•  numero_lit : CharField(max_length=32) ; non nullable
+•  statut : ForeignKey vers referentiels.StatutLit ; related_name='lits' ; on_delete=SET_NULL ; null=True ; blank=True
+•  date_heure_disponibilite : DateTimeField ; null=True ; blank=True
+•  patient_affecte : ForeignKey vers patients.Patient ; related_name='lits_affectes' ; on_delete=SET_NULL ; null=True ; blank=True
+•  Relation : FK vers referentiels.Service (related_name='lits', on_delete=CASCADE)
+•  Relation : FK vers referentiels.Chambre (related_name='lits', on_delete=SET_NULL)
+•  Relation : FK vers referentiels.StatutLit (related_name='lits', on_delete=SET_NULL)
+•  Relation : FK vers patients.Patient (related_name='lits_affectes', on_delete=SET_NULL)
+•  Contraintes : UniqueConstraint(fields=['service','chambre','numero_lit'], name='unique_lit_par_chambre')
+•  ordering : ['service','chambre','numero_lit']
+•  __str__ : "Lit {numero_lit} — {service.nom}"
+
+4.1.9  Hospitalisation
+•  admission : ForeignKey vers parcours.Admission ; related_name='hospitalisations' ; on_delete=CASCADE ; non nullable
+•  patient : ForeignKey vers patients.Patient ; related_name='hospitalisations' ; on_delete=CASCADE ; non nullable
+•  date_heure_entree : DateTimeField ; default=timezone.now ; non nullable
+•  service : ForeignKey vers referentiels.Service ; related_name='hospitalisations' ; on_delete=SET_NULL ; null=True ; blank=True
+•  chambre : ForeignKey vers referentiels.Chambre ; related_name='hospitalisations' ; on_delete=SET_NULL ; null=True ; blank=True
+•  unite : CharField(max_length=128) ; blank=True
+•  motif_hospitalisation : TextField ; blank=True
+•  diagnostic_admission : TextField ; blank=True
+•  id_medecin_responsable : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  id_utilisateur_validateur : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  date_heure_sortie : DateTimeField ; null=True ; blank=True
+•  Relation : FK vers Admission (related_name='hospitalisations', on_delete=CASCADE)
+•  Relation : FK vers patients.Patient (related_name='hospitalisations', on_delete=CASCADE)
+•  Relation : FK vers referentiels.Service (related_name='hospitalisations', on_delete=SET_NULL)
+•  Relation : FK vers referentiels.Chambre (related_name='hospitalisations', on_delete=SET_NULL)
+•  Relation : FK vers utilisateur.Utilisateur (2 FK, related_name='+', on_delete=SET_NULL)
+•  Relation inverse (portée par M08) : observations.EvolutionInstance.hospitalisation (FK CASCADE, related_name='evolution_instances') ; observations.EvolutionTemplate.hospitalisation (FK CASCADE, related_name='evolution_templates') ; PAS de champ FK observation sur Hospitalisation
+•  Contraintes : aucune UniqueConstraint
+•  Index : Index(fields=['patient','-date_heure_entree']) ; Index(fields=['service'])
+•  ordering : ['-date_heure_entree']
+•  Méthode sortir(utilisateur=None) : remplit date_heure_sortie = timezone.now() puis libère toutes les AffectationLit actives (date_heure_liberation__isnull=True) via .liberer() (idempotent ; ne crée PAS de Sortie auto)
+•  Méthode est_active() : retourne True si date_heure_sortie is None
+•  Propriété duree_sejour : timedelta entre date_heure_entree et (date_heure_sortie ou timezone.now())
+•  __str__ : "Hosp. {patient.numero_patient} — {date_heure_entree:%Y-%m-%d}"
+
+4.1.10  AffectationLit
+•  hospitalisation : ForeignKey vers parcours.Hospitalisation ; related_name='affectations_lits' ; on_delete=CASCADE ; non nullable
+•  lit : ForeignKey vers parcours.Lit ; related_name='affectations' ; on_delete=SET_NULL ; null=True ; blank=True
+•  date_heure_affectation : DateTimeField ; default=timezone.now ; non nullable
+•  date_heure_liberation : DateTimeField ; null=True ; blank=True
+•  id_utilisateur : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  Relation : FK vers Hospitalisation (related_name='affectations_lits', on_delete=CASCADE)
+•  Relation : FK vers Lit (related_name='affectations', on_delete=SET_NULL)
+•  Relation : FK vers utilisateur.Utilisateur (related_name='+', on_delete=SET_NULL)
+•  Contraintes : aucune
+•  ordering : ['-date_heure_affectation']
+•  Méthode liberer() : remplit date_heure_liberation = timezone.now() puis remet Lit.statut = StatutLit(statut='libre') (fallback StatutLit(code='LIBRE')) et Lit.patient_affecte = None (idempotent)
+•  __str__ : "Affectation {lit} — {hospitalisation_id}"
+
+4.1.11  MouvementPatient
+•  hospitalisation : ForeignKey vers parcours.Hospitalisation ; related_name='mouvements' ; on_delete=CASCADE ; non nullable
+•  type_mouvement : CharField(max_length=32) ; choices=TYPE_MOUVEMENT_CHOICES ; non nullable
+•  ancien_service : ForeignKey vers referentiels.Service ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  ancienne_unite : CharField(max_length=128) ; blank=True
+•  ancienne_chambre : ForeignKey vers referentiels.Chambre ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  ancien_lit : ForeignKey vers parcours.Lit ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  nouveau_service : ForeignKey vers referentiels.Service ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  nouvelle_unite : CharField(max_length=128) ; blank=True
+•  nouvelle_chambre : ForeignKey vers referentiels.Chambre ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  nouveau_lit : ForeignKey vers parcours.Lit ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  motif : TextField ; blank=True
+•  date_heure : DateTimeField ; default=timezone.now ; non nullable
+•  id_utilisateur : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  Relation : FK vers Hospitalisation (related_name='mouvements', on_delete=CASCADE)
+•  Relation : FK vers referentiels.Service (2 FK : ancien_service, nouveau_service, related_name='+', on_delete=SET_NULL)
+•  Relation : FK vers referentiels.Chambre (2 FK : ancienne_chambre, nouvelle_chambre, related_name='+', on_delete=SET_NULL)
+•  Relation : FK vers Lit (2 FK : ancien_lit, nouveau_lit, related_name='+', on_delete=SET_NULL)
+•  Relation : FK vers utilisateur.Utilisateur (related_name='+', on_delete=SET_NULL)
+•  Contraintes : aucune
+•  ordering : ['-date_heure']
+•  __str__ : "{get_type_mouvement_display()} — {hospitalisation_id}"
+
+4.1.12  EtapePEC
+•  episode_atu : ForeignKey vers parcours.EpisodeATU ; related_name='etapes' ; on_delete=CASCADE ; null=True ; blank=True
+•  hospitalisation : ForeignKey vers parcours.Hospitalisation ; related_name='etapes' ; on_delete=CASCADE ; null=True ; blank=True
+•  type_etape : CharField(max_length=32) ; choices=TYPE_ETAPE_CHOICES ; non nullable
+•  service : ForeignKey vers referentiels.Service ; related_name='etapes' ; on_delete=SET_NULL ; null=True ; blank=True
+•  unite : CharField(max_length=128) ; blank=True
+•  date_heure_debut : DateTimeField ; default=timezone.now ; non nullable
+•  date_heure_fin : DateTimeField ; null=True ; blank=True
+•  Relation : FK vers EpisodeATU (related_name='etapes', on_delete=CASCADE)
+•  Relation : FK vers Hospitalisation (related_name='etapes', on_delete=CASCADE)
+•  Relation : FK vers referentiels.Service (related_name='etapes', on_delete=SET_NULL)
+•  Contraintes : XOR logique episode_atu XOR hospitalisation via core.utils.xor_constraint dans clean() (PAS de CheckConstraint SQL) ; aucune UniqueConstraint
+•  ordering : ['-date_heure_debut']
+•  Méthode clean() : super().clean() puis validation XOR (échec si les deux renseignés ou aucun)
+•  Méthode terminer() : remplit date_heure_fin = timezone.now() (idempotent)
+•  Propriété delai_minutes : None si date_heure_fin None, sinon entier minutes (date_heure_fin - date_heure_debut)
+•  __str__ : "{get_type_etape_display()} — {date_heure_debut:%Y-%m-%d %H:%M}"
+
+4.1.13  Sortie
+•  patient : ForeignKey vers patients.Patient ; related_name='sorties' ; on_delete=CASCADE ; non nullable
+•  hospitalisation : ForeignKey vers parcours.Hospitalisation ; related_name='sorties' ; on_delete=SET_NULL ; null=True ; blank=True
+•  admission : ForeignKey vers parcours.Admission ; related_name='sorties' ; on_delete=SET_NULL ; null=True ; blank=True
+•  type_sortie : CharField(max_length=32) ; choices=TYPE_SORTIE_CHOICES ; non nullable
+•  motif : TextField ; blank=True
+•  note : TextField ; blank=True
+•  diagnostic : TextField ; blank=True
+•  date_heure : DateTimeField ; default=timezone.now ; non nullable
+•  id_medecin : ForeignKey vers settings.AUTH_USER_MODEL ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  engagement : TextField ; blank=True
+•  service_destinataire : ForeignKey vers referentiels.Service ; related_name='+' ; on_delete=SET_NULL ; null=True ; blank=True
+•  Relation : FK vers patients.Patient (related_name='sorties', on_delete=CASCADE)
+•  Relation : FK vers Hospitalisation (related_name='sorties', on_delete=SET_NULL)
+•  Relation : FK vers Admission (related_name='sorties', on_delete=SET_NULL)
+•  Relation : FK vers referentiels.Service (related_name='+', on_delete=SET_NULL)
+•  Relation : FK vers utilisateur.Utilisateur (related_name='+', on_delete=SET_NULL)
+•  Contraintes : aucune
+•  ordering : ['-date_heure']
+•  __str__ : "Sortie {patient.numero_patient} — {get_type_sortie_display()}"
+
+4.2  Constantes
+
+4.2.1  MODE_ARRIVEE_CHOICES
+•  ('spontane', 'Spontané')
+•  ('ambulance', 'Ambulance')  [libellé dans le code : 'Ambulance' — à vérifier]
+•  ('refer e', 'Référé')        [libellé actuel dans le code : 'Référé' — coquille à corriger en 'refere']
+•  ('transfert', 'Transfert')
+•  ('naissance', 'Naissance sur place')
+
+4.2.2  STATUT_EPISODE_CHOICES
+•  ('en_cours', 'En cours')
+•  ('cloture', 'Clôturé')
+•  ('transfere', 'Transféré')
+•  ('sorti', 'Sorti')
+
+4.2.3  PROVENANCE_CHOICES
+•  ('domicile', 'Domicile')
+•  ('csb', 'CSB')
+•  ('chu', 'CHU')
+•  ('clinique', 'Clinique')
+•  ('autre', 'Autre')
+
+4.2.4  ORIENTATION_CHOICES
+•  ('atu', 'Retour ATU')
+•  ('hospitalisation', 'Hospitalisation')
+•  ('bloc', 'Bloc opératoire')
+•  ('consultation', 'Consultation externe')
+•  ('transfert', 'Transfert')
+•  ('sortie', 'Sortie')
+
+4.2.5  STATUT_ADMISSION_CHOICES
+•  ('brouillon', 'Brouillon')
+•  ('en_attente', 'En attente de validation')
+•  ('valide', 'Validé')
+•  ('annule', 'Annulé')
+
+4.2.6  TYPE_ADMISSION_CHOICES
+•  ('atu', 'ATU')
+•  ('hospitalisation', 'Hospitalisation')
+•  ('consultation', 'Consultation externe')
+•  ('transfert', 'Transfert')
+[Note : la valeur 'hospitalisation' est utilisée par M08 (observations.constants.DECISION_HOSPITALISATION) — ne pas la retirer]
+
+4.2.7  STATUT_VERIFICATION_CHOICES
+•  ('non_verifie', 'Non vérifié')
+•  ('en_cours', 'En cours')
+•  ('verifie', 'Vérifié')
+•  ('rejete', 'Rejeté')
+
+4.2.8  SITUATION_PATIENT_CHOICES
+•  ('present', 'Présent')
+•  ('sorti_temporaire', 'Sortie temporaire')
+•  ('transfere', 'Transféré')
+•  ('sorti', 'Sorti')
+•  ('decede', 'Décédé')
+
+4.2.9  TYPE_SORTIE_CHOICES
+•  ('guerison', 'Guérison')
+•  ('amelioration', 'Amélioration')
+•  ('transfert', 'Transfert')
+•  ('evacuation', 'Évacuation')
+•  ('deces', 'Décès')
+•  ('contre_avis', 'Sortie contre avis médical')
+•  ('fuite', 'Fuite')
+
+4.2.10  TYPE_ETAPE_CHOICES
+•  ('triage', 'Triage')
+•  ('consultation', 'Consultation')
+•  ('observation', 'Observation')
+•  ('soins', 'Soins')
+•  ('bloc', 'Bloc')
+•  ('imagerie', 'Imagerie')
+•  ('laboratoire', 'Laboratoire')
+•  ('pharmacie', 'Pharmacie')
+•  ('sortie', 'Sortie')
+
+4.2.11  TYPE_MOUVEMENT_CHOICES
+•  ('admission', 'Admission')
+•  ('transfert_service', 'Transfert de service')
+•  ('transfert_chambre', 'Transfert de chambre')
+•  ('transfert_lit', 'Transfert de lit')
+•  ('sortie', 'Sortie')
+•  ('deces', 'Décès')
+
+4.2.12  STATUT_TRANSMISSION_CHOICES
+•  ('en_attente', 'En attente')
+•  ('transmise', 'Transmise')
+•  ('acceptee', 'Acceptée')
+•  ('refusee', 'Refusée')
+
+4.3  Relations entre modèles (récapitulatif parent → enfant)
+
+4.3.1  patients.Patient → parcours
+•  Patient.episodes_atu (FK EpisodeATU, CASCADE, non nullable)
+•  Patient.admissions (FK Admission, CASCADE, non nullable)
+•  Patient.hospitalisations (FK Hospitalisation, CASCADE, non nullable)
+•  Patient.lits_affectes (FK Lit, SET_NULL, nullable)
+•  Patient.sorties (FK Sortie, CASCADE, non nullable)
+
+4.3.2  parcours (relations internes)
+•  EpisodeATU.triages (FK Triage, CASCADE)
+•  EpisodeATU.motifs_pec (FK MotifPEC, CASCADE)
+•  EpisodeATU.decisions_orientation (FK DecisionOrientation, CASCADE)
+•  EpisodeATU.admissions (FK Admission, SET_NULL, nullable)
+•  EpisodeATU.transmissions (FK TransmissionATUAdmission, CASCADE)
+•  EpisodeATU.etapes (FK EtapePEC, CASCADE, nullable)
+•  DecisionOrientation.admissions (FK Admission, SET_NULL, nullable)
+•  Admission.hospitalisations (FK Hospitalisation, CASCADE)
+•  Admission.transmissions (FK TransmissionATUAdmission, CASCADE)
+•  Admission.situations (FK SituationPatient, CASCADE)
+•  Admission.sorties (FK Sortie, SET_NULL, nullable)
+•  Hospitalisation.affectations_lits (FK AffectationLit, CASCADE)
+•  Hospitalisation.mouvements (FK MouvementPatient, CASCADE)
+•  Hospitalisation.etapes (FK EtapePEC, CASCADE, nullable)
+•  Hospitalisation.sorties (FK Sortie, SET_NULL, nullable)
+•  Lit.affectations (FK AffectationLit, SET_NULL, nullable)
+•  Lit (pas de relation inverse de AffectationLit via Lit_id car SET_NULL → si lit supprimé, affectation orpheline)
+
+4.3.3  referentiels → parcours
+•  NiveauPriorite.triages (FK Triage, SET_NULL, nullable)
+•  Service.admissions (FK Admission, SET_NULL, nullable)
+•  Service.hospitalisations (FK Hospitalisation, SET_NULL, nullable)
+•  Service.etapes (FK EtapePEC, SET_NULL, nullable)
+•  Service.lits (FK Lit, CASCADE, non nullable)
+•  Chambre.lits (FK Lit, SET_NULL, nullable)
+•  Chambre.hospitalisations (FK Hospitalisation, SET_NULL, nullable)
+•  StatutLit.lits (FK Lit, SET_NULL, nullable)
+•  Services via related_name='+' (pas de related_name inverse) : DecisionOrientation.service_destinataire, TransmissionATUAdmission.service_demande, MouvementPatient.ancien_service/nouveau_service, Sortie.service_destinataire
+•  Chambres via related_name='+' : MouvementPatient.ancienne_chambre/nouvelle_chambre
+
+4.3.4  M08 observations → parcours (portées par M08)
+•  observations.ObservationInstance.admission = OneToOne vers parcours.Admission (related_name='observation_initiale', on_delete=CASCADE, non nullable)
+•  observations.EvolutionInstance.hospitalisation = FK vers parcours.Hospitalisation (related_name='evolution_instances', on_delete=CASCADE, non nullable)
+•  observations.EvolutionTemplate.hospitalisation = FK vers parcours.Hospitalisation (related_name='evolution_templates', on_delete=CASCADE, nullable)
+
+4.3.5  M11 diagnostics → parcours (portée par M10)
+•  Admission.diagnostic_initial = FK vers diagnostics.Diagnostic (related_name='admissions_initiales', on_delete=SET_NULL, nullable, lazy string)
+
+4.3.6  utilisateur.Utilisateur → parcours (related_name='+')
+•  EpisodeATU.cree_par
+•  Triage.id_professionnel
+•  DecisionOrientation.id_professionnel
+•  Admission.id_utilisateur_enregistreur
+•  Admission.id_utilisateur_validateur
+•  Admission.id_medecin_demandeur
+•  Admission.id_utilisateur_responsable
+•  Admission.id_agent_verificateur
+•  SituationPatient.id_utilisateur
+•  Hospitalisation.id_medecin_responsable
+•  Hospitalisation.id_utilisateur_validateur
+•  AffectationLit.id_utilisateur
+•  MouvementPatient.id_utilisateur
+•  Sortie.id_medecin
+
+4.4  Points à trancher pour le remaniement
+
+4.4.1  OneToOne vs ForeignKey vers Patient
+•  Aucune relation OneToOne directe vers Patient dans parcours (toutes les FK vers Patient sont des FK historiques : un patient peut avoir plusieurs épisodes ATU, plusieurs admissions, plusieurs hospitalisations, plusieurs sorties).
+•  La seule OneToOne du module est portée par M08 (ObservationInstance.admission → Admission), PAS par parcours.
+•  Question : faut-il introduire un OneToOne Admission ↔ Hospitalisation ou Admission ↔ Sortie (aujourd'hui FK SET_NULL → plusieurs hospitalisations/sorties possibles par admission) ?
+•  Question : faut-il un champ « admission_courante » ou « hospitalisation_courante » (FK nullable) sur Patient, ou considérer que l'historique suffit ?
+
+4.4.2  JSONField
+•  Un seul JSONField dans le module : TransmissionATUAdmission.payload_json (JSONField, default=dict, blank=True).
+•  Structure attendue : libre (snapshot du contexte ATU au moment de la transmission). Non contrainte par le modèle.
+•  Question : faut-il un schéma imposé (ex. clés obligatoires : patient_numero, motif, diagnostic, orientation, service_demande) ? Aujourd'hui aucune validation.
+
+4.4.3  Référentiels propres au module
+•  Aucun référentiel propre à parcours. Tous les référentiels utilisés sont dans referentiels/ (Service, Chambre, NiveauPriorite, StatutLit).
+•  Lit est un modèle opérationnel (pas un référentiel) — il vit dans parcours.
+•  Question : faut-il déplacer Lit dans referentiels/ ? (Recommandation : non — Lit a un cycle de vie opérationnel avec patient_affecte, il doit rester dans parcours.)
+
+4.4.4  Endpoints API existants
+•  AUCUN endpoint API n'a été livré pour parcours (Lot 6 non exécuté). Les vues web existent (parcours/views_web.py + urls_web.py).
+•  Endpoints web actuels : CRUD pour EpisodeATU, Admission, Hospitalisation, Lit, Sortie ; création inline pour Triage, MotifPEC, DecisionOrientation, SituationPatient, AffectationLit, MouvementPatient, EtapePEC ; actions workflow (atu_clore, admission_valider, hospitalisation_sortir, affectation_liberer, etape_terminer) ; import/export (atu, admission, hospitalisation, lit).
+•  Question : faut-il livrer le Lot 6 (DRF : serializers.py, views.py, urls.py, ViewSets + actions @action workflow + filtres) ? Si oui, préciser les endpoints prioritaires.
+
+4.4.5  Helpers métier existants
+•  EpisodeATU.clore() — clôture épisode ATU
+•  Admission.valider(utilisateur=None) — validation admission
+•  Admission.save() — auto-numérotation ADM-YYYY-NNNNNN
+•  Hospitalisation.sortir(utilisateur=None) — sortie + libération lits
+•  Hospitalisation.est_active() — booléen séjour actif
+•  Hospitalisation.duree_sejour — timedelta
+•  AffectationLit.liberer() — libération lit + statut 'libre'
+•  EtapePEC.clean() — validation XOR
+•  EtapePEC.terminer() — fin d'étape
+•  EtapePEC.delai_minutes — entier minutes
+•  SituationPatient.est_finale() — booléen situation finale
+•  Question : conserver tous ces helpers ? En ajouter (ex. Admission.annuler(), Hospitalisation.transferer(service, chambre, lit), EpisodeATU.transferer(service)) ? En supprimer certains ?
+
+4.5  Notes et points de vigilance
+
+4.5.1  Coquille dans MODE_ARRIVEE_CHOICES
+•  La valeur 'refer e' (avec espace) et le libellé 'Référé' contiennent une coquille dans le code actuel. À corriger en ('refere', 'Référé') lors du remaniement.
+
+4.5.2  Décision B5 (Diagnostic.problem → problem_libelle)
+•  M08 ne fournit pas de modèle Problem. Diagnostic.problem_libelle (CharField) remplace un éventuel FK problem. À reconsidérer si M08 évolue.
+
+4.5.3  Décision B2/B3 (pas de FK observation sur Admission/Hospitalisation)
+•  Admission.observation_initiale est une OneToOne portée par M08 (ObservationInstance.admission).
+•  Hospitalisation.evolution_instances est une FK portée par M08 (EvolutionInstance.hospitalisation).
+•  Aucune FK observation directe sur Admission ou Hospitalisation dans parcours.
+
+4.5.4  Décision G1 (chambre non exposée en import/export)
+•  Chambre.numero n'est pas unique globalement (unique par service). Le moteur d'import/export du socle ne gère qu'un seul champ_code par FK. chambre n'est donc PAS exposée dans COLONNES_IMPORT_EXPORT. Saisie via UI uniquement.
+
+4.5.5  Contraintes XOR (EtapePEC, Prescription, ExamenPrescription)
+•  EtapePEC : XOR episode_atu XOR hospitalisation (dans parcours, validé via core.utils.xor_constraint dans clean()).
+•  Prescription et ExamenPrescription (dans actes) : XOR episode_atu XOR hospitalisation (même mécanisme).
+•  PAS de CheckConstraint SQL — uniquement validation applicative via clean() / full_clean(). Contournable par objects.create() direct.

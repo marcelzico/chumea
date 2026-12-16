@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Fokontany libres — CHUMEA{% endblock %}
+{% block content %}
+<h1 class="page-title mb-3">Fokontany en saisie libre</h1>
+<p class="text-muted">Valeurs saisies librement pour des patients, non référencées dans le référentiel géographique. Vous pouvez les promouvoir pour les rattacher officiellement.</p>
+
+{% if valeurs %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Fokontany saisi</th><th>Commune</th><th>Patients</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for v in valeurs %}
+        <tr>
+          <td><strong>{{ v.fokontany_libre }}</strong></td>
+          <td>{{ v.commune__nom|default:'—' }}</td>
+          <td><span class="badge bg-secondary">{{ v.nb }}</span></td>
+          <td>
+            <form method="post" action="{% url 'patients_web:fokontany_libre_promouvoir' %}" class="d-flex flex-wrap gap-1 align-items-center">
+              {% csrf_token %}
+              <input type="hidden" name="fokontany_libre" value="{{ v.fokontany_libre }}">
+              <input type="hidden" name="commune_id" value="{{ v.commune_id }}">
+              <input type="text" name="code" class="form-control form-control-sm" placeholder="Code" required style="max-width: 100px;">
+              <input type="text" name="nom" class="form-control form-control-sm" placeholder="Nom" value="{{ v.fokontany_libre }}" required style="max-width: 200px;">
+              <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-arrow-up-circle"></i> Promouvoir</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card"><div class="card-body">
+  {% include "partials/_empty_state.html" with titre="Aucun fokontany en saisie libre" description="Tous les patients ont un fokontany référencé." %}
+</div></div>
+{% endif %}
+{% endblock %}

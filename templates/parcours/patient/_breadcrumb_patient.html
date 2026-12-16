@@ -1,0 +1,24 @@
+{# Partial breadcrumb patient-context #}
+{# Usage : {% include "parcours/patient/_breadcrumb_patient.html" %} #}
+{# Reçoit : patient (objet) + éventuellement page_courante (str) #}
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb mb-3 small">
+    <li class="breadcrumb-item">
+      <a href="{% url 'patients_web:patient_liste' %}">Patients</a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'patients_web:patient_detail' patient.pk %}">
+        {{ patient.numero_patient }}
+      </a>
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'parcours_patient_web:patient_parcours' patient.pk %}">
+        Parcours
+      </a>
+    </li>
+    {% if page_courante %}
+      <li class="breadcrumb-item active" aria-current="page">{{ page_courante }}</li>
+    {% endif %}
+  </ol>
+</nav>

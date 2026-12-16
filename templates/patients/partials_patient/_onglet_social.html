@@ -1,0 +1,51 @@
+{# templates/patients/partials_patient/_onglet_social.html #}
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <h6 class="mb-0 fw-bold"><i class="bi bi-people text-primary me-1"></i> Fiche sociale</h6>
+    {% if fiche_sociale %}
+      <a href="{% url 'social_web:update' fiche_sociale.pk %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-pencil"></i> Modifier
+      </a>
+    {% else %}
+      <a href="{% url 'social_web:create' %}?patient={{ object.pk }}&next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-lg"></i> Créer la fiche
+      </a>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    {% if fiche_sociale %}
+      {% with fs=fiche_sociale %}
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <div class="p-2 border rounded bg-light">
+            <small class="text-muted d-block mb-1 fw-bold">Mère</small>
+            <div>{{ fs.nom_mere|default:'Non renseigné' }}</div>
+            <div class="small text-muted">{{ fs.get_education_mere_display }} — {{ fs.profession_mere }}</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="p-2 border rounded bg-light">
+            <small class="text-muted d-block mb-1 fw-bold">Père</small>
+            <div>{{ fs.nom_pere|default:'Non renseigné' }}</div>
+            <div class="small text-muted">{{ fs.get_education_pere_display }} — {{ fs.profession_pere }}</div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="p-2 border rounded">
+            <small class="text-muted d-block mb-1 fw-bold">Conditions de vie</small>
+            <span class="badge bg-secondary me-1">Maison : {{ fs.get_type_maison_display|default:'—' }}</span>
+            <span class="badge bg-secondary me-1">Eau : {{ fs.get_eau_display|default:'—' }}</span>
+            <span class="badge bg-secondary me-1">Toilette : {{ fs.get_toilette_display|default:'—' }}</span>
+            <span class="badge bg-secondary">Niveau : {{ fs.get_niveau_social_display|default:'—' }}</span>
+          </div>
+        </div>
+      </div>
+      {% endwith %}
+    {% else %}
+      <div class="text-center text-muted py-4">
+        <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+        Aucune fiche sociale n'a été créée pour ce patient.
+      </div>
+    {% endif %}
+  </div>
+</div>
