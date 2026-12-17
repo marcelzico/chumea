@@ -1,70 +1,112 @@
 {% extends "base.html" %}
 {% block title %}Actes — CHUMEA{% endblock %}
-{% block breadcrumb %}
-  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
-{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h3 mb-0"><i class="bi bi-capsule me-2"></i>Actes médicaux</h1>
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3">
-    <div class="card border-primary h-100"><div class="card-body text-center">
-      <div class="display-6 text-primary">{{ stats.prescriptions }}</div>
-      <div class="text-muted small">Prescriptions</div>
+  <div class="col-6 col-md-2">
+    <div class="card border-primary h-100"><div class="card-body text-center py-2">
+      <div class="h4 mb-0 text-primary">{{ stats.prescriptions_examens_consultation }}</div>
+      <div class="small text-muted">Examens (consult.)</div>
     </div></div>
   </div>
-  <div class="col-6 col-md-3">
-    <div class="card border-info h-100"><div class="card-body text-center">
-      <div class="display-6 text-info">{{ stats.items }}</div>
-      <div class="text-muted small">Items</div>
+  <div class="col-6 col-md-2">
+    <div class="card border-info h-100"><div class="card-body text-center py-2">
+      <div class="h4 mb-0 text-info">{{ stats.prescriptions_examens_admission }}</div>
+      <div class="small text-muted">Examens (admis.)</div>
     </div></div>
   </div>
-  <div class="col-6 col-md-3">
-    <div class="card border-warning h-100"><div class="card-body text-center">
-      <div class="display-6 text-warning">{{ stats.examens }}</div>
-      <div class="text-muted small">Examens</div>
+  <div class="col-6 col-md-2">
+    <div class="card border-success h-100"><div class="card-body text-center py-2">
+      <div class="h4 mb-0 text-success">{{ stats.prescriptions_traitement }}</div>
+      <div class="small text-muted">Traitements</div>
     </div></div>
   </div>
-  <div class="col-6 col-md-3">
-    <div class="card border-success h-100"><div class="card-body text-center">
-      <div class="display-6 text-success">{{ stats.examens_valides }}</div>
-      <div class="text-muted small">Examens validés</div>
+  <div class="col-6 col-md-2">
+    <div class="card border-warning h-100"><div class="card-body text-center py-2">
+      <div class="h4 mb-0 text-warning">{{ stats.templates }}</div>
+      <div class="small text-muted">Templates</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card border-secondary h-100"><div class="card-body text-center py-2">
+      <div class="h4 mb-0 text-secondary">{{ stats.protocoles }}</div>
+      <div class="small text-muted">Protocoles</div>
+    </div></div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card border-danger h-100"><div class="card-body text-center py-2">
+      <div class="h4 mb-0 text-danger">{{ stats.suivis }}</div>
+      <div class="small text-muted">Suivis</div>
     </div></div>
   </div>
 </div>
 
 <div class="row g-3">
   <div class="col-md-4">
-    <a href="{% url 'actes_web:prescription_liste' %}" class="text-decoration-none">
+    <a href="{% url 'actes_web:pec_liste' %}" class="text-decoration-none">
       <div class="card h-100 shadow-sm">
         <div class="card-body text-center">
-          <i class="bi bi-file-medical display-5 text-primary"></i>
-          <h5 class="mt-2 mb-1">Prescriptions</h5>
-          <div class="text-muted small">Créer, ajuster, administrer</div>
+          <i class="bi bi-clipboard2-data display-5 text-primary"></i>
+          <h5 class="mt-2 mb-1">Examens (consultation)</h5>
+          <div class="text-muted small">Prescriptions liées à une visite / ATU</div>
         </div>
       </div>
     </a>
   </div>
   <div class="col-md-4">
-    <a href="{% url 'actes_web:examen_liste' %}" class="text-decoration-none">
+    <a href="{% url 'actes_web:pea_liste' %}" class="text-decoration-none">
       <div class="card h-100 shadow-sm">
         <div class="card-body text-center">
-          <i class="bi bi-clipboard2-data display-5 text-warning"></i>
-          <h5 class="mt-2 mb-1">Examens</h5>
-          <div class="text-muted small">Prescrire, valider, documenter</div>
+          <i class="bi bi-clipboard2-pulse display-5 text-info"></i>
+          <h5 class="mt-2 mb-1">Examens (admission)</h5>
+          <div class="text-muted small">Prescriptions liées à une admission / hospitalisation</div>
         </div>
       </div>
     </a>
   </div>
   <div class="col-md-4">
-    <a href="{% url 'actes_web:prescription_create' %}" class="text-decoration-none">
-      <div class="card h-100 shadow-sm bg-light">
+    <a href="{% url 'actes_web:pt_liste' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm">
         <div class="card-body text-center">
-          <i class="bi bi-plus-circle display-5 text-success"></i>
-          <h5 class="mt-2 mb-1">Nouvelle prescription</h5>
-          <div class="text-muted small">Saisie rapide</div>
+          <i class="bi bi-capsule-pill display-5 text-success"></i>
+          <h5 class="mt-2 mb-1">Prescriptions de traitement</h5>
+          <div class="text-muted small">Traitements prescrits</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'actes_web:tt_liste' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body text-center">
+          <i class="bi bi-book display-5 text-warning"></i>
+          <h5 class="mt-2 mb-1">Templates de traitement</h5>
+          <div class="text-muted small">Bibliothèque réutilisable</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'actes_web:protocole_liste' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body text-center">
+          <i class="bi bi-diagram-3 display-5 text-secondary"></i>
+          <h5 class="mt-2 mb-1">Protocoles</h5>
+          <div class="text-muted small">Gabarits multi-items</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'actes_web:suivi_liste' %}" class="text-decoration-none">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body text-center">
+          <i class="bi bi-calendar-check display-5 text-danger"></i>
+          <h5 class="mt-2 mb-1">Suivi de traitement</h5>
+          <div class="text-muted small">Observance / surveillance</div>
         </div>
       </div>
     </a>

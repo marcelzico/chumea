@@ -1,8 +1,5 @@
 {% extends "base.html" %}
 {% block title %}{{ titre }} — Importer — CHUMEA{% endblock %}
-{% block breadcrumb %}
-  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
-{% endblock %}
 {% block content %}
 <h1 class="h3 mb-3">Importer — {{ titre }}</h1>
 <div class="row g-3">
@@ -45,9 +42,7 @@
 
 {% if rapport %}
 <div class="card mt-3">
-  <div class="card-header">
-    <strong>Rapport</strong> — {{ rapport.nb_valides }} valide(s), {{ rapport.nb_invalides }} en erreur
-  </div>
+  <div class="card-header"><strong>Rapport</strong> — {{ rapport.nb_valides }} valide(s), {{ rapport.nb_invalides }} en erreur</div>
   <div class="table-responsive">
     <table class="table table-sm mb-0">
       <thead><tr><th>#</th><th>Statut</th><th>Erreurs</th></tr></thead>
@@ -65,3 +60,4 @@
 </div>
 {% endif %}
 {% endblock %}
+

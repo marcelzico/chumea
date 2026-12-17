@@ -1,12 +1,7 @@
 """
-Constantes du module M11 — app diagnostics.
-Convention socle : partagées par modèles, formulaires, vues, serializers.
-Ne pas dupliquer.
+Constantes du module M11 — app diagnostics (version remaniée).
 """
 
-# ---------------------------------------------------------------------------
-# Diagnostic
-# ---------------------------------------------------------------------------
 TYPE_DIAGNOSTIC_CHOICES = [
     ('principal', 'Principal'),
     ('secondaire', 'Secondaire'),
@@ -21,3 +16,4 @@ STATUT_DIAGNOSTIC_CHOICES = [
     ('infirme', 'Infirmé'),
     ('en_attente', 'En attente'),
 ]
+

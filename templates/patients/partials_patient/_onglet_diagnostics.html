@@ -1,0 +1,123 @@
+{# ===== ONGLET : diagnostics (M11) ===== #}
+{# Reçoit : patient, diagnostics_consultation, diagnostics_admission, #}
+{#          nb_consultation, nb_admission #}
+
+{% load diagnostics_tags %}
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="card border-primary h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-primary">{{ nb_consultation }}</div>
+        <div class="small text-muted">Consultation</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-info h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-info">{{ nb_admission }}</div>
+        <div class="small text-muted">Admission</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'diagnostics_patient:patient_diagnostics' patient.pk %}"
+       class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+      <i class="bi bi-box-arrow-up-right"></i>
+      <span class="small">Voir tout</span>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'diagnostics_patient:diagnostic_consultation_create' patient.pk %}"
+       class="btn btn-success w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+      <i class="bi bi-plus-lg"></i>
+      <span class="small">Nouveau</span>
+    </a>
+  </div>
+</div>
+
+{# Actions rapides #}
+<div class="card mb-3">
+  <div class="card-body d-flex flex-wrap gap-2">
+    <a href="{% url 'diagnostics_patient:diagnostic_consultation_create' patient.pk %}"
+       class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-stethoscope me-1"></i>Diagnostic (consultation)
+    </a>
+    <a href="{% url 'diagnostics_patient:diagnostic_admission_create' patient.pk %}"
+       class="btn btn-outline-info btn-sm">
+      <i class="bi bi-hospital me-1"></i>Diagnostic (admission)
+    </a>
+  </div>
+</div>
+
+{# Derniers diagnostics consultation #}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Derniers diagnostics (consultation)</strong>
+    <a href="{% url 'diagnostics_patient:patient_diagnostics' patient.pk %}" class="small">Tout voir</a>
+  </div>
+  {% if diagnostics_consultation %}
+    <div class="list-group list-group-flush">
+      {% for d in diagnostics_consultation %}
+        <a href="{% url 'diagnostics_patient:diagnostic_consultation_detail' patient.pk d.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ d.libelle }}</div>
+              <div class="small text-muted">
+                {{ d.get_type_display }}
+                {% if d.code_cim %}— <code>{{ d.code_cim }}</code>{% endif %}
+              </div>
+            </div>
+            <span class="badge
+              {% if d.statut == 'confirme' %}bg-success
+              {% elif d.statut == 'presomption' %}bg-warning text-dark
+              {% elif d.statut == 'infirme' %}bg-secondary
+              {% else %}bg-info{% endif %}">
+              {{ d.get_statut_display }}
+            </span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun diagnostic (consultation).</div>
+  {% endif %}
+</div>
+
+{# Derniers diagnostics admission #}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Derniers diagnostics (admission)</strong>
+    <a href="{% url 'diagnostics_patient:patient_diagnostics' patient.pk %}" class="small">Tout voir</a>
+  </div>
+  {% if diagnostics_admission %}
+    <div class="list-group list-group-flush">
+      {% for d in diagnostics_admission %}
+        <a href="{% url 'diagnostics_patient:diagnostic_admission_detail' patient.pk d.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ d.libelle }} <span class="badge bg-secondary">v{{ d.version }}</span></div>
+              <div class="small text-muted">
+                {{ d.get_type_display }}
+                {% if d.admission %}— {{ d.admission.numero_admission }}{% endif %}
+              </div>
+            </div>
+            <span class="badge
+              {% if d.statut == 'confirme' %}bg-success
+              {% elif d.statut == 'presomption' %}bg-warning text-dark
+              {% elif d.statut == 'infirme' %}bg-secondary
+              {% else %}bg-info{% endif %}">
+              {{ d.get_statut_display }}
+            </span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun diagnostic (admission).</div>
+  {% endif %}
+</div>
+

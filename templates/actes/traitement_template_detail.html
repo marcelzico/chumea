@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ object.nom }} <span class="badge bg-secondary">v{{ object.version }}</span></h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a href="{% url 'actes_web:tt_update' object.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ object.get_type_display }}</dd>
+      <dt class="col-sm-3">Catégorie</dt><dd class="col-sm-9">{{ object.get_categorie_display }}</dd>
+      <dt class="col-sm-3">Forme</dt><dd class="col-sm-9">{{ object.get_forme_galenique_display|default:"—" }}</dd>
+      <dt class="col-sm-3">Dosage</dt><dd class="col-sm-9">{{ object.dosage|default:"—" }}</dd>
+      <dt class="col-sm-3">Voie</dt><dd class="col-sm-9">{{ object.get_administration_route_display|default:"—" }}</dd>
+      <dt class="col-sm-3">Fréquence</dt><dd class="col-sm-9">{{ object.get_frequence_code_display|default:"—" }} ({{ object.frequence|default:"—" }})</dd>
+      <dt class="col-sm-3">Durée</dt><dd class="col-sm-9">{{ object.duree|default:"—" }}</dd>
+      <dt class="col-sm-3">Instructions</dt><dd class="col-sm-9">{{ object.instructions|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-3">Actif</dt><dd class="col-sm-9">{{ object.est_actif|yesno:"Oui,Non" }}</dd>
+      <dt class="col-sm-3">Par défaut</dt><dd class="col-sm-9">{{ object.est_par_defaut|yesno:"Oui,Non" }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

@@ -1,11 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ titre }} — CHUMEA{% endblock %}
-{% block breadcrumb %}
-  {% include "partials/_breadcrumb.html" with breadcrumb=breadcrumb %}
-{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h1 class="h3 mb-0">Prescriptions</h1>
+  <h1 class="h3 mb-0">Examens (consultation)</h1>
   <div class="d-flex gap-2 flex-wrap">
     <a href="{% url url_import %}" class="btn btn-outline-secondary"><i class="bi bi-upload me-1"></i>Importer</a>
     <a href="{% url url_export %}" class="btn btn-outline-secondary"><i class="bi bi-download me-1"></i>Exporter</a>
@@ -24,10 +21,11 @@
     <thead class="table-light">
       <tr>
         <th>Patient</th>
-        <th>Version</th>
-        <th>Ajustement</th>
+        <th>Type</th>
+        <th>Indication</th>
+        <th>Statut</th>
+        <th>Urgent</th>
         <th>Date</th>
-        <th>Contexte</th>
         <th class="text-end">Actions</th>
       </tr>
     </thead>
@@ -38,13 +36,17 @@
           <a href="{% url url_detail obj.pk %}" class="fw-semibold text-decoration-none">{{ obj.patient.numero_patient }}</a>
           <div class="small text-muted">{{ obj.patient.nom_complet }}</div>
         </td>
-        <td><span class="badge bg-secondary">v{{ obj.version }}</span></td>
-        <td>{{ obj.get_type_ajustement_display }}</td>
-        <td>{{ obj.date_heure|date:"d/m/Y H:i" }}</td>
+        <td>{{ obj.get_type_examen_display }}</td>
+        <td>{{ obj.indication|truncatechars:60 }}</td>
         <td>
-          {% if obj.hospitalisation %}<span class="badge bg-warning text-dark"><i class="bi bi-hospital"></i></span>
-          {% elif obj.episode_atu %}<span class="badge bg-primary"><i class="bi bi-clock-history"></i></span>{% endif %}
+          {% if obj.statut == 'valide' %}<span class="badge bg-success">{{ obj.get_statut_display }}</span>
+          {% elif obj.statut == 'realise' %}<span class="badge bg-info">{{ obj.get_statut_display }}</span>
+          {% elif obj.statut == 'en_cours' %}<span class="badge bg-warning text-dark">{{ obj.get_statut_display }}</span>
+          {% elif obj.statut == 'annule' %}<span class="badge bg-danger">{{ obj.get_statut_display }}</span>
+          {% else %}<span class="badge bg-secondary">{{ obj.get_statut_display }}</span>{% endif %}
         </td>
+        <td>{% if obj.urgent %}<i class="bi bi-exclamation-triangle-fill text-danger"></i>{% endif %}</td>
+        <td>{{ obj.date_heure_prescription|date:"d/m/Y H:i" }}</td>
         <td class="text-end">
           <a href="{% url url_detail obj.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
           <a href="{% url url_update obj.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
@@ -55,27 +57,8 @@
     </tbody>
   </table>
 </div>
-
-<div class="cards-mobile d-md-none">
-  {% for obj in object_list %}
-  <div class="card mb-2">
-    <div class="card-body">
-      <div class="d-flex justify-content-between">
-        <a href="{% url url_detail obj.pk %}" class="fw-semibold text-decoration-none">{{ obj.patient.numero_patient }}</a>
-        <span class="badge bg-secondary">v{{ obj.version }}</span>
-      </div>
-      <div class="small text-muted">{{ obj.patient.nom_complet }}</div>
-      <div class="small mt-1">{{ obj.get_type_ajustement_display }} · {{ obj.date_heure|date:"d/m/Y H:i" }}</div>
-      <div class="d-flex gap-1 mt-2">
-        <a href="{% url url_detail obj.pk %}" class="btn btn-sm btn-outline-primary flex-grow-1">Voir</a>
-        <a href="{% url url_update obj.pk %}" class="btn btn-sm btn-outline-secondary flex-grow-1">Éditer</a>
-      </div>
-    </div>
-  </div>
-  {% endfor %}
-</div>
 {% include "partials/_pagination.html" with page_obj=page_obj %}
 {% else %}
-{% include "partials/_empty_state.html" with message="Aucune prescription enregistrée." url_create=url_create %}
+{% include "partials/_empty_state.html" with message="Aucune prescription d'examen (consultation)." url_create=url_create %}
 {% endif %}
 {% endblock %}

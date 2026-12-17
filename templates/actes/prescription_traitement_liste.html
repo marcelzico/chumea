@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">Prescriptions de traitement</h1>
+  <a href="{% url url_create %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvelle</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-9">{{ form_recherche.q }}</div>
+  <div class="col-md-3"><button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-search me-1"></i>Rechercher</button></div>
+</form>
+
+{% if object_list %}
+<div class="table-responsive table-mobile">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr><th>Patient</th><th>Version</th><th>Ajustement</th><th>Date</th><th>Contexte</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for obj in object_list %}
+      <tr>
+        <td><a href="{% url url_detail obj.pk %}" class="fw-semibold text-decoration-none">{{ obj.patient.numero_patient }}</a>
+          <div class="small text-muted">{{ obj.patient.nom_complet }}</div></td>
+        <td><span class="badge bg-secondary">v{{ obj.version }}</span></td>
+        <td>{{ obj.get_type_ajustement_display }}</td>
+        <td>{{ obj.date_heure|date:"d/m/Y H:i" }}</td>
+        <td>
+          {% if obj.hospitalisation %}<span class="badge bg-warning text-dark">Hosp.</span>
+          {% elif obj.admission %}<span class="badge bg-info">Adm.</span>
+          {% elif obj.episode_atu %}<span class="badge bg-primary">ATU</span>
+          {% elif obj.visite %}<span class="badge bg-secondary">Visite</span>{% endif %}
+        </td>
+        <td class="text-end">
+          <a href="{% url url_detail obj.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+          <a href="{% url url_update obj.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+          <a href="{% url url_delete obj.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/_pagination.html" with page_obj=page_obj %}
+{% else %}
+{% include "partials/_empty_state.html" with message="Aucune prescription de traitement." url_create=url_create %}
+{% endif %}
+{% endblock %}
+

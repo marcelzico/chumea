@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">{{ object }}</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a href="{% url 'actes_web:pec_update' object.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Patient</dt><dd class="col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+      <dt class="col-sm-3">Visite</dt><dd class="col-sm-9">{{ object.visite|default:"—" }}</dd>
+      {% if object.episode_atu %}<dt class="col-sm-3">Épisode ATU</dt><dd class="col-sm-9">{{ object.episode_atu }}</dd>{% endif %}
+      <dt class="col-sm-3">Type d'examen</dt><dd class="col-sm-9">{{ object.get_type_examen_display }}</dd>
+      <dt class="col-sm-3">Indication</dt><dd class="col-sm-9">{{ object.indication|linebreaksbr }}</dd>
+      <dt class="col-sm-3">Statut</dt><dd class="col-sm-9"><span class="badge bg-info">{{ object.get_statut_display }}</span></dd>
+      <dt class="col-sm-3">Urgent</dt><dd class="col-sm-9">{{ object.urgent|yesno:"Oui,Non" }}</dd>
+      <dt class="col-sm-3">Livré</dt><dd class="col-sm-9">{{ object.livre|yesno:"Oui,Non" }}</dd>
+      <dt class="col-sm-3">Date prescription</dt><dd class="col-sm-9">{{ object.date_heure_prescription|date:"d/m/Y H:i" }}</dd>
+      <dt class="col-sm-3">Prescripteur</dt><dd class="col-sm-9">{{ object.id_prescripteur.get_full_name|default:"—" }}</dd>
+      <dt class="col-sm-3">Service destinataire</dt><dd class="col-sm-9">{{ object.service_destinataire.nom|default:"—" }}</dd>
+    </dl>
+  </div>
+</div>
+
+{# Items avec résultats #}
+<div class="card mb-3">
+  <div class="card-header"><strong>Items ({{ items|length }})</strong></div>
+  {% if items %}
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 align-middle">
+        <thead class="table-light"><tr><th>Nom</th><th>Description</th><th>Résultat</th><th></th></tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="fw-semibold">{{ item.nom }}</td>
+            <td>{{ item.description|default:"—" }}</td>
+            <td>
+              {% if item.resultat %}
+                {% if item.resultat.valeur %}
+                  <div>{{ item.resultat.valeur|truncatechars:80 }}</div>
+                  {% if item.resultat.interpretation %}<span class="badge bg-info">{{ item.resultat.get_interpretation_display }}</span>{% endif %}
+                {% else %}
+                  <span class="text-muted small">En attente de résultat</span>
+                {% endif %}
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if item.resultat %}
+                <a href="{% url 'actes_web:resultat_consultation_update' item.resultat.pk %}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-pencil"></i> Résultat
+                </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun item.</div>
+  {% endif %}
+</div>
+
+{# Prélèvements #}
+<div class="card">
+  <div class="card-header"><strong>Prélèvements ({{ prelevements|length }})</strong></div>
+  {% if prelevements %}
+    <ul class="list-group list-group-flush">
+      {% for p in prelevements %}
+        <li class="list-group-item d-flex justify-content-between">
+          <div>
+            <div class="fw-semibold">{{ p.get_type_prelevement_display }}</div>
+            <div class="small text-muted">{{ p.id_professionnel.get_full_name|default:"—" }}</div>
+          </div>
+          <div class="text-end small text-muted">{{ p.date_heure|date:"d/m/Y H:i" }}</div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="card-body text-muted small">Aucun prélèvement.</div>
+  {% endif %}
+</div>
+{% endblock %}

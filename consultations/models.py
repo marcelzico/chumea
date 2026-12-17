@@ -1,13 +1,3 @@
-"""
-Modèles M12 — app consultations.
-
-Dépendances externes (nullables + lazy string) :
-- patients.Patient (M04, socle)
-- observations.ObservationInstance (M08, nullable)
-- parcours.Hospitalisation (M10, nullable)
-- diagnostics.Diagnostic (M11, nullable)
-- actes.Prescription (M11, nullable)
-"""
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -48,21 +38,21 @@ class Visite(BaseModel):
         max_length=32, choices=constants.DECISION_VISITE_CHOICES,
         blank=True, verbose_name='Décision',
     )
-    observation_medicale = models.ForeignKey(
-        'observations.ObservationInstance', on_delete=models.SET_NULL,
-        null=True, blank=True, related_name='visites',
-        verbose_name='Observation médicale',
-    )
-    diagnostic = models.ForeignKey(
-        'diagnostics.Diagnostic', on_delete=models.SET_NULL,
-        null=True, blank=True, related_name='visites',
-        verbose_name='Diagnostic',
-    )
-    prescription = models.ForeignKey(
-        'actes.Prescription', on_delete=models.SET_NULL,
-        null=True, blank=True, related_name='visites',
-        verbose_name='Prescription',
-    )
+    # observation_medicale = models.ForeignKey(
+    #     'observations.ObservationInstance', on_delete=models.SET_NULL,
+    #     null=True, blank=True, related_name='visites',
+    #     verbose_name='Observation médicale',
+    # )
+    # diagnostic = models.ForeignKey(
+    #     'diagnostics.Diagnostic', on_delete=models.SET_NULL,
+    #     null=True, blank=True, related_name='visites',
+    #     verbose_name='Diagnostic',
+    # )
+    # prescription = models.ForeignKey(
+    #     'actes.Prescription', on_delete=models.SET_NULL,
+    #     null=True, blank=True, related_name='visites',
+    #     verbose_name='Prescription',
+    # )
 
     class Meta(BaseModel.Meta):
         verbose_name = 'Visite'

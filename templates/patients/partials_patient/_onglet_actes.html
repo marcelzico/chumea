@@ -1,0 +1,156 @@
+{# ===== ONGLET : actes (M11) ===== #}
+{# Reçoit : patient, prescriptions_examens_consultation, prescriptions_examens_admission, #}
+{#          prescriptions_traitement, nb_* #}
+
+{% load actes_tags %}
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="card border-primary h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-primary">{{ nb_examens_consultation }}</div>
+        <div class="small text-muted">Examens (consult.)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-info h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-info">{{ nb_examens_admission }}</div>
+        <div class="small text-muted">Examens (admis.)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-success h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-success">{{ nb_traitements }}</div>
+        <div class="small text-muted">Traitements</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'actes_patient:patient_actes' patient.pk %}"
+       class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+      <i class="bi bi-box-arrow-up-right"></i>
+      <span class="small">Voir tout</span>
+    </a>
+  </div>
+</div>
+
+{# Actions rapides #}
+<div class="card mb-3">
+  <div class="card-body d-flex flex-wrap gap-2">
+    <a href="{% url 'actes_patient:pec_create' patient.pk %}"
+       class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-clipboard2-data me-1"></i>Examen (consultation)
+    </a>
+    <a href="{% url 'actes_patient:pea_create' patient.pk %}"
+       class="btn btn-outline-info btn-sm">
+      <i class="bi bi-clipboard2-pulse me-1"></i>Examen (admission)
+    </a>
+    <a href="{% url 'actes_patient:pt_create' patient.pk %}"
+       class="btn btn-outline-success btn-sm">
+      <i class="bi bi-capsule me-1"></i>Traitement
+    </a>
+  </div>
+</div>
+
+{# Derniers examens (consultation) #}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Derniers examens (consultation)</strong>
+    <a href="{% url 'actes_patient:patient_actes' patient.pk %}" class="small">Tout voir</a>
+  </div>
+  {% if prescriptions_examens_consultation %}
+    <div class="list-group list-group-flush">
+      {% for p in prescriptions_examens_consultation %}
+        <a href="{% url 'actes_patient:pec_detail' patient.pk p.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ p.get_type_examen_display }}</div>
+              <div class="small text-muted">{{ p.indication|truncatechars:60 }}</div>
+            </div>
+            <div class="text-end">
+              <span class="badge
+                {% if p.statut == 'valide' %}bg-success
+                {% elif p.statut == 'realise' %}bg-info
+                {% elif p.statut == 'en_cours' %}bg-warning text-dark
+                {% elif p.statut == 'annule' %}bg-danger
+                {% else %}bg-secondary{% endif %}">
+                {{ p.get_statut_display }}
+              </span>
+              {% if p.urgent %}<div><i class="bi bi-exclamation-triangle-fill text-danger"></i></div>{% endif %}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun examen (consultation).</div>
+  {% endif %}
+</div>
+
+{# Derniers examens (admission) #}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Derniers examens (admission)</strong>
+    <a href="{% url 'actes_patient:patient_actes' patient.pk %}" class="small">Tout voir</a>
+  </div>
+  {% if prescriptions_examens_admission %}
+    <div class="list-group list-group-flush">
+      {% for p in prescriptions_examens_admission %}
+        <a href="{% url 'actes_patient:pea_detail' patient.pk p.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ p.get_type_examen_display }}</div>
+              <div class="small text-muted">{{ p.indication|truncatechars:60 }}</div>
+            </div>
+            <span class="badge
+              {% if p.statut == 'valide' %}bg-success
+              {% elif p.statut == 'realise' %}bg-info
+              {% elif p.statut == 'en_cours' %}bg-warning text-dark
+              {% elif p.statut == 'annule' %}bg-danger
+              {% else %}bg-secondary{% endif %}">
+              {{ p.get_statut_display }}
+            </span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun examen (admission).</div>
+  {% endif %}
+</div>
+
+{# Derniers traitements #}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Derniers traitements</strong>
+    <a href="{% url 'actes_patient:patient_actes' patient.pk %}" class="small">Tout voir</a>
+  </div>
+  {% if prescriptions_traitement %}
+    <div class="list-group list-group-flush">
+      {% for p in prescriptions_traitement %}
+        <a href="{% url 'actes_patient:pt_detail' patient.pk p.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">Prescription v{{ p.version }}</div>
+              <div class="small text-muted">{{ p.get_type_ajustement_display }}</div>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-secondary">{{ p.items.all|length }} item(s)</span>
+              <div class="small text-muted">{{ p.date_heure|date:"d/m/Y H:i" }}</div>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun traitement.</div>
+  {% endif %}
+</div>
+

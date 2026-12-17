@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">Prescription v{{ object.version }} — {{ object.patient.nom_complet }}</h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a href="{% url 'actes_web:pt_update' object.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Patient</dt><dd class="col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+      <dt class="col-sm-3">Version</dt><dd class="col-sm-9">v{{ object.version }} ({{ object.get_type_ajustement_display }})</dd>
+      <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ object.date_heure|date:"d/m/Y H:i" }}</dd>
+      <dt class="col-sm-3">Prescripteur</dt><dd class="col-sm-9">{{ object.id_prescripteur.get_full_name|default:"—" }}</dd>
+      {% if object.protocole_source %}
+        <dt class="col-sm-3">Protocole source</dt><dd class="col-sm-9">{{ object.protocole_source.nom }}</dd>
+      {% endif %}
+      {% if object.indication %}<dt class="col-sm-3">Indication</dt><dd class="col-sm-9">{{ object.indication|linebreaksbr }}</dd>{% endif %}
+      {% if object.notes_cliniques %}<dt class="col-sm-3">Notes</dt><dd class="col-sm-9">{{ object.notes_cliniques|linebreaksbr }}</dd>{% endif %}
+    </dl>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><strong>Items ({{ items|length }})</strong></div>
+  {% if items %}
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 align-middle">
+        <thead class="table-light">
+          <tr><th>Nom</th><th>Type</th><th>Dosage</th><th>Fréquence</th><th>Durée</th><th>Sympt.</th><th>Étiol.</th><th class="text-end">Suivi</th></tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="fw-semibold">{{ item.nom }}</td>
+            <td>{{ item.get_type_display }}</td>
+            <td>{{ item.dosage|default:"—" }}</td>
+            <td>{{ item.get_frequence_code_display|default:item.frequence|default:"—" }}</td>
+            <td>{{ item.duree|default:"—" }}</td>
+            <td>{% if item.symptomatique %}<i class="bi bi-check-circle-fill text-success"></i>{% endif %}</td>
+            <td>{% if item.etiologique %}<i class="bi bi-check-circle-fill text-success"></i>{% endif %}</td>
+            <td class="text-end">
+              <a href="{% url 'actes_web:suivi_liste' %}?item={{ item.pk }}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-calendar-check"></i> Suivis
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun item.</div>
+  {% endif %}
+</div>
+{% endblock %}

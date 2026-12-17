@@ -42,10 +42,26 @@
       <i class="bi bi-signpost-split"></i> Parcours
     </a>
   </li>
+
+    <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'diagnostics' %}active{% endif %}"
+      href="?onglet=diagnostics">
+      <i class="bi bi-clipboard2-check"></i> Diagnostics
+    </a>
+  </li>
+
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'actes' %}active{% endif %}"
+      href="?onglet=actes">
+      <i class="bi bi-capsule"></i> Actes
+    </a>
+  </li>
   
   <li class="nav-item">
     <a class="nav-link {% if onglet_actif == 'documents' %}active{% endif %}" href="?onglet=documents">
       <i class="bi bi-file-earmark"></i> Documents
     </a>
   </li>
+
+
 </ul>

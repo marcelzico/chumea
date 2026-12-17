@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ object.nom }}</h1>
+  <div class="d-flex gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a href="{% url 'actes_web:protocole_update' object.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Catégorie</dt><dd class="col-sm-9">{{ object.get_categorie_display }}</dd>
+      <dt class="col-sm-3">Description</dt><dd class="col-sm-9">{{ object.description|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-3">Actif</dt><dd class="col-sm-9">{{ object.est_actif|yesno:"Oui,Non" }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><strong>Items ({{ items|length }})</strong></div>
+  {% if items %}
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>Ordre</th><th>Template</th><th>Dosage</th><th>Ajustable</th></tr></thead>
+        <tbody>
+          {% for it in items %}
+          <tr>
+            <td>{{ it.ordre }}</td>
+            <td>{{ it.template.nom }} <span class="badge bg-secondary">v{{ it.template.version }}</span></td>
+            <td>{{ it.template.dosage|default:"—" }}</td>
+            <td>{{ it.ajustable|yesno:"Oui,Non" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun item.</div>
+  {% endif %}
+</div>
+{% endblock %}
+

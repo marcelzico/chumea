@@ -60,6 +60,14 @@
   {% load parcours_tags %}
   {% onglet_parcours object %}
 
+  {% elif onglet_actif == 'diagnostics' %}
+  {% load diagnostics_tags %}
+  {% onglet_diagnostics object %}
+
+  {% elif onglet_actif == 'actes' %}
+  {% load actes_tags %}
+  {% onglet_actes object %}
+
 {# ===== MODULE : observations (M08) ===== #}
 {% comment %} {% elif onglet_actif == 'observations' %}
   {% include "./partials_patient/_onglet_observations.html" %} {% endcomment %}

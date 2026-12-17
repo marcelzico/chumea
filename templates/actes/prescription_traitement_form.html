@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ titre }}</h1>
+  <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="alert alert-info small">
+    <i class="bi bi-info-circle"></i> Renseigner <strong>au moins un</strong> contexte (visite, ATU, admission ou hospitalisation).
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Prescription</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-6"><label class="form-label">{{ form.patient.label }} *</label>{{ form.patient }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.visite.label }}</label>{{ form.visite }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.episode_atu.label }}</label>{{ form.episode_atu }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.admission.label }}</label>{{ form.admission }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.hospitalisation.label }}</label>{{ form.hospitalisation }}</div>
+      <div class="col-md-3"><label class="form-label">{{ form.version.label }} *</label>{{ form.version }}</div>
+      <div class="col-md-3"><label class="form-label">{{ form.type_ajustement.label }} *</label>{{ form.type_ajustement }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.date_heure.label }} *</label>{{ form.date_heure }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.id_prescripteur.label }}</label>{{ form.id_prescripteur }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.protocole_source.label }}</label>{{ form.protocole_source }}</div>
+      <div class="col-12"><label class="form-label">{{ form.motif_ajustement.label }}</label>{{ form.motif_ajustement }}</div>
+      <div class="col-12"><label class="form-label">{{ form.indication.label }}</label>{{ form.indication }}</div>
+      <div class="col-12"><label class="form-label">{{ form.notes_cliniques.label }}</label>{{ form.notes_cliniques }}</div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Items de traitement</strong></div>
+    <div class="card-body">
+      {{ items_formset.management_form }}
+      {% if items_formset.non_form_errors %}<div class="alert alert-danger">{{ items_formset.non_form_errors }}</div>{% endif %}
+      {% for sub in items_formset %}
+        <div class="border rounded p-2 mb-2">
+          {{ sub.id }}
+          <div class="row g-2">
+            <div class="col-md-3"><label class="form-label small">Type</label>{{ sub.type }}</div>
+            <div class="col-md-3"><label class="form-label small">Nom</label>{{ sub.nom }}</div>
+            <div class="col-md-2"><label class="form-label small">Forme</label>{{ sub.forme_galenique }}</div>
+            <div class="col-md-2"><label class="form-label small">Dosage</label>{{ sub.dosage }}</div>
+            <div class="col-md-2"><label class="form-label small">Voie</label>{{ sub.administration_route }}</div>
+            <div class="col-md-3"><label class="form-label small">Fréquence (code)</label>{{ sub.frequence_code }}</div>
+            <div class="col-md-3"><label class="form-label small">Fréquence libre</label>{{ sub.frequence }}</div>
+            <div class="col-md-2"><label class="form-label small">Durée</label>{{ sub.duree }}</div>
+            <div class="col-md-2"><label class="form-label small">Quantité</label>{{ sub.quantite }}</div>
+            <div class="col-md-2"><div class="form-check mt-4">{{ sub.symptomatique }}<label class="form-check-label small">Symptomatique</label></div></div>
+            <div class="col-md-2"><div class="form-check mt-4">{{ sub.etiologique }}<label class="form-check-label small">Étiologique</label></div></div>
+            {% if sub.DELETE %}<div class="col-md-2"><div class="form-check mt-4">{{ sub.DELETE }}<label class="form-check-label small">Suppr.</label></div></div>{% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-end gap-2">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">Annuler</a>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+  </div>
+</form>
+{% endblock %}

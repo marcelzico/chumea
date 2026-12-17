@@ -76,7 +76,7 @@ class AdmissionAdmin(BaseModelAdmin):
     )
     readonly_fields = ('date_heure_validation', 'numero_admission')
     date_hierarchy = 'date_heure_admission'
-    autocomplete_fields = ('patient', 'episode_atu', 'diagnostic_initial', 'service', 'unite')
+    autocomplete_fields = ('patient', 'episode_atu', 'service', 'unite')
     inlines = [HospitalisationInline]
     fieldsets = (
         ("Identification", {
@@ -84,7 +84,7 @@ class AdmissionAdmin(BaseModelAdmin):
                        'type_admission', 'statut'),
         }),
         ("Orientation médicale", {
-            'fields': ('diagnostic_initial', 'service', 'unite', 'motif_admission'),
+            'fields': ('service', 'unite', 'motif_admission'),
         }),
         ("Dates", {
             'fields': ('date_heure_admission', 'date_heure_validation'),

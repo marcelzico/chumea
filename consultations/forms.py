@@ -13,8 +13,6 @@ from core.forms import BootstrapFormMixin
 from patients.models import Patient
 from observations.models import ObservationInstance
 from parcours.models import Hospitalisation
-from diagnostics.models import Diagnostic
-from actes.models import Prescription
 
 from .models import Visite, SuiviPostHospitalisation
 
@@ -28,7 +26,7 @@ class VisiteForm(BootstrapFormMixin, forms.ModelForm):
         fields = [
             'patient', 'id_medecin', 'type_visite', 'date', 'heure_debut',
             'heure_fin', 'statut', 'raison', 'deroulement', 'conclusion',
-            'decision', 'observation_medicale', 'diagnostic', 'prescription',
+            'decision',
         ]
         widgets = {
             'date': forms.DateInput(attrs={'type': 'date'}),
@@ -44,12 +42,6 @@ class VisiteForm(BootstrapFormMixin, forms.ModelForm):
         self.fields['patient'].queryset = Patient.objects.order_by('nom', 'prenom')
         self.fields['observation_medicale'].queryset = (
             ObservationInstance.objects.select_related('patient').order_by('-date_heure')
-        )
-        self.fields['diagnostic'].queryset = (
-            Diagnostic.objects.select_related('patient').order_by('-date_diagnostic')
-        )
-        self.fields['prescription'].queryset = (
-            Prescription.objects.select_related('patient').order_by('-date_heure')
         )
 
 
@@ -86,8 +78,6 @@ FK_CONFIG = {
     'Visite': {
         'patient_numero': ('patient', Patient, 'numero_patient'),
         'observation_ref': ('observation_medicale', ObservationInstance, 'id'),
-        'diagnostic_ref': ('diagnostic', Diagnostic, 'id'),
-        'prescription_ref': ('prescription', Prescription, 'id'),
         'medecin_username': ('id_medecin', None, 'username'),  # résolu via get_user_model ci-dessous
     },
     'SuiviPostHospitalisation': {
@@ -151,9 +141,6 @@ _EXEMPLES_VALEURS = {
     'deroulement': 'Examen clinique normal',
     'conclusion': 'Paludisme simple',
     'decision': 'retour_domicile',
-    'observation_ref': '',
-    'diagnostic_ref': '',
-    'prescription_ref': '',
     'hospitalisation_ref': '',
     'date_heure': '2026-06-20 10:00',
     'type_suivi': 'consultation',
@@ -202,7 +189,7 @@ class VisiteImportForm(BootstrapFormMixin, forms.ModelForm):
         fields = [
             'patient', 'id_medecin', 'type_visite', 'date', 'heure_debut',
             'heure_fin', 'statut', 'raison', 'deroulement', 'conclusion',
-            'decision', 'observation_medicale', 'diagnostic', 'prescription',
+            'decision',
         ]
 
 

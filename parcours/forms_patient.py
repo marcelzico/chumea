@@ -68,7 +68,7 @@ class AdmissionFormPatient(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Admission
         fields = [
-            'numero_admission', 'episode_atu', 'diagnostic_initial',
+            'numero_admission', 'episode_atu',
             'date_heure_admission',
             'service', 'unite', 'motif_admission',
             'type_admission',

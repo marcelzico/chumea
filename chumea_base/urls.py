@@ -23,6 +23,8 @@ urlpatterns = [
     path("api/observations/", include("observations.urls")),
     path('api/consultations/', include('consultations.urls')),
     path('api/parcours/', include("parcours.urls")),
+    path('api/diagnostics/', include('diagnostics.urls')),
+    # path('api/actes/', include('actes.urls')),
 
     # Web (CRUD)
     path('referentiels/', include('referentiels.urls_web')),
@@ -44,7 +46,10 @@ urlpatterns = [
     path('obstetrique/', include('obstetrique.urls_patient', namespace="obstetrique_patient")),
     path('social/', include('social.urls_patient', namespace="social_patient")),
     path('developpement/', include('developpement.urls_patient', namespace="developpement_patient")),
-    path('patients/', include('parcours.urls_patient', namespace='parcours_patient_web')),
+    path('patients/', include('parcours.urls_patient', namespace='parcours_patient')),
+    path('patients/', include('diagnostics.urls_patient', namespace='diagnostics_patient')),
+    path('patients/', include('actes.urls_patient', namespace='actes_patient')),
+
 
     path('patients/', include('patients.urls_web', namespace='patients_web')),
 

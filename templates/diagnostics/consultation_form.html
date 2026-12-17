@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ titre }}</h1>
+  <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Identification</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-6">
+        <label class="form-label">{{ form.patient.label }} *</label>
+        {{ form.patient }}
+        {% for e in form.patient.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.visite.label }} *</label>
+        {{ form.visite }}
+        {% for e in form.visite.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.episode_atu.label }}</label>
+        {{ form.episode_atu }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{{ form.observation.label }}</label>
+        {{ form.observation }}
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Diagnostic</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-4">
+        <label class="form-label">{{ form.type.label }} *</label>
+        {{ form.type }}
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">{{ form.libelle.label }} *</label>
+        {{ form.libelle }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.code_cim.label }}</label>
+        {{ form.code_cim }}
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">{{ form.problem_libelle.label }}</label>
+        {{ form.problem_libelle }}
+        <div class="form-text">{{ form.problem_libelle.help_text }}</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.statut.label }} *</label>
+        {{ form.statut }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.date_diagnostic.label }} *</label>
+        {{ form.date_diagnostic }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{{ form.id_auteur.label }}</label>
+        {{ form.id_auteur }}
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a href="{{ url_retour }}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
