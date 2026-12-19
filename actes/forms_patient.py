@@ -44,7 +44,7 @@ class PrescriptionExamenConsultationFormPatient(BootstrapFormMixin, forms.ModelF
         super().__init__(*args, **kwargs)
         self.patient = patient
         if patient:
-            self.fields['visite'].queryset = Visite.objects.filter(patient=patient).order_by('-date_heure')
+            self.fields['visite'].queryset = Visite.objects.filter(patient=patient).order_by('-date')
             self.fields['episode_atu'].queryset = EpisodeATU.objects.filter(visite__patient=patient).order_by('-date_heure_arrivee')
         else:
             self.fields['visite'].queryset = Visite.objects.none()

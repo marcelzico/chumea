@@ -3,11 +3,11 @@
   <div class="card-header bg-white d-flex justify-content-between align-items-center">
     <h6 class="mb-0 fw-bold"><i class="bi bi-people text-primary me-1"></i> Fiche sociale</h6>
     {% if fiche_sociale %}
-      <a href="{% url 'social_web:update' fiche_sociale.pk %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-primary">
+      <a href="{% url 'social_patient:update' object.pk fiche_sociale.pk %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-primary">
         <i class="bi bi-pencil"></i> Modifier
       </a>
     {% else %}
-      <a href="{% url 'social_web:create' %}?patient={{ object.pk }}&next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary">
+      <a href="{% url 'social_patient:create' %}?patient={{ object.pk }}&next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary">
         <i class="bi bi-plus-lg"></i> Créer la fiche
       </a>
     {% endif %}

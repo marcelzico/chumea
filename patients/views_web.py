@@ -253,7 +253,7 @@ class PatientDetailView(LoginRequiredMixin, DetailView):
             
             'grossesse': (Grossesse.objects.select_related('cree_par').filter(patient=self.object)),
             'accouchements': (Accouchement.objects.select_related('cree_par').filter(patient=self.object)),
-            'fiche_sociale': (Social.objects.select_related('cree_par').filter(patient=self.object)),
+            'fiche_sociale': (Social.objects.get(patient=self.object)),
             'pychomoteur': (DeveloppementPsychomoteur.objects.select_related('cree_par').filter(patient=self.object)),
             'staturo_ponderal': (DeveloppementStaturoPonderal.objects.select_related('cree_par').filter(patient=self.object)),
             'tanner_garcon': (TannerGarcon.objects.select_related('cree_par').filter(patient=self.object)),

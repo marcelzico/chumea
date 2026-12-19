@@ -38,22 +38,6 @@ class Visite(BaseModel):
         max_length=32, choices=constants.DECISION_VISITE_CHOICES,
         blank=True, verbose_name='Décision',
     )
-    # observation_medicale = models.ForeignKey(
-    #     'observations.ObservationInstance', on_delete=models.SET_NULL,
-    #     null=True, blank=True, related_name='visites',
-    #     verbose_name='Observation médicale',
-    # )
-    # diagnostic = models.ForeignKey(
-    #     'diagnostics.Diagnostic', on_delete=models.SET_NULL,
-    #     null=True, blank=True, related_name='visites',
-    #     verbose_name='Diagnostic',
-    # )
-    # prescription = models.ForeignKey(
-    #     'actes.Prescription', on_delete=models.SET_NULL,
-    #     null=True, blank=True, related_name='visites',
-    #     verbose_name='Prescription',
-    # )
-
     class Meta(BaseModel.Meta):
         verbose_name = 'Visite'
         verbose_name_plural = 'Visites'

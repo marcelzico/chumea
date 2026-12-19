@@ -40,9 +40,6 @@ class VisiteForm(BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['patient'].queryset = Patient.objects.order_by('nom', 'prenom')
-        self.fields['observation_medicale'].queryset = (
-            ObservationInstance.objects.select_related('patient').order_by('-date_heure')
-        )
 
 
 # ===========================================================================
