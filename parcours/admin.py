@@ -66,7 +66,7 @@ class EpisodeATUAdmin(BaseModelAdmin):
 @admin.register(Admission)
 class AdmissionAdmin(BaseModelAdmin):
     list_display = (
-        'numero_admission', 'patient', 'type_admission', 'statut',
+        'numero_admission', 'patient', 'visite', 'type_admission', 'statut',
         'service', 'date_heure_admission', 'date_heure_validation',
     )
     list_filter = ('statut', 'type_admission', 'service')

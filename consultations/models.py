@@ -1,4 +1,8 @@
+"""
+Modèles M12 — consultations.
+"""
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
@@ -38,6 +42,13 @@ class Visite(BaseModel):
         max_length=32, choices=constants.DECISION_VISITE_CHOICES,
         blank=True, verbose_name='Décision',
     )
+    fichier = models.FileField(
+        upload_to='consultations/visites/audio/%Y/%m/',
+        blank=True, null=True,
+        verbose_name='Enregistrement audio',
+        help_text="Enregistrement audio de la consultation (optionnel).",
+    )
+
     class Meta(BaseModel.Meta):
         verbose_name = 'Visite'
         verbose_name_plural = 'Visites'
@@ -102,6 +113,11 @@ class SuiviPostHospitalisation(BaseModel):
         max_length=32, choices=constants.STATUT_SUIVI_CHOICES,
         default='planifie', verbose_name='Statut',
     )
+    fichier = models.FileField(
+        upload_to='consultations/suivis/%Y/%m/',
+        blank=True, null=True,
+        verbose_name='Fichier',
+    )
 
     class Meta(BaseModel.Meta):
         verbose_name = 'Suivi post-hospitalisation'
@@ -115,6 +131,13 @@ class SuiviPostHospitalisation(BaseModel):
     def __str__(self):
         return f"Suivi {self.get_type_suivi_display()} — {self.patient.numero_patient} ({self.date_heure:%Y-%m-%d})"
 
+    def clean(self):
+        super().clean()
+        if not self.hospitalisation_id and not self.observation_medicale_id:
+            raise ValidationError(
+                "Un suivi doit être lié à au moins une hospitalisation ou une observation médicale."
+            )
+
     def realiser(self):
         if self.statut == 'realise':
             return
@@ -126,5 +149,5 @@ class SuiviPostHospitalisation(BaseModel):
             return
         self.statut = 'annule'
         self.save(update_fields=['statut', 'updated_at'])
-    
-    
+
+

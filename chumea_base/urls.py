@@ -46,9 +46,10 @@ urlpatterns = [
     path('obstetrique/', include('obstetrique.urls_patient', namespace="obstetrique_patient")),
     path('social/', include('social.urls_patient', namespace="social_patient")),
     path('developpement/', include('developpement.urls_patient', namespace="developpement_patient")),
-    path('patients/', include('parcours.urls_patient', namespace='parcours_patient')),
-    path('patients/', include('diagnostics.urls_patient', namespace='diagnostics_patient')),
-    path('patients/', include('actes.urls_patient', namespace='actes_patient')),
+    path('parcours/', include('parcours.urls_patient', namespace='parcours_patient')),
+    path('diagnostics/', include('diagnostics.urls_patient', namespace='diagnostics_patient')),
+    path('actes/', include('actes.urls_patient', namespace='actes_patient')),
+    path('consutlations/', include('consultations.urls_patient', namespace='consultations_patient')),
 
 
     path('patients/', include('patients.urls_web', namespace='patients_web')),

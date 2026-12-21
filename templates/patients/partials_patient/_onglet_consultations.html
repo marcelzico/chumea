@@ -1,0 +1,113 @@
+{# ===== ONGLET : consultations (M12) ===== #}
+{# Reçoit : patient, visites, suivis, nb_visites, nb_suivis, visites_en_cours #}
+
+{% load consultations_tags %}
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="card border-primary h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-primary">{{ nb_visites }}</div>
+        <div class="small text-muted">Visites</div>
+        {% if visites_en_cours %}<div class="small text-warning">{{ visites_en_cours }} en cours</div>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-info h-100">
+      <div class="card-body text-center py-2">
+        <div class="h4 mb-0 text-info">{{ nb_suivis }}</div>
+        <div class="small text-muted">Suivis</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'consultations_patient:patient_consultations' patient.pk %}"
+       class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+      <i class="bi bi-box-arrow-up-right"></i>
+      <span class="small">Voir tout</span>
+    </a>
+  </div>
+  <div class="col-6 col-md-3">
+    <a href="{% url 'consultations_patient:visite_create' patient.pk %}"
+       class="btn btn-success w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+      <i class="bi bi-plus-lg"></i>
+      <span class="small">Nouvelle visite</span>
+    </a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body d-flex flex-wrap gap-2">
+    <a href="{% url 'consultations_patient:visite_create' patient.pk %}"
+       class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-clipboard2-pulse me-1"></i>Nouvelle visite
+    </a>
+    <a href="{% url 'consultations_patient:suivi_create' patient.pk %}"
+       class="btn btn-outline-info btn-sm">
+      <i class="bi bi-calendar-check me-1"></i>Nouveau suivi post-hosp.
+    </a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Dernières visites</strong>
+    <a href="{% url 'consultations_patient:patient_consultations' patient.pk %}" class="small">Tout voir</a>
+  </div>
+  {% if visites %}
+    <div class="list-group list-group-flush">
+      {% for v in visites %}
+        <a href="{% url 'consultations_patient:visite_detail' patient.pk v.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ v.date|date:"d/m/Y" }} — {{ v.get_type_visite_display }}</div>
+              <div class="small text-muted">{{ v.raison|truncatechars:60 }}</div>
+            </div>
+            <span class="badge
+              {% if v.statut == 'en_cours' %}bg-primary
+              {% elif v.statut == 'terminee' %}bg-success
+              {% else %}bg-secondary{% endif %}">
+              {{ v.get_statut_display }}
+            </span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucune visite.</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Derniers suivis post-hospitalisation</strong>
+    <a href="{% url 'consultations_patient:patient_consultations' patient.pk %}" class="small">Tout voir</a>
+  </div>
+  {% if suivis %}
+    <div class="list-group list-group-flush">
+      {% for s in suivis %}
+        <a href="{% url 'consultations_patient:suivi_detail' patient.pk s.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ s.get_type_suivi_display }}</div>
+              <div class="small text-muted">{{ s.date_heure|date:"d/m/Y H:i" }}</div>
+            </div>
+            <span class="badge
+              {% if s.statut == 'planifie' %}bg-warning text-dark
+              {% elif s.statut == 'realise' %}bg-success
+              {% else %}bg-secondary{% endif %}">
+              {{ s.get_statut_display }}
+            </span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card-body text-muted small">Aucun suivi.</div>
+  {% endif %}
+</div>
+
+

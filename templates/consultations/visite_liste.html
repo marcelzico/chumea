@@ -1,56 +1,69 @@
-{% extends 'base.html' %}
-{% block title %}Visites — M12{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
 {% block content %}
-<div class="container py-4">
-  {% include 'partials/_breadcrumb.html' with breadcrumb=breadcrumb %}
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">{{ titre }}</h1>
-    <div>
-      <a href="{% url url_import %}" class="btn btn-outline-secondary btn-sm">Importer</a>
-      <a href="{% url url_export %}" class="btn btn-outline-secondary btn-sm">Exporter</a>
-      <a href="{% url url_create %}" class="btn btn-primary btn-sm">Nouvelle visite</a>
-    </div>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">Visites</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url url_import %}" class="btn btn-outline-secondary"><i class="bi bi-upload me-1"></i>Importer</a>
+    <a href="{% url url_export %}" class="btn btn-outline-secondary"><i class="bi bi-download me-1"></i>Exporter</a>
+    <a href="{% url url_create %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nouvelle</a>
   </div>
-  <form method="get" class="mb-3">{{ form_recherche.as_p }}</form>
-  <div class="table-mobile">
-    <table class="table table-striped">
-      <thead><tr><th>Date</th><th>Patient</th><th>Type</th><th>Statut</th><th>Médecin</th><th></th></tr></thead>
-      <tbody>
-        {% for v in object_list %}
-        <tr>
-          <td>{{ v.date }}</td>
-          <td>{{ v.patient.numero_patient }} — {{ v.patient.nom_complet }}</td>
-          <td>{{ v.get_type_visite_display }}</td>
-          <td><span class="badge bg-secondary">{{ v.get_statut_display }}</span></td>
-          <td>{{ v.id_medecin.username|default:"—" }}</td>
-          <td>
-            <a href="{% url url_detail v.pk %}" class="btn btn-sm btn-outline-info">Détail</a>
-            <a href="{% url url_update v.pk %}" class="btn btn-sm btn-outline-warning">Modifier</a>
-            <a href="{% url url_delete v.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
-          </td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="6">{% include 'partials/_empty_state.html' with message="Aucune visite." %}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <div class="cards-mobile d-md-none">
-    {% for v in object_list %}
-    <div class="card mb-2"><div class="card-body">
-      <h5 class="card-title">{{ v.date }} — {{ v.patient.nom_complet }}</h5>
-      <p class="card-text">{{ v.get_type_visite_display }} — {{ v.get_statut_display }}</p>
-      <a href="{% url url_detail v.pk %}" class="btn btn-sm btn-outline-info">Détail</a>
-    </div></div>
-    {% endfor %}
-  </div>
-  {% if is_paginated %}
-  <nav><ul class="pagination">
-    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}">Précédent</a></li>{% endif %}
-    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} / {{ paginator.num_pages }}</span></li>
-    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}">Suivant</a></li>{% endif %}
-  </ul></nav>
-  {% endif %}
 </div>
-{% endblock %}
 
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-6">{{ form_recherche.q }}</div>
+  <div class="col-md-2">
+    <select name="statut" class="form-select">
+      <option value="">— Statut —</option>
+      <option value="en_cours" {% if statut_filtre == 'en_cours' %}selected{% endif %}>En cours</option>
+      <option value="terminee" {% if statut_filtre == 'terminee' %}selected{% endif %}>Terminée</option>
+      <option value="annulee" {% if statut_filtre == 'annulee' %}selected{% endif %}>Annulée</option>
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="type_visite" class="form-select">
+      <option value="">— Type —</option>
+      <option value="consultation_externe">Consultation externe</option>
+      <option value="suivi">Suivi</option>
+      <option value="urgence">Urgence</option>
+      <option value="controle">Contrôle</option>
+      <option value="autre">Autre</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-search"></i></button></div>
+</form>
+
+{% if object_list %}
+<div class="table-responsive table-mobile">
+  <table class="table table-hover align-middle">
+    <thead class="table-light">
+      <tr><th>Patient</th><th>Date</th><th>Type</th><th>Statut</th><th>Décision</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for obj in object_list %}
+      <tr>
+        <td><a href="{% url url_detail obj.pk %}" class="fw-semibold text-decoration-none">{{ obj.patient.numero_patient }}</a>
+          <div class="small text-muted">{{ obj.patient.nom_complet }}</div></td>
+        <td>{{ obj.date|date:"d/m/Y" }} {{ obj.heure_debut|time:"H:i"|default:"" }}</td>
+        <td>{{ obj.get_type_visite_display }}</td>
+        <td>
+          {% if obj.statut == 'en_cours' %}<span class="badge bg-primary">{{ obj.get_statut_display }}</span>
+          {% elif obj.statut == 'terminee' %}<span class="badge bg-success">{{ obj.get_statut_display }}</span>
+          {% else %}<span class="badge bg-secondary">{{ obj.get_statut_display }}</span>{% endif %}
+        </td>
+        <td>{{ obj.get_decision_display|default:"—" }}</td>
+        <td class="text-end">
+          <a href="{% url url_detail obj.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+          <a href="{% url url_update obj.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+          <a href="{% url url_delete obj.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/_pagination.html" with page_obj=page_obj %}
+{% else %}
+{% include "partials/_empty_state.html" with message="Aucune visite." url_create=url_create %}
+{% endif %}
+{% endblock %}

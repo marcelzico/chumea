@@ -1,16 +1,44 @@
-{% extends 'base.html' %}
-{% block title %}{{ titre }}{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
 {% block content %}
-<div class="container py-4">
-  {% include 'partials/_breadcrumb.html' with breadcrumb=breadcrumb %}
-  <h1 class="h3 mb-4">{{ titre }}</h1>
-  <form method="post" novalidate>
-    {% csrf_token %}
-    {{ form.as_p }}
-    <div class="mt-3">
-      <button type="submit" class="btn btn-primary">Enregistrer</button>
-      <a href="{{ url_retour }}" class="btn btn-secondary">Annuler</a>
-    </div>
-  </form>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ titre }}</h1>
+  <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
 </div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Identification</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-md-6"><label class="form-label">{{ form.patient.label }} *</label>{{ form.patient }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.id_medecin.label }}</label>{{ form.id_medecin }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.type_visite.label }} *</label>{{ form.type_visite }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.statut.label }} *</label>{{ form.statut }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.date.label }} *</label>{{ form.date }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.heure_debut.label }}</label>{{ form.heure_debut }}</div>
+      <div class="col-md-4"><label class="form-label">{{ form.heure_fin.label }}</label>{{ form.heure_fin }}</div>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header"><strong>Contenu</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-12"><label class="form-label">{{ form.raison.label }}</label>{{ form.raison }}</div>
+      <div class="col-12"><label class="form-label">{{ form.deroulement.label }}</label>{{ form.deroulement }}</div>
+      <div class="col-12"><label class="form-label">{{ form.conclusion.label }}</label>{{ form.conclusion }}</div>
+      <div class="col-md-6"><label class="form-label">{{ form.decision.label }}</label>{{ form.decision }}</div>
+      <div class="col-12"><label class="form-label">{{ form.fichier.label }}</label>{{ form.fichier }}
+        <div class="form-text">{{ form.fichier.help_text }}</div>
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a href="{{ url_retour }}" class="btn btn-outline-secondary">Annuler</a>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+    </div>
+  </div>
+</form>
 {% endblock %}
+

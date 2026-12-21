@@ -7,7 +7,8 @@
         <i class="bi bi-pencil"></i> Modifier
       </a>
     {% else %}
-      <a href="{% url 'social_patient:create' %}?patient={{ object.pk }}&next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary">
+      {% comment %} <a href="{% url 'social_patient:create' %}?patient={{ object.pk }}&next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-primary"> {% endcomment %}
+      <a href="{% url 'social_patient:create' object.pk %}" class="btn btn-sm btn-primary">
         <i class="bi bi-plus-lg"></i> Créer la fiche
       </a>
     {% endif %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ object }}</h1>
+  <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Patient</dt><dd class="col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+      <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ object.date_heure|date:"d/m/Y H:i" }}</dd>
+      <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ object.get_type_suivi_display }}</dd>
+      <dt class="col-sm-3">Statut</dt><dd class="col-sm-9"><span class="badge bg-info">{{ object.get_statut_display }}</span></dd>
+      <dt class="col-sm-3">Motif</dt><dd class="col-sm-9">{{ object.motif|default:"—"|linebreaksbr }}</dd>
+      {% if object.hospitalisation %}<dt class="col-sm-3">Hospitalisation</dt><dd class="col-sm-9">{{ object.hospitalisation }}</dd>{% endif %}
+      {% if object.observation_medicale %}<dt class="col-sm-3">Observation</dt><dd class="col-sm-9">{{ object.observation_medicale }}</dd>{% endif %}
+      <dt class="col-sm-3">Professionnel</dt><dd class="col-sm-9">{{ object.id_professionnel.get_full_name|default:"—" }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}
+

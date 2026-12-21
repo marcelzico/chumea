@@ -163,17 +163,17 @@ class Admission(BaseModel):
         'patients.Patient', on_delete=models.CASCADE,
         related_name='admissions', verbose_name='Patient',
     )
+    visite = models.ForeignKey(
+        Visite, on_delete=models.SET_NULL, 
+        null=True, blank=True, related_name='admissions'
+    )
+    
     episode_atu = models.ForeignKey(
         EpisodeATU, on_delete=models.SET_NULL,
         null=True, blank=True, related_name='admissions',
         verbose_name='Épisode ATU',
         help_text="Optionnel — laisser vide pour une admission directe (sans passage ATU).",
     )
-    # diagnostic_initial = models.ForeignKey(
-    #     'diagnostics.Diagnostic', on_delete=models.SET_NULL,
-    #     null=True, blank=True, related_name='admissions_initiales',
-    #     verbose_name='Diagnostic initial',
-    # )
     date_heure_admission = models.DateTimeField(
         default=timezone.now, verbose_name="Date et heure d'admission",
     )

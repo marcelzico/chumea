@@ -1,86 +1,92 @@
-from rest_framework import viewsets, filters
+"""
+Vues DRF pour l'app consultations.
+
+ViewSets :
+- VisiteViewSet (CRUD + POST /<id>/clore/)
+- SuiviPostHospitalisationViewSet (CRUD + POST /<id>/realiser/ + POST /<id>/annuler/)
+"""
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Visite, SuiviPostHospitalisation
-from .serializers import VisiteSerializer, SuiviPostHospitalisationSerializer
+from .filters import SuiviPostHospitalisationFilter, VisiteFilter
+from .models import SuiviPostHospitalisation, Visite
+from .serializers import (
+    SuiviPostHospitalisationSerializer,
+    VisiteReadSerializer, VisiteWriteSerializer,
+)
 
 
 class VisiteViewSet(viewsets.ModelViewSet):
-    """
-    CRUD Visite + filtres : ?patient=<uuid>&type_visite=&statut=&medecin=<uuid>
-    Actions : POST /api/consultations/visites/<id>/clore/
-    """
     queryset = Visite.objects.select_related('patient', 'id_medecin').all()
-    serializer_class = VisiteSerializer
-    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
-    search_fields = ['patient__numero_patient', 'patient__nom', 'patient__prenom', 'raison']
+    permission_classes = [IsAuthenticated]
+    filterset_class = VisiteFilter
+    search_fields = [
+        'patient__numero_patient', 'patient__nom', 'patient__prenom',
+        'raison', 'conclusion',
+    ]
     ordering_fields = ['date', 'heure_debut', 'created_at']
     ordering = ['-date', '-heure_debut']
 
-    def get_queryset(self):
-        qs = super().get_queryset()
-        patient = self.request.query_params.get('patient')
-        type_visite = self.request.query_params.get('type_visite')
-        statut = self.request.query_params.get('statut')
-        medecin = self.request.query_params.get('medecin')
-        if patient:
-            qs = qs.filter(patient_id=patient)
-        if type_visite:
-            qs = qs.filter(type_visite=type_visite)
-        if statut:
-            qs = qs.filter(statut=statut)
-        if medecin:
-            qs = qs.filter(id_medecin_id=medecin)
-        return qs
+    def get_serializer_class(self):
+        if self.action in ('create', 'update', 'partial_update'):
+            return VisiteWriteSerializer
+        return VisiteReadSerializer
+
+    def perform_create(self, serializer):
+        serializer.save()
 
     @action(detail=True, methods=['post'], url_path='clore')
     def clore(self, request, pk=None):
         visite = self.get_object()
-        visite.clore(
-            conclusion=request.data.get('conclusion', ''),
-            decision=request.data.get('decision', ''),
-        )
-        return Response(self.get_serializer(visite).data)
+        if visite.statut == 'terminee':
+            return Response(
+                {'detail': 'Visite déjà terminée.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        conclusion = request.data.get('conclusion', '')
+        decision = request.data.get('decision', '')
+        visite.clore(conclusion=conclusion, decision=decision)
+        return Response(VisiteReadSerializer(visite).data)
 
 
 class SuiviPostHospitalisationViewSet(viewsets.ModelViewSet):
-    """
-    CRUD Suivi + filtres : ?patient=<uuid>&statut=&type_suivi=&hospitalisation=<uuid>
-    Actions : POST /api/consultations/suivis/<id>/realiser/, /annuler/
-    """
-    queryset = SuiviPostHospitalisation.objects.select_related('patient', 'id_professionnel').all()
+    queryset = SuiviPostHospitalisation.objects.select_related(
+        'patient', 'hospitalisation', 'observation_medicale', 'id_professionnel',
+    ).all()
     serializer_class = SuiviPostHospitalisationSerializer
-    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
-    search_fields = ['patient__numero_patient', 'patient__nom', 'patient__prenom', 'motif']
+    permission_classes = [IsAuthenticated]
+    filterset_class = SuiviPostHospitalisationFilter
+    search_fields = [
+        'patient__numero_patient', 'patient__nom', 'motif',
+    ]
     ordering_fields = ['date_heure', 'created_at']
     ordering = ['-date_heure']
 
-    def get_queryset(self):
-        qs = super().get_queryset()
-        patient = self.request.query_params.get('patient')
-        statut = self.request.query_params.get('statut')
-        type_suivi = self.request.query_params.get('type_suivi')
-        hospitalisation = self.request.query_params.get('hospitalisation')
-        if patient:
-            qs = qs.filter(patient_id=patient)
-        if statut:
-            qs = qs.filter(statut=statut)
-        if type_suivi:
-            qs = qs.filter(type_suivi=type_suivi)
-        if hospitalisation:
-            qs = qs.filter(hospitalisation_id=hospitalisation)
-        return qs
+    def perform_create(self, serializer):
+        serializer.save(id_professionnel=self.request.user)
 
     @action(detail=True, methods=['post'], url_path='realiser')
     def realiser(self, request, pk=None):
         suivi = self.get_object()
+        if suivi.statut == 'realise':
+            return Response(
+                {'detail': 'Suivi déjà réalisé.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         suivi.realiser()
-        return Response(self.get_serializer(suivi).data)
+        return Response(SuiviPostHospitalisationSerializer(suivi).data)
 
     @action(detail=True, methods=['post'], url_path='annuler')
     def annuler(self, request, pk=None):
         suivi = self.get_object()
+        if suivi.statut == 'annule':
+            return Response(
+                {'detail': 'Suivi déjà annulé.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         suivi.annuler()
-        return Response(self.get_serializer(suivi).data)
+        return Response(SuiviPostHospitalisationSerializer(suivi).data)
+
 

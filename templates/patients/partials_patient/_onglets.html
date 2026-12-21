@@ -35,6 +35,14 @@
     </a>
   </li>
 
+    {# --- ONGLET CONSULTATIONS --- #}
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'consultations' %}active{% endif %}"
+      href="?onglet=consultations">
+      <i class="bi bi-signpost-split"></i> Consultations
+    </a>
+  </li>
+
     {# --- NOUVEL ONGLET M10 PARCOURS --- #}
   <li class="nav-item">
     <a class="nav-link {% if onglet_actif == 'parcours' %}active{% endif %}"

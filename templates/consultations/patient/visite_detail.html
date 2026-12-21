@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ titre }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h3 mb-0">{{ object }}</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    {% if peut_clore %}
+      <form method="post" action="{% url url_clore object.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-warning" onclick="return confirm('Clôturer la visite ?')">
+          <i class="bi bi-lock me-1"></i>Clôturer
+        </button>
+      </form>
+    {% endif %}
+    <a href="{% url url_update object.patient.pk object.pk %}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i>Modifier</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Patient</dt><dd class="col-sm-9">{{ object.patient.numero_patient }} — {{ object.patient.nom_complet }}</dd>
+      <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ object.date|date:"d/m/Y" }} {{ object.heure_debut|time:"H:i"|default:"" }} → {{ object.heure_fin|time:"H:i"|default:"—" }}</dd>
+      <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ object.get_type_visite_display }}</dd>
+      <dt class="col-sm-3">Statut</dt><dd class="col-sm-9"><span class="badge bg-info">{{ object.get_statut_display }}</span></dd>
+      <dt class="col-sm-3">Médecin</dt><dd class="col-sm-9">{{ object.id_medecin.get_full_name|default:"—" }}</dd>
+      <dt class="col-sm-3">Raison</dt><dd class="col-sm-9">{{ object.raison|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-3">Déroulement</dt><dd class="col-sm-9">{{ object.deroulement|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-3">Conclusion</dt><dd class="col-sm-9">{{ object.conclusion|default:"—"|linebreaksbr }}</dd>
+      <dt class="col-sm-3">Décision</dt><dd class="col-sm-9">{{ object.get_decision_display|default:"—" }}</dd>
+      {% if object.fichier %}
+        <dt class="col-sm-3">Audio</dt>
+        <dd class="col-sm-9">
+          <audio controls preload="metadata" class="w-100">
+            <source src="{{ object.fichier.url }}" type="audio/webm">
+            Votre navigateur ne supporte pas la lecture audio.
+          </audio>
+        </dd>
+      {% endif %}
+    </dl>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><strong>Épisodes ATU ({{ episodes_atu|length }})</strong></div>
+  {% if episodes_atu %}
+    <ul class="list-group list-group-flush">
+      {% for ep in episodes_atu %}
+        <li class="list-group-item">{{ ep.date_heure_arrivee|date:"d/m/Y H:i" }} — {{ ep.get_statut_episode_display }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}<div class="card-body text-muted small">Aucun épisode ATU.</div>{% endif %}
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><strong>Admissions ({{ admissions|length }})</strong></div>
+  {% if admissions %}
+    <ul class="list-group list-group-flush">
+      {% for ad in admissions %}
+        <li class="list-group-item">{{ ad.numero_admission }} — {{ ad.get_type_admission_display }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}<div class="card-body text-muted small">Aucune admission.</div>{% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header"><strong>Diagnostics ({{ diagnostics|length }})</strong></div>
+  {% if diagnostics %}
+    <ul class="list-group list-group-flush">
+      {% for d in diagnostics %}
+        <li class="list-group-item">{{ d.libelle }} — {{ d.get_type_display }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}<div class="card-body text-muted small">Aucun diagnostic.</div>{% endif %}
+</div>
+{% endblock %}
+

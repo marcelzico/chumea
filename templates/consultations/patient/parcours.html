@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Consultations — {{ patient.nom_complet }} — CHUMEA{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-0">Consultations — {{ patient.nom_complet }}</h1>
+    <p class="text-muted small mb-0">{{ patient.numero_patient }}</p>
+  </div>
+  <a href="{% url 'patients_web:patient_detail' patient.pk %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Fiche patient
+  </a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body d-flex flex-wrap gap-2">
+    <a href="{% url 'consultations_patient:visite_create' patient.pk %}" class="btn btn-success">
+      <i class="bi bi-plus-lg me-1"></i>Nouvelle visite
+    </a>
+    <a href="{% url 'consultations_patient:suivi_create' patient.pk %}" class="btn btn-outline-info">
+      <i class="bi bi-plus-lg me-1"></i>Nouveau suivi
+    </a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><strong>Visites ({{ visites|length }})</strong></div>
+  {% if visites %}
+    <div class="list-group list-group-flush">
+      {% for v in visites %}
+        <a href="{% url 'consultations_patient:visite_detail' patient.pk v.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ v.date|date:"d/m/Y" }} — {{ v.get_type_visite_display }}</div>
+              <div class="small text-muted">{{ v.raison|truncatechars:60 }}</div>
+            </div>
+            <span class="badge bg-info">{{ v.get_statut_display }}</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}<div class="card-body text-muted small">Aucune visite.</div>{% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header"><strong>Suivis post-hospitalisation ({{ suivis|length }})</strong></div>
+  {% if suivis %}
+    <div class="list-group list-group-flush">
+      {% for s in suivis %}
+        <a href="{% url 'consultations_patient:suivi_detail' patient.pk s.pk %}"
+           class="list-group-item list-group-item-action">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="fw-semibold">{{ s.get_type_suivi_display }}</div>
+            <span class="badge bg-info">{{ s.get_statut_display }}</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}<div class="card-body text-muted small">Aucun suivi.</div>{% endif %}
+</div>
+{% endblock %}
