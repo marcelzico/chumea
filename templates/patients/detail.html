@@ -73,6 +73,10 @@
   {% load consultations_tags %}
   {% onglet_consultations object %}
 
+  {# ===== MODULE : observations (M08) ===== #}
+  {% elif onglet_actif == 'observations' %}
+    {% include "./partials_patient/_onglet_observations.html" %}
+
 {# ===== MODULE : observations (M08) ===== #}
 {% comment %} {% elif onglet_actif == 'observations' %}
   {% include "./partials_patient/_onglet_observations.html" %} {% endcomment %}

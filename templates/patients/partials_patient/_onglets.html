@@ -10,15 +10,11 @@
       <i class="bi bi-telephone"></i> Contacts
     </a>
   </li>
-  
-  {# ... Tes onglets existants (nutrition, observations, etc.) ... #}
   <li class="nav-item">
     <a class="nav-link {% if onglet_actif == 'nutrition' %}active{% endif %}" href="?onglet=nutrition">
       <i class="bi bi-egg-fried"></i> Nutrition
     </a>
   </li>
-
-  {# --- NOUVEAUX ONGLETS M07 --- #}
   <li class="nav-item">
     <a class="nav-link {% if onglet_actif == 'obstetrique' %}active{% endif %}" href="?onglet=obstetrique">
       <i class="bi bi-heart-pulse"></i> Obstétrique
@@ -34,42 +30,35 @@
       <i class="bi bi-activity"></i> Développement
     </a>
   </li>
-
-    {# --- ONGLET CONSULTATIONS --- #}
   <li class="nav-item">
-    <a class="nav-link {% if onglet_actif == 'consultations' %}active{% endif %}"
-      href="?onglet=consultations">
+    <a class="nav-link {% if onglet_actif == 'consultations' %}active{% endif %}" href="?onglet=consultations">
       <i class="bi bi-signpost-split"></i> Consultations
     </a>
   </li>
-
-    {# --- NOUVEL ONGLET M10 PARCOURS --- #}
   <li class="nav-item">
-    <a class="nav-link {% if onglet_actif == 'parcours' %}active{% endif %}"
-      href="?onglet=parcours">
+    <a class="nav-link {% if onglet_actif == 'parcours' %}active{% endif %}" href="?onglet=parcours">
       <i class="bi bi-signpost-split"></i> Parcours
     </a>
   </li>
-
-    <li class="nav-item">
-    <a class="nav-link {% if onglet_actif == 'diagnostics' %}active{% endif %}"
-      href="?onglet=diagnostics">
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'diagnostics' %}active{% endif %}" href="?onglet=diagnostics">
       <i class="bi bi-clipboard2-check"></i> Diagnostics
     </a>
   </li>
-
   <li class="nav-item">
-    <a class="nav-link {% if onglet_actif == 'actes' %}active{% endif %}"
-      href="?onglet=actes">
+    <a class="nav-link {% if onglet_actif == 'actes' %}active{% endif %}" href="?onglet=actes">
       <i class="bi bi-capsule"></i> Actes
     </a>
   </li>
-  
+  {# --- M08 : Observations --- #}
+  <li class="nav-item">
+    <a class="nav-link {% if onglet_actif == 'observations' %}active{% endif %}" href="?onglet=observations">
+      <i class="bi bi-clipboard-pulse"></i> Observations
+    </a>
+  </li>
   <li class="nav-item">
     <a class="nav-link {% if onglet_actif == 'documents' %}active{% endif %}" href="?onglet=documents">
       <i class="bi bi-file-earmark"></i> Documents
     </a>
   </li>
-
-
 </ul>

@@ -28,6 +28,7 @@ from obstetrique.models import Grossesse, Accouchement
 from social.models import Social
 from developpement.models import DeveloppementPsychomoteur, DeveloppementStaturoPonderal, TannerFille, TannerGarcon
 
+from observations.services import get_observations_context
 # ===========================================================================
 # Accueil
 # ===========================================================================
@@ -260,6 +261,8 @@ class PatientDetailView(LoginRequiredMixin, DetailView):
             'tanner_fille': (TannerFille.objects.select_related('cree_par').filter(patient=self.object)),
 
         })
+        ctx.update(get_observations_context(self.object))
+        
         return ctx
 
 

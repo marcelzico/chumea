@@ -6,6 +6,7 @@ Générique : fonctionne pour ObservationInstance ET EvolutionInstance.
 from django.utils import timezone
 
 from .forms import build_signe_completer_form
+from .models import EvolutionInstance, ObservationInstance
 
 
 # ============================================================
@@ -217,3 +218,38 @@ def clone_gabarit_to_evolution(gabarit, patient, hospitalisation=None, nom=None)
     return template
 
 
+
+
+
+
+"""
+Services M08 — helpers de requêtage réutilisables par les autres apps.
+
+Placé ici (et non dans views_web.py) pour éviter les imports circulaires
+entre `patients` et `observations`.
+"""
+
+def get_observations_context(patient):
+    """
+    Contexte M08 pour un patient donné.
+
+    Utilisé par :
+    - `patients.views.PatientDetailView` (onglet Observations)
+    - `observations.views_web.patient_observations` (page dédiée)
+
+    Retourne un dict {observations, evolutions} prêt à être fusionné
+    dans le contexte d'une vue.
+    """
+    observations = (
+        ObservationInstance.objects
+        .filter(patient=patient)
+        .select_related("template", "admission")
+        .order_by("-date_heure")
+    )
+    evolutions = (
+        EvolutionInstance.objects
+        .filter(patient=patient)
+        .select_related("template", "hospitalisation")
+        .order_by("-date_heure")
+    )
+    return {"observations": observations, "evolutions": evolutions}

@@ -5,9 +5,18 @@ Conventions socle :
 - url_retour = URL RÉSOLUE (via reverse).
 - breadcrumb = liste de tuples (label, url résolue ou None).
 - url_create, url_update, url_delete, url_detail, url_liste = NOMS d'URL.
+
+Corrections :
+- `_merge_context()` remplace `response.context_data.update(ctx)` : ne
+  plante pas si la vue API renvoie un HttpResponse ou une redirection.
+- `get_observations_context(patient)` : helper public pour l'onglet
+  Observations de patient_detail (module patient).
+- `url_retour` des vues gabarit corrigé (patients_web:accueil).
 """
 from django.contrib import messages
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.response import TemplateResponse
 from django.urls import reverse
 
 from patients.models import Patient
@@ -30,17 +39,31 @@ from .views import (
     observation_saisie as api_observation_saisie,
 )
 
+from .services import get_observations_context
 
 # ============================================================
-# Helpers breadcrumb
+# Helpers
 # ============================================================
+
+def _bc_accueil():
+    """Premier maillon du breadcrumb : Accueil."""
+    return ("Accueil", reverse("patients_web:accueil"))
+
 
 def _bc_patient(patient):
+    """Maillon Patient du breadcrumb."""
     return ("Patient", reverse("patients_web:patient_detail", args=[patient.pk]))
 
 
-def _bc_accueil():
-    return ("Accueil", reverse("patients_web:accueil"))
+def _merge_context(response, ctx):
+    """
+    Fusionne `ctx` dans le contexte d'un TemplateResponse.
+    Ne fait rien si la réponse n'est pas un TemplateResponse (redirection,
+    HttpResponse, etc.) — évite l'AttributeError sur `.context_data`.
+    """
+    if isinstance(response, TemplateResponse) and response.context_data is not None:
+        response.context_data.update(ctx)
+    return response
 
 
 # ============================================================
@@ -56,17 +79,13 @@ def admission_create(request, patient_pk):
             _bc_accueil(),
             _bc_patient(patient),
             ("Nouvelle admission", None),
-        ], 
+        ],
         "url_liste": "observations_web:patient_observations",
         "url_create": "observations_web:admission_create",
         "titre_page": f"Nouvelle admission — {patient}",
     }
-    # Délègue la logique métier à l'API
-    if request.method == "POST":
-        return api_admission_create(request, patient_pk)
     response = api_admission_create(request, patient_pk)
-    response.context_data = ctx
-    return response
+    return _merge_context(response, ctx)
 
 
 # ============================================================
@@ -80,6 +99,7 @@ def observation_saisie(request, pk):
     )
     patient = instance.patient
     ctx = {
+        "patient": patient,
         "url_retour": reverse(
             "observations_web:patient_observations", args=[patient.pk],
         ),
@@ -93,13 +113,11 @@ def observation_saisie(request, pk):
         ],
         "url_liste": "observations_web:patient_observations",
         "url_detail": "observations_web:observation_detail",
+        "url_update": "observations_web:observation_saisie",
         "titre_page": "Saisie de l'observation initiale",
     }
-    # La vue API gère le POST + rendu du template
     response = api_observation_saisie(request, pk)
-    if hasattr(response, "context_data"):
-        response.context_data.update(ctx)
-    return response
+    return _merge_context(response, ctx)
 
 
 def observation_detail(request, pk):
@@ -109,7 +127,8 @@ def observation_detail(request, pk):
     )
     patient = instance.patient
     ctx = {
-        "patient": patient,   
+        "patient": patient,
+        "instance": instance,
         "url_retour": reverse(
             "observations_web:patient_observations", args=[patient.pk],
         ),
@@ -123,9 +142,7 @@ def observation_detail(request, pk):
         "titre_page": "Observation initiale",
     }
     response = api_observation_detail(request, pk)
-    if hasattr(response, "context_data"):
-        response.context_data.update(ctx)
-    return response
+    return _merge_context(response, ctx)
 
 
 # ============================================================
@@ -138,6 +155,8 @@ def evolution_template_edit(request, pk):
     )
     patient = template.patient
     ctx = {
+        "patient": patient,
+        "template": template,
         "url_retour": reverse(
             "observations_web:patient_observations", args=[patient.pk],
         ),
@@ -150,13 +169,41 @@ def evolution_template_edit(request, pk):
         "titre_page": f"Template d'évolution — {patient}",
     }
     response = api_evolution_template_edit(request, pk)
-    if hasattr(response, "context_data"):
-        response.context_data.update(ctx)
-    return response
+    return _merge_context(response, ctx)
 
 
 def evolution_instance_create(request, hospitalisation_pk):
-    return api_evolution_instance_create(request, hospitalisation_pk)
+    """
+    Création d'une évolution pour une hospitalisation donnée.
+    Le contexte est déduit de l'hospitalisation si l'API expose la réponse
+    en TemplateResponse.
+    """
+    ctx = {
+        "url_retour": reverse("patients_web:accueil"),
+        "breadcrumb": [
+            _bc_accueil(),
+            ("Nouvelle évolution", None),
+        ],
+        "url_liste": "observations_web:patient_observations",
+        "titre_page": "Nouvelle évolution",
+    }
+    response = api_evolution_instance_create(request, hospitalisation_pk)
+    # Récupère le patient depuis l'hospitalisation pour enrichir le contexte
+    # si la vue API a chargé l'hospitalisation dans response.context_data.
+    if isinstance(response, TemplateResponse) and response.context_data:
+        hosp = response.context_data.get("hospitalisation")
+        patient = getattr(hosp, "patient", None) if hosp else None
+        if patient:
+            ctx["patient"] = patient
+            ctx["url_retour"] = reverse(
+                "observations_web:patient_observations", args=[patient.pk],
+            )
+            ctx["breadcrumb"] = [
+                _bc_accueil(),
+                _bc_patient(patient),
+                ("Nouvelle évolution", None),
+            ]
+    return _merge_context(response, ctx)
 
 
 def evolution_saisie(request, pk):
@@ -165,6 +212,8 @@ def evolution_saisie(request, pk):
     )
     patient = instance.patient
     ctx = {
+        "patient": patient,
+        "instance": instance,
         "url_retour": reverse(
             "observations_web:patient_observations", args=[patient.pk],
         ),
@@ -178,12 +227,11 @@ def evolution_saisie(request, pk):
         ],
         "url_liste": "observations_web:patient_observations",
         "url_detail": "observations_web:evolution_detail",
+        "url_update": "observations_web:evolution_saisie",
         "titre_page": "Saisie de l'évolution",
     }
     response = api_evolution_saisie(request, pk)
-    if hasattr(response, "context_data"):
-        response.context_data.update(ctx)
-    return response
+    return _merge_context(response, ctx)
 
 
 def evolution_detail(request, pk):
@@ -192,6 +240,8 @@ def evolution_detail(request, pk):
     )
     patient = instance.patient
     ctx = {
+        "patient": patient,
+        "instance": instance,
         "url_retour": reverse(
             "observations_web:patient_observations", args=[patient.pk],
         ),
@@ -205,9 +255,7 @@ def evolution_detail(request, pk):
         "titre_page": "Évolution",
     }
     response = api_evolution_detail(request, pk)
-    if hasattr(response, "context_data"):
-        response.context_data.update(ctx)
-    return response
+    return _merge_context(response, ctx)
 
 
 # ============================================================
@@ -215,31 +263,29 @@ def evolution_detail(request, pk):
 # ============================================================
 
 def choisir_gabarit_observation(request, service_pk):
+    ctx = {
+        "url_retour": reverse("patients_web:accueil"),
+        "breadcrumb": [
+            _bc_accueil(),
+            ("Choix du gabarit", None),
+        ],
+        "titre_page": "Choisir un gabarit d'observation",
+    }
     response = api_choisir_gabarit_observation(request, service_pk)
-    if hasattr(response, "context_data"):
-        response.context_data.update({
-            "url_retour": reverse("observations_web:accueil"),
-            "breadcrumb": [
-                _bc_accueil(),
-                ("Choix du gabarit", None),
-            ],
-            "titre_page": "Choisir un gabarit d'observation",
-        })
-    return response
+    return _merge_context(response, ctx)
 
 
 def choisir_gabarit_evolution(request, hospitalisation_pk):
+    ctx = {
+        "url_retour": reverse("patients_web:accueil"),
+        "breadcrumb": [
+            _bc_accueil(),
+            ("Choix du gabarit d'évolution", None),
+        ],
+        "titre_page": "Choisir un gabarit d'évolution",
+    }
     response = api_choisir_gabarit_evolution(request, hospitalisation_pk)
-    if hasattr(response, "context_data"):
-        response.context_data.update({
-            "url_retour": reverse("observations_web:accueil"),
-            "breadcrumb": [
-                _bc_accueil(),
-                ("Choix du gabarit d'évolution", None),
-            ],
-            "titre_page": "Choisir un gabarit d'évolution",
-        })
-    return response
+    return _merge_context(response, ctx)
 
 
 # ============================================================
@@ -249,17 +295,8 @@ def choisir_gabarit_evolution(request, hospitalisation_pk):
 def patient_observations(request, patient_pk):
     """Vue web agrégée : observations + évolutions d'un patient."""
     patient = get_object_or_404(Patient, pk=patient_pk)
-    observations = ObservationInstance.objects.filter(
-        patient=patient,
-    ).select_related("template", "admission").order_by("-date_heure")
-    evolutions = EvolutionInstance.objects.filter(
-        patient=patient,
-    ).select_related("template", "hospitalisation").order_by("-date_heure")
-
-    return render(request, "observations/patient_observations.html", {
+    ctx = {
         "patient": patient,
-        "observations": observations,
-        "evolutions": evolutions,
         "url_retour": reverse("patients_web:patient_detail", args=[patient.pk]),
         "breadcrumb": [
             _bc_accueil(),
@@ -269,6 +306,8 @@ def patient_observations(request, patient_pk):
         "url_liste": "observations_web:patient_observations",
         "url_create": "observations_web:admission_create",
         "titre_page": f"Observations — {patient}",
-    })
+    }
+    ctx.update(get_observations_context(patient))
+    return render(request, "observations/patient_observations.html", ctx)
 
 

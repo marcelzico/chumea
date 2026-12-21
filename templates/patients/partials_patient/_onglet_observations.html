@@ -1,0 +1,110 @@
+{# templates/patients/partials_patient/_onglet_observations.html #}
+{% with p=patient|default:object %}
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <h6 class="mb-0 fw-bold">
+      <i class="bi bi-clipboard-pulse text-primary me-1"></i> Observations &amp; évolutions
+    </h6>
+    <div class="d-flex gap-2">
+      <a href="{% url 'observations_web:patient_observations' p.pk %}"
+         class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-gear"></i> Gérer
+      </a>
+      <a href="{% url 'observations_web:admission_create' p.pk %}"
+         class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-lg"></i> Nouvelle admission
+      </a>
+    </div>
+  </div>
+  <div class="card-body">
+
+    {# ---- Compteurs ---- #}
+    <div class="row g-2 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="p-2 border rounded bg-light text-center">
+          <div class="fs-4 fw-bold text-primary">{{ observations|length }}</div>
+          <small class="text-muted">Observation(s)</small>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-2 border rounded bg-light text-center">
+          <div class="fs-4 fw-bold text-primary">{{ evolutions|length }}</div>
+          <small class="text-muted">Évolution(s)</small>
+        </div>
+      </div>
+    </div>
+
+    {# ---- Dernière observation initiale ---- #}
+    <h6 class="fw-bold text-muted small text-uppercase mb-2">
+      <i class="bi bi-clipboard2-pulse me-1"></i> Dernière observation initiale
+    </h6>
+    {% if observations %}
+      {% with obs=observations.0 %}
+      <div class="p-2 border rounded bg-light mb-3">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <a href="{% url 'observations_web:observation_detail' obs.pk %}"
+               class="fw-semibold text-decoration-none">
+              {{ obs.template.nom|default:"Observation" }}
+            </a>
+            <div class="small text-muted">
+              <i class="bi bi-calendar3 me-1"></i>{{ obs.date_heure|date:"d/m/Y H:i" }}
+              {% if obs.admission %} — Admission {{ obs.admission.pk|truncatechars:8 }}{% endif %}
+            </div>
+          </div>
+          <a href="{% url 'observations_web:observation_saisie' obs.pk %}"
+             class="btn btn-sm btn-outline-primary" title="Saisir">
+            <i class="bi bi-pencil"></i>
+          </a>
+        </div>
+      </div>
+      {% endwith %}
+    {% else %}
+      <div class="text-center text-muted py-3 border rounded bg-light mb-3">
+        <i class="bi bi-info-circle d-block mb-1"></i>
+        <small>Aucune observation initiale. Créez une admission pour démarrer.</small>
+      </div>
+    {% endif %}
+
+    {# ---- Dernière évolution ---- #}
+    <h6 class="fw-bold text-muted small text-uppercase mb-2">
+      <i class="bi bi-activity me-1"></i> Dernière évolution
+    </h6>
+    {% if evolutions %}
+      {% with evo=evolutions.0 %}
+      <div class="p-2 border rounded bg-light">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <a href="{% url 'observations_web:evolution_detail' evo.pk %}"
+               class="fw-semibold text-decoration-none">
+              {{ evo.template.nom|default:"Évolution" }}
+            </a>
+            <div class="small text-muted">
+              <i class="bi bi-calendar3 me-1"></i>{{ evo.date_heure|date:"d/m/Y H:i" }}
+            </div>
+          </div>
+          <a href="{% url 'observations_web:evolution_saisie' evo.pk %}"
+             class="btn btn-sm btn-outline-primary" title="Saisir">
+            <i class="bi bi-pencil"></i>
+          </a>
+        </div>
+      </div>
+      {% endwith %}
+    {% else %}
+      <div class="text-center text-muted py-3 border rounded bg-light">
+        <i class="bi bi-info-circle d-block mb-1"></i>
+        <small>Aucune évolution enregistrée pour ce patient.</small>
+      </div>
+    {% endif %}
+
+    {# ---- Lien vers la page dédiée ---- #}
+    <div class="text-end mt-3">
+    <a href="{% url 'observations_web:patient_observations' p.pk %}"
+        class="btn btn-sm btn-outline-secondary">
+        Voir tout le détail <i class="bi bi-arrow-right"></i>
+    </a>
+    </div>
+
+</div>
+</div>
+{% endwith %}

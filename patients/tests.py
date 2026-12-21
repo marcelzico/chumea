@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 from django.test import TestCase
 
-from apps.geographie.models import Province, Region, District, Commune, Fokontany
+from geographie.models import Province, Region, District, Commune, Fokontany
 from .models import Patient, PersonneContacter, DocumentPatient
 
 

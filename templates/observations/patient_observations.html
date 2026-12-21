@@ -1,196 +1,99 @@
-{% extends "observations/_base_observations.html" %}
-
-{% block title %}Observations — {{ patient }} — CHUMEA{% endblock %}
-
-{% block actions %}
-  <a href="{% url 'observations_web:admission_create' patient.pk %}"
-     class="btn btn-primary btn-sm">
-    <i class="bi bi-plus-lg me-1"></i>Nouvelle admission
-  </a>
-{% endblock %}
-
+{% extends "base.html" %}
+{% block title %}{{ titre_page }} — CHUMEA{% endblock %}
 {% block content %}
 
-<!-- Infos patient -->
-<div class="card shadow-sm mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="page-title">{{ titre_page }}</h1>
+    <p class="text-muted small mb-0">{{ patient.numero_patient }} — {{ patient.nom_complet }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}">
+      <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Retour</span>
+    </a>
+    <a class="btn btn-primary btn-sm" href="{% url 'observations_web:admission_create' patient.pk %}">
+      <i class="bi bi-plus-lg"></i> Nouvelle admission
+    </a>
+  </div>
+</div>
+
+{# ---- Observations initiales (liste complète) ---- #}
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white">
+    <h6 class="mb-0 fw-bold">
+      <i class="bi bi-clipboard2-pulse text-primary me-1"></i> Observations initiales
+    </h6>
+  </div>
   <div class="card-body">
-    <div class="row g-2">
-      <div class="col-md-6">
-        <div class="text-muted small">Patient</div>
-        <div class="fw-semibold">{{ patient }}</div>
-      </div>
-      <div class="col-md-3">
-        <div class="text-muted small">N° patient</div>
-        <div class="fw-semibold">{{ patient.numero_patient|default:"—" }}</div>
-      </div>
-      <div class="col-md-3">
-        <div class="text-muted small">Sexe</div>
-        <div class="fw-semibold">{{ patient.get_sexe_display|default:"—" }}</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Observations initiales -->
-<div class="card shadow-sm mb-4">
-  <div class="card-header bg-white d-flex justify-content-between align-items-center">
-    <span class="fw-semibold"><i class="bi bi-clipboard2-pulse me-1"></i>Observations initiales</span>
-    <span class="badge text-bg-secondary">{{ observations|length }}</span>
-  </div>
-
-  {% if observations %}
-    <!-- Desktop -->
-    <div class="table-mobile table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-          <tr>
-            <th>Date</th>
-            <th>Template</th>
-            <th>Service</th>
-            <th>Statut</th>
-            <th class="text-end">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for obs in observations %}
-            <tr>
-              <td>{{ obs.date_heure|date:"d/m/Y H:i" }}</td>
-              <td>{{ obs.template.nom }}</td>
-              <td>{{ obs.template.service.nom }}</td>
-              <td>
-                {% if obs.statut == "termine" %}
-                  <span class="badge text-bg-success">Terminé</span>
-                {% elif obs.statut == "valide" %}
-                  <span class="badge text-bg-primary">Validé</span>
-                {% else %}
-                  <span class="badge text-bg-warning">En cours</span>
-                {% endif %}
-              </td>
-              <td class="text-end">
+    {% if observations %}
+      <div class="list-group list-group-flush">
+        {% for obs in observations %}
+          <div class="list-group-item px-0">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
                 <a href="{% url 'observations_web:observation_detail' obs.pk %}"
-                   class="btn btn-sm btn-outline-primary" title="Voir">
-                  <i class="bi bi-eye"></i>
+                   class="fw-semibold text-decoration-none">
+                  {{ obs.template.nom|default:"Observation" }}
                 </a>
-                <a href="{% url 'observations_web:observation_saisie' obs.pk %}"
-                   class="btn btn-sm btn-outline-secondary" title="Saisir">
-                  <i class="bi bi-pencil"></i>
-                </a>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Mobile -->
-    <div class="cards-mobile p-2">
-      {% for obs in observations %}
-        <div class="card card-mobile-item shadow-sm">
-          <div class="card-body py-2">
-            <div class="d-flex justify-content-between">
-              <div class="fw-semibold">{{ obs.template.nom }}</div>
-              {% if obs.statut == "termine" %}
-                <span class="badge text-bg-success">Terminé</span>
-              {% elif obs.statut == "valide" %}
-                <span class="badge text-bg-primary">Validé</span>
-              {% else %}
-                <span class="badge text-bg-warning">En cours</span>
-              {% endif %}
-            </div>
-            <div class="small text-muted">{{ obs.date_heure|date:"d/m/Y H:i" }} — {{ obs.template.service.nom }}</div>
-            <div class="mt-2 d-flex gap-2">
-              <a href="{% url 'observations_web:observation_detail' obs.pk %}"
-                 class="btn btn-sm btn-outline-primary">Voir</a>
+                <div class="small text-muted">
+                  <i class="bi bi-calendar3 me-1"></i>{{ obs.date_heure|date:"d/m/Y H:i" }}
+                  {% if obs.admission %} — Admission {{ obs.admission.pk|truncatechars:8 }}{% endif %}
+                </div>
+              </div>
               <a href="{% url 'observations_web:observation_saisie' obs.pk %}"
-                 class="btn btn-sm btn-outline-secondary">Saisir</a>
+                 class="btn btn-sm btn-outline-primary" title="Saisir">
+                <i class="bi bi-pencil"></i>
+              </a>
             </div>
           </div>
-        </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    {% include "partials/_empty_state.html" with icon="clipboard2-pulse" title="Aucune observation initiale" text="Créez une admission pour démarrer une observation." url_create="observations_web:admission_create" url_create_label="Nouvelle admission" %}
-  {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center text-muted py-4">
+        <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+        Aucune observation initiale. Créez une admission pour démarrer.
+      </div>
+    {% endif %}
+  </div>
 </div>
 
-<!-- Évolutions -->
-<div class="card shadow-sm mb-4">
-  <div class="card-header bg-white d-flex justify-content-between align-items-center">
-    <span class="fw-semibold"><i class="bi bi-activity me-1"></i>Évolutions</span>
-    <span class="badge text-bg-secondary">{{ evolutions|length }}</span>
+{# ---- Évolutions (liste complète) ---- #}
+<div class="card shadow-sm">
+  <div class="card-header bg-white">
+    <h6 class="mb-0 fw-bold">
+      <i class="bi bi-activity text-primary me-1"></i> Évolutions
+    </h6>
   </div>
-
-  {% if evolutions %}
-    <div class="table-mobile table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-          <tr>
-            <th>Date</th>
-            <th>Template</th>
-            <th>Hospitalisation</th>
-            <th>Statut</th>
-            <th class="text-end">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for evo in evolutions %}
-            <tr>
-              <td>{{ evo.date_heure|date:"d/m/Y H:i" }}</td>
-              <td>{{ evo.template.nom }}</td>
-              <td>{{ evo.hospitalisation|default:"—" }}</td>
-              <td>
-                {% if evo.statut == "termine" %}
-                  <span class="badge text-bg-success">Terminé</span>
-                {% elif evo.statut == "valide" %}
-                  <span class="badge text-bg-primary">Validé</span>
-                {% else %}
-                  <span class="badge text-bg-warning">En cours</span>
-                {% endif %}
-              </td>
-              <td class="text-end">
+  <div class="card-body">
+    {% if evolutions %}
+      <div class="list-group list-group-flush">
+        {% for evo in evolutions %}
+          <div class="list-group-item px-0">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
                 <a href="{% url 'observations_web:evolution_detail' evo.pk %}"
-                   class="btn btn-sm btn-outline-primary" title="Voir">
-                  <i class="bi bi-eye"></i>
+                   class="fw-semibold text-decoration-none">
+                  {{ evo.template.nom|default:"Évolution" }}
                 </a>
-                <a href="{% url 'observations_web:evolution_saisie' evo.pk %}"
-                   class="btn btn-sm btn-outline-secondary" title="Saisir">
-                  <i class="bi bi-pencil"></i>
-                </a>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-
-    <div class="cards-mobile p-2">
-      {% for evo in evolutions %}
-        <div class="card card-mobile-item shadow-sm">
-          <div class="card-body py-2">
-            <div class="d-flex justify-content-between">
-              <div class="fw-semibold">{{ evo.template.nom }}</div>
-              {% if evo.statut == "termine" %}
-                <span class="badge text-bg-success">Terminé</span>
-              {% elif evo.statut == "valide" %}
-                <span class="badge text-bg-primary">Validé</span>
-              {% else %}
-                <span class="badge text-bg-warning">En cours</span>
-              {% endif %}
-            </div>
-            <div class="small text-muted">{{ evo.date_heure|date:"d/m/Y H:i" }}</div>
-            <div class="mt-2 d-flex gap-2">
-              <a href="{% url 'observations_web:evolution_detail' evo.pk %}"
-                 class="btn btn-sm btn-outline-primary">Voir</a>
+                <div class="small text-muted">
+                  <i class="bi bi-calendar3 me-1"></i>{{ evo.date_heure|date:"d/m/Y H:i" }}
+                </div>
+              </div>
               <a href="{% url 'observations_web:evolution_saisie' evo.pk %}"
-                 class="btn btn-sm btn-outline-secondary">Saisir</a>
+                 class="btn btn-sm btn-outline-primary" title="Saisir">
+                <i class="bi bi-pencil"></i>
+              </a>
             </div>
           </div>
-        </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    {% include "partials/_empty_state.html" with icon="activity" title="Aucune évolution" text="Les évolutions sont créées depuis une hospitalisation." %}
-  {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center text-muted py-4">
+        <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+        Aucune évolution enregistrée pour ce patient.
+      </div>
+    {% endif %}
+  </div>
 </div>
 
 {% endblock %}
