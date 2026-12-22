@@ -1,156 +1,138 @@
+{# templates/observations/evolution_detail.html #}
 {% extends "base.html" %}
-
-{% block title %}Évolution — {{ patient }} — CHUMEA{% endblock %}
-
-{% block actions %}
-  <a href="{% url 'observations_web:evolution_saisie' instance.pk %}"
-     class="btn btn-outline-primary btn-sm">
-    <i class="bi bi-pencil me-1"></i>Modifier
-  </a>
-{% endblock %}
-
+{% block title %}{{ titre_page }} — CHUMEA{% endblock %}
 {% block content %}
 
-<div class="card shadow-sm mb-3">
-  <div class="card-body">
-    <div class="row g-2">
-      <div class="col-md-3">
-        <div class="text-muted small">Patient</div>
-        <div class="fw-semibold">{{ patient }}</div>
-      </div>
-      <div class="col-md-3">
-        <div class="text-muted small">Template</div>
-        <div class="fw-semibold">{{ instance.template.nom }}</div>
-      </div>
-      <div class="col-md-3">
-        <div class="text-muted small">Hospitalisation</div>
-        <div class="fw-semibold">{{ instance.hospitalisation|default:"—" }}</div>
-      </div>
-      <div class="col-md-3">
-        <div class="text-muted small">Statut</div>
-        <div>
-          {% if instance.statut == "termine" %}
-            <span class="badge text-bg-success">Terminé</span>
-          {% elif instance.statut == "valide" %}
-            <span class="badge text-bg-primary">Validé</span>
-          {% else %}
-            <span class="badge text-bg-warning">En cours</span>
-          {% endif %}
-        </div>
-      </div>
-    </div>
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="page-title">{{ titre_page }}</h1>
+    <p class="text-muted small mb-0">
+      {{ patient.numero_patient }} — {{ patient.nom_complet }}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}">
+      <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Retour</span>
+    </a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url url_update instance.pk %}">
+      <i class="bi bi-pencil"></i> Saisir
+    </a>
   </div>
 </div>
 
-{% for app in instance.appareils.all %}
-  <div class="card shadow-sm mb-3">
-    <div class="card-header bg-white fw-semibold">
-      <i class="bi bi-activity me-1"></i>{{ app.appareil_template.get_appareil_display }}
-    </div>
-    <div class="card-body">
-      {% for temps in app.temps.all %}
-        <div class="border-top pt-3 mt-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-semibold">{{ temps.temps_template.get_nom_display }}</span>
-            <span class="small text-muted">#{{ temps.ordre }}</span>
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white">
+    <h6 class="mb-0 fw-bold">
+      <i class="bi bi-activity text-primary me-1"></i> Informations
+    </h6>
+  </div>
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-5 col-sm-3">Template</dt>
+      <dd class="col-7 col-sm-9">{{ instance.template.nom|default:'—' }}</dd>
+
+      <dt class="col-5 col-sm-3">Date et heure</dt>
+      <dd class="col-7 col-sm-9">{{ instance.date_heure|date:"d/m/Y H:i" }}</dd>
+
+      <dt class="col-5 col-sm-3">Statut</dt>
+      <dd class="col-7 col-sm-9">
+        <span class="badge bg-secondary">{{ instance.get_statut_display }}</span>
+      </dd>
+
+      <dt class="col-5 col-sm-3">Hospitalisation</dt>
+      <dd class="col-7 col-sm-9">
+        {% if instance.hospitalisation %}{{ instance.hospitalisation }}{% else %}—{% endif %}
+      </dd>
+
+      <dt class="col-5 col-sm-3">Créé par</dt>
+      <dd class="col-7 col-sm-9">
+        {% if instance.cree_par %}{{ instance.cree_par }}{% else %}—{% endif %}
+      </dd>
+
+      {% if instance.conclusion %}
+        <dt class="col-5 col-sm-3">Conclusion</dt>
+        <dd class="col-7 col-sm-9">{{ instance.conclusion|linebreaksbr }}</dd>
+      {% endif %}
+    </dl>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white">
+    <h6 class="mb-0 fw-bold">
+      <i class="bi bi-list-check text-primary me-1"></i> Contenu
+    </h6>
+  </div>
+  <div class="card-body">
+
+    {% for app in instance.appareils.all %}
+      <div class="mb-3">
+        <h6 class="fw-bold text-uppercase small text-muted border-bottom pb-1 mb-2">
+          <i class="bi bi-diagram-3 me-1"></i>
+          {{ app.appareil_template.get_appareil_display }}
+        </h6>
+
+        {% if app.observations %}
+          <div class="p-2 border rounded bg-light mb-2 small">
+            {{ app.observations|linebreaksbr }}
           </div>
-          {% if temps.observations %}
-            <p class="mb-2 small">{{ temps.observations }}</p>
-          {% endif %}
+        {% endif %}
 
-          {% if temps.signes_cocher.exists %}
-            <div class="table-mobile">
-              <table class="table table-sm align-middle">
-                <thead class="table-light">
-                  <tr><th>Signe</th><th>Présence</th><th>Par</th><th>Le</th></tr>
-                </thead>
-                <tbody>
+        {% for temps in app.temps.all %}
+          <div class="p-2 border rounded mb-2">
+            <div class="fw-semibold mb-1">
+              {{ temps.temps_template.get_nom_display }}
+            </div>
+
+            {% if temps.observations %}
+              <div class="small mb-2">{{ temps.observations|linebreaksbr }}</div>
+            {% endif %}
+
+            {% if temps.signes_cocher.all %}
+              <div class="mb-2">
+                <small class="text-muted fw-bold d-block mb-1">Signes à cocher</small>
+                <div class="d-flex flex-wrap gap-2">
                   {% for sc in temps.signes_cocher.all %}
-                    <tr>
-                      <td>{{ sc.signe_template.nom }}</td>
-                      <td>
-                        {% if sc.present == "present" %}
-                          <span class="badge text-bg-success">Présent</span>
-                        {% elif sc.present == "absent" %}
-                          <span class="badge text-bg-secondary">Absent</span>
-                        {% else %}
-                          <span class="badge text-bg-light text-dark">Non évalué</span>
-                        {% endif %}
-                      </td>
-                      <td class="small text-muted">{{ sc.cree_par|default:"—" }}</td>
-                      <td class="small text-muted">{{ sc.date_heure|date:"d/m/Y H:i" }}</td>
-                    </tr>
+                    {% if sc.present == "present" %}
+                      <span class="badge bg-danger">{{ sc.signe_template.nom }} : {{ sc.get_present_display }}</span>
+                    {% elif sc.present == "absent" %}
+                      <span class="badge bg-success">{{ sc.signe_template.nom }} : {{ sc.get_present_display }}</span>
+                    {% else %}
+                      <span class="badge bg-secondary">{{ sc.signe_template.nom }} : {{ sc.get_present_display }}</span>
+                    {% endif %}
                   {% endfor %}
-                </tbody>
-              </table>
-            </div>
-            <div class="cards-mobile">
-              {% for sc in temps.signes_cocher.all %}
-                <div class="card card-mobile-item shadow-sm">
-                  <div class="card-body py-2">
-                    <div class="d-flex justify-content-between">
-                      <span class="fw-semibold">{{ sc.signe_template.nom }}</span>
-                      {% if sc.present == "present" %}
-                        <span class="badge text-bg-success">Présent</span>
-                      {% elif sc.present == "absent" %}
-                        <span class="badge text-bg-secondary">Absent</span>
-                      {% else %}
-                        <span class="badge text-bg-light text-dark">Non évalué</span>
-                      {% endif %}
-                    </div>
-                    <div class="small text-muted">{{ sc.cree_par|default:"—" }} — {{ sc.date_heure|date:"d/m/Y H:i" }}</div>
-                  </div>
                 </div>
-              {% endfor %}
-            </div>
-          {% endif %}
+              </div>
+            {% endif %}
 
-          {% if temps.signes_completer.exists %}
-            <div class="table-mobile mt-2">
-              <table class="table table-sm align-middle">
-                <thead class="table-light">
-                  <tr><th>Signe</th><th>Valeur</th><th>Par</th></tr>
-                </thead>
-                <tbody>
+            {% if temps.signes_completer.all %}
+              <div>
+                <small class="text-muted fw-bold d-block mb-1">Signes à compléter</small>
+                <dl class="row mb-0 small">
                   {% for scom in temps.signes_completer.all %}
-                    <tr>
-                      <td>{{ scom.signe_template.nom }}</td>
-                      <td>{{ scom.valeur_affichee }}</td>
-                      <td class="small text-muted">{{ scom.cree_par|default:"—" }}</td>
-                    </tr>
+                    <dt class="col-6 col-md-4">{{ scom.signe_template.nom }}</dt>
+                    <dd class="col-6 col-md-8">{{ scom.valeur_affichee }}</dd>
                   {% endfor %}
-                </tbody>
-              </table>
-            </div>
-            <div class="cards-mobile mt-2">
-              {% for scom in temps.signes_completer.all %}
-                <div class="card card-mobile-item shadow-sm">
-                  <div class="card-body py-2">
-                    <div class="fw-semibold">{{ scom.signe_template.nom }}</div>
-                    <div>{{ scom.valeur_affichee }}</div>
-                    <div class="small text-muted">{{ scom.cree_par|default:"—" }}</div>
-                  </div>
-                </div>
-              {% endfor %}
-            </div>
-          {% endif %}
-        </div>
-      {% endfor %}
-    </div>
-  </div>
-{% empty %}
-  {% include "partials/_empty_state.html" with icon="clipboard-x" title="Aucun appareil" text="Aucune donnée n'a été matérialisée." %}
-{% endfor %}
+                </dl>
+              </div>
+            {% endif %}
 
-{% if instance.conclusion %}
-  <div class="card shadow-sm mb-3">
-    <div class="card-header bg-white fw-semibold">
-      <i class="bi bi-chat-left-text me-1"></i>Conclusion
-    </div>
-    <div class="card-body">
-      <p class="mb-0">{{ instance.conclusion|linebreaksbr }}</p>
-    </div>
+            {% if not temps.observations and not temps.signes_cocher.all and not temps.signes_completer.all %}
+              <div class="small text-muted fst-italic">Aucune donnée saisie.</div>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="small text-muted fst-italic">Aucun temps pour cet appareil.</div>
+        {% endfor %}
+      </div>
+    {% empty %}
+      <div class="text-center text-muted py-4">
+        <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+        Aucun appareil matérialisé pour cette évolution.
+      </div>
+    {% endfor %}
+
   </div>
-{% endif %}
+</div>
 
 {% endblock %}

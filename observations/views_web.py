@@ -1,313 +1,371 @@
+# observations/views_web.py
 """
-Vues web M08 — templates Bootstrap 5, contexte conforme au socle.
+Vues web M08 — une vue à la fois, testée avant d'ajouter la suivante.
 
 Conventions socle :
 - url_retour = URL RÉSOLUE (via reverse).
 - breadcrumb = liste de tuples (label, url résolue ou None).
-- url_create, url_update, url_delete, url_detail, url_liste = NOMS d'URL.
-
-Corrections :
-- `_merge_context()` remplace `response.context_data.update(ctx)` : ne
-  plante pas si la vue API renvoie un HttpResponse ou une redirection.
-- `get_observations_context(patient)` : helper public pour l'onglet
-  Observations de patient_detail (module patient).
-- `url_retour` des vues gabarit corrigé (patients_web:accueil).
+- url_liste, url_create, url_update, url_detail = NOMS d'URL.
+- `object` / `patient` = le Patient (cohérent avec patient_detail).
 """
 from django.contrib import messages
-from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.template.response import TemplateResponse
 from django.urls import reverse
 
 from patients.models import Patient
 
+from .forms import (
+    build_instance_forms,
+    EvolutionTemplateForm,
+)
+
 from .models import (
     EvolutionInstance,
-    EvolutionTemplate,
     ObservationInstance,
-    ObservationTemplate,
-)
-from .views import (
-    admission_create as api_admission_create,
-    choisir_gabarit_evolution as api_choisir_gabarit_evolution,
-    choisir_gabarit_observation as api_choisir_gabarit_observation,
-    evolution_detail as api_evolution_detail,
-    evolution_instance_create as api_evolution_instance_create,
-    evolution_saisie as api_evolution_saisie,
-    evolution_template_edit as api_evolution_template_edit,
-    observation_detail as api_observation_detail,
-    observation_saisie as api_observation_saisie,
+    ObservationTempsInstance,
+    EvolutionTempsInstance,
+    EvolutionTemplate
 )
 
-from .services import get_observations_context
 
 # ============================================================
-# Helpers
+#  Liste agrégée : observations + évolutions d'un patient
 # ============================================================
 
-def _bc_accueil():
-    """Premier maillon du breadcrumb : Accueil."""
-    return ("Accueil", reverse("patients_web:accueil"))
-
-
-def _bc_patient(patient):
-    """Maillon Patient du breadcrumb."""
-    return ("Patient", reverse("patients_web:patient_detail", args=[patient.pk]))
-
-
-def _merge_context(response, ctx):
-    """
-    Fusionne `ctx` dans le contexte d'un TemplateResponse.
-    Ne fait rien si la réponse n'est pas un TemplateResponse (redirection,
-    HttpResponse, etc.) — évite l'AttributeError sur `.context_data`.
-    """
-    if isinstance(response, TemplateResponse) and response.context_data is not None:
-        response.context_data.update(ctx)
-    return response
-
-
-# ============================================================
-# Admission → observation initiale
-# ============================================================
-
-def admission_create(request, patient_pk):
+def patient_observations(request, patient_pk):
+    """Liste agrégée des observations initiales et évolutions d'un patient."""
     patient = get_object_or_404(Patient, pk=patient_pk)
+
+    observations = (
+        ObservationInstance.objects
+        .filter(patient=patient)
+        .select_related("template", "admission")
+        .order_by("-date_heure")
+    )
+    evolutions = (
+        EvolutionInstance.objects
+        .filter(patient=patient)
+        .select_related("template", "hospitalisation")
+        .order_by("-date_heure")
+    )
+
     ctx = {
         "patient": patient,
+        "object": patient,
+        "observations": observations,
+        "evolutions": evolutions,
+        "titre_page": f"Observations — {patient}",
         "url_retour": reverse("patients_web:patient_detail", args=[patient.pk]),
-        "breadcrumb": [
-            _bc_accueil(),
-            _bc_patient(patient),
-            ("Nouvelle admission", None),
-        ],
         "url_liste": "observations_web:patient_observations",
-        "url_create": "observations_web:admission_create",
-        "titre_page": f"Nouvelle admission — {patient}",
+        "breadcrumb": [
+            ("Accueil", reverse("patients_web:accueil")),
+            ("Patient", reverse("patients_web:patient_detail", args=[patient.pk])),
+            ("Observations & évolutions", None),
+        ],
     }
-    response = api_admission_create(request, patient_pk)
-    return _merge_context(response, ctx)
+    return render(request, "observations/patient_observations.html", ctx)
 
 
 # ============================================================
-# Saisie / détail observation
+#  Détail d'une observation initiale
 # ============================================================
 
-def observation_saisie(request, pk):
+# observations/views_web.py — remplace la vue observation_detail par :
+
+def observation_detail(request, pk):
+    """Détail d'une observation initiale (lecture seule)."""
     instance = get_object_or_404(
-        ObservationInstance.objects.select_related("patient", "admission"),
+        ObservationInstance.objects
+        .select_related("patient", "template", "admission", "cree_par")
+        .prefetch_related(
+            "appareils__appareil_template",
+            "appareils__temps__temps_template",
+            "appareils__temps__signes_cocher__signe_template",
+            "appareils__temps__signes_completer__signe_template",
+        ),
         pk=pk,
     )
     patient = instance.patient
+
     ctx = {
+        "instance": instance,
         "patient": patient,
+        "object": patient,
+        "titre_page": f"Observation initiale — {instance.template.nom}",
         "url_retour": reverse(
             "observations_web:patient_observations", args=[patient.pk],
         ),
+        "url_liste": "observations_web:patient_observations",
+        "url_update": "observations_web:observation_saisie",
         "breadcrumb": [
-            _bc_accueil(),
-            _bc_patient(patient),
+            ("Accueil", reverse("patients_web:accueil")),
+            ("Patient", reverse("patients_web:patient_detail", args=[patient.pk])),
+            ("Observations", reverse(
+                "observations_web:patient_observations", args=[patient.pk],
+            )),
+            ("Observation initiale", None),
+        ],
+    }
+    return render(request, "observations/observation_detail.html", ctx)
+
+
+# ============================================================
+#  Saisie d'une observation initiale (GET + POST)
+# ============================================================
+
+def observation_saisie(request, pk):
+    """
+    Saisie des temps/signes d'une observation initiale.
+    POST-Redirect-GET vers observation_detail après sauvegarde.
+    """
+    instance = get_object_or_404(
+        ObservationInstance.objects.select_related("patient", "template"),
+        pk=pk,
+    )
+    patient = instance.patient
+
+    data = request.POST if request.method == "POST" else None
+    temps_forms = build_instance_forms(
+        instance, ObservationTempsInstance, data=data,
+    )
+
+    if request.method == "POST":
+        all_valid = all(
+            tf["observations_form"].is_valid()
+            and all(f.is_valid() for _, f in tf["cocher_forms"])
+            and all(f.is_valid() for _, f in tf["completer_forms"])
+            for tf in temps_forms
+        )
+
+        if all_valid:
+            for tf in temps_forms:
+                temps = tf["temps"]
+
+                # Texte libre du temps
+                temps.observations = tf["observations_form"].cleaned_data.get(
+                    "observations", "",
+                )
+                temps.save()
+
+                # Signes à cocher
+                for sc, f in tf["cocher_forms"]:
+                    sc.present = f.cleaned_data.get("present") or "non_evalue"
+                    sc.cree_par = request.user
+                    sc.save()
+
+                # Signes à compléter
+                for scom, f in tf["completer_forms"]:
+                    type_valeur = scom.signe_template.type_valeur
+                    field_name = {
+                        "texte": "valeur_texte",
+                        "nombre": "valeur_nombre",
+                        "echelle": "valeur_nombre",
+                        "choix": "valeur_choix",
+                    }[type_valeur]
+                    setattr(scom, field_name, f.cleaned_data.get(field_name))
+                    scom.unite = scom.signe_template.unite or ""
+                    scom.cree_par = request.user
+                    scom.save()
+
+            messages.success(request, "Observation enregistrée.")
+            return redirect("observations_web:observation_detail", pk=instance.pk)
+
+        messages.error(
+            request,
+            "Certaines valeurs sont invalides. Corrige les champs en rouge.",
+        )
+
+    ctx = {
+        "instance": instance,
+        "patient": patient,
+        "object": patient,
+        "temps_forms": temps_forms,
+        "titre_page": f"Saisie — {instance.template.nom}",
+        "url_retour": reverse(
+            "observations_web:observation_detail", args=[instance.pk],
+        ),
+        "url_liste": "observations_web:patient_observations",
+        "breadcrumb": [
+            ("Accueil", reverse("patients_web:accueil")),
+            ("Patient", reverse("patients_web:patient_detail", args=[patient.pk])),
+            ("Observations", reverse(
+                "observations_web:patient_observations", args=[patient.pk],
+            )),
             ("Observation initiale", reverse(
                 "observations_web:observation_detail", args=[instance.pk],
             )),
             ("Saisie", None),
         ],
-        "url_liste": "observations_web:patient_observations",
-        "url_detail": "observations_web:observation_detail",
-        "url_update": "observations_web:observation_saisie",
-        "titre_page": "Saisie de l'observation initiale",
     }
-    response = api_observation_saisie(request, pk)
-    return _merge_context(response, ctx)
+    return render(request, "observations/observation_saisie.html", ctx)
 
 
-def observation_detail(request, pk):
+# ============================================================
+#  Détail d'une évolution
+# ============================================================
+
+def evolution_detail(request, pk):
+    """Détail d'une évolution (lecture seule)."""
     instance = get_object_or_404(
-        ObservationInstance.objects.select_related("patient"),
+        EvolutionInstance.objects
+        .select_related("patient", "template", "hospitalisation", "cree_par")
+        .prefetch_related(
+            "appareils__appareil_template",
+            "appareils__temps__temps_template",
+            "appareils__temps__signes_cocher__signe_template",
+            "appareils__temps__signes_completer__signe_template",
+        ),
         pk=pk,
     )
     patient = instance.patient
+
     ctx = {
-        "patient": patient,
         "instance": instance,
-        "url_retour": reverse(
-            "observations_web:patient_observations", args=[patient.pk],
-        ),
-        "breadcrumb": [
-            _bc_accueil(),
-            _bc_patient(patient),
-            ("Observation initiale", None),
-        ],
-        "url_liste": "observations_web:patient_observations",
-        "url_update": "observations_web:observation_saisie",
-        "titre_page": "Observation initiale",
-    }
-    response = api_observation_detail(request, pk)
-    return _merge_context(response, ctx)
-
-
-# ============================================================
-# Évolution
-# ============================================================
-
-def evolution_template_edit(request, pk):
-    template = get_object_or_404(
-        EvolutionTemplate.objects.select_related("patient"), pk=pk,
-    )
-    patient = template.patient
-    ctx = {
         "patient": patient,
-        "template": template,
+        "object": patient,
+        "titre_page": f"Évolution — {instance.template.nom}",
         "url_retour": reverse(
             "observations_web:patient_observations", args=[patient.pk],
         ),
-        "breadcrumb": [
-            _bc_accueil(),
-            _bc_patient(patient),
-            ("Template d'évolution", None),
-        ],
         "url_liste": "observations_web:patient_observations",
-        "titre_page": f"Template d'évolution — {patient}",
-    }
-    response = api_evolution_template_edit(request, pk)
-    return _merge_context(response, ctx)
-
-
-def evolution_instance_create(request, hospitalisation_pk):
-    """
-    Création d'une évolution pour une hospitalisation donnée.
-    Le contexte est déduit de l'hospitalisation si l'API expose la réponse
-    en TemplateResponse.
-    """
-    ctx = {
-        "url_retour": reverse("patients_web:accueil"),
+        "url_update": "observations_web:evolution_saisie",
         "breadcrumb": [
-            _bc_accueil(),
-            ("Nouvelle évolution", None),
-        ],
-        "url_liste": "observations_web:patient_observations",
-        "titre_page": "Nouvelle évolution",
-    }
-    response = api_evolution_instance_create(request, hospitalisation_pk)
-    # Récupère le patient depuis l'hospitalisation pour enrichir le contexte
-    # si la vue API a chargé l'hospitalisation dans response.context_data.
-    if isinstance(response, TemplateResponse) and response.context_data:
-        hosp = response.context_data.get("hospitalisation")
-        patient = getattr(hosp, "patient", None) if hosp else None
-        if patient:
-            ctx["patient"] = patient
-            ctx["url_retour"] = reverse(
+            ("Accueil", reverse("patients_web:accueil")),
+            ("Patient", reverse("patients_web:patient_detail", args=[patient.pk])),
+            ("Observations", reverse(
                 "observations_web:patient_observations", args=[patient.pk],
-            )
-            ctx["breadcrumb"] = [
-                _bc_accueil(),
-                _bc_patient(patient),
-                ("Nouvelle évolution", None),
-            ]
-    return _merge_context(response, ctx)
+            )),
+            ("Évolution", None),
+        ],
+    }
+    return render(request, "observations/evolution_detail.html", ctx)
 
+
+# ============================================================
+#  Saisie d'une évolution (GET + POST)
+# ============================================================
 
 def evolution_saisie(request, pk):
+    """Saisie des temps/signes d'une évolution. POST-Redirect-GET."""
     instance = get_object_or_404(
-        EvolutionInstance.objects.select_related("patient"), pk=pk,
+        EvolutionInstance.objects.select_related("patient", "template"),
+        pk=pk,
     )
     patient = instance.patient
+
+    data = request.POST if request.method == "POST" else None
+    temps_forms = build_instance_forms(
+        instance, EvolutionTempsInstance, data=data,
+    )
+
+    if request.method == "POST":
+        all_valid = all(
+            tf["observations_form"].is_valid()
+            and all(f.is_valid() for _, f in tf["cocher_forms"])
+            and all(f.is_valid() for _, f in tf["completer_forms"])
+            for tf in temps_forms
+        )
+
+        if all_valid:
+            for tf in temps_forms:
+                temps = tf["temps"]
+                temps.observations = tf["observations_form"].cleaned_data.get(
+                    "observations", "",
+                )
+                temps.save()
+
+                for sc, f in tf["cocher_forms"]:
+                    sc.present = f.cleaned_data.get("present") or "non_evalue"
+                    sc.cree_par = request.user
+                    sc.save()
+
+                for scom, f in tf["completer_forms"]:
+                    type_valeur = scom.signe_template.type_valeur
+                    field_name = {
+                        "texte": "valeur_texte",
+                        "nombre": "valeur_nombre",
+                        "echelle": "valeur_nombre",
+                        "choix": "valeur_choix",
+                    }[type_valeur]
+                    setattr(scom, field_name, f.cleaned_data.get(field_name))
+                    scom.unite = scom.signe_template.unite or ""
+                    scom.cree_par = request.user
+                    scom.save()
+
+            messages.success(request, "Évolution enregistrée.")
+            return redirect("observations_web:evolution_detail", pk=instance.pk)
+
+        messages.error(
+            request,
+            "Certaines valeurs sont invalides. Corrige les champs en rouge.",
+        )
+
     ctx = {
-        "patient": patient,
         "instance": instance,
+        "patient": patient,
+        "object": patient,
+        "temps_forms": temps_forms,
+        "titre_page": f"Saisie — {instance.template.nom}",
         "url_retour": reverse(
-            "observations_web:patient_observations", args=[patient.pk],
+            "observations_web:evolution_detail", args=[instance.pk],
         ),
+        "url_liste": "observations_web:patient_observations",
         "breadcrumb": [
-            _bc_accueil(),
-            _bc_patient(patient),
+            ("Accueil", reverse("patients_web:accueil")),
+            ("Patient", reverse("patients_web:patient_detail", args=[patient.pk])),
+            ("Observations", reverse(
+                "observations_web:patient_observations", args=[patient.pk],
+            )),
             ("Évolution", reverse(
                 "observations_web:evolution_detail", args=[instance.pk],
             )),
             ("Saisie", None),
         ],
-        "url_liste": "observations_web:patient_observations",
-        "url_detail": "observations_web:evolution_detail",
-        "url_update": "observations_web:evolution_saisie",
-        "titre_page": "Saisie de l'évolution",
     }
-    response = api_evolution_saisie(request, pk)
-    return _merge_context(response, ctx)
+    return render(request, "observations/evolution_saisie.html", ctx)
 
 
-def evolution_detail(request, pk):
-    instance = get_object_or_404(
-        EvolutionInstance.objects.select_related("patient"), pk=pk,
+# ============================================================
+#  Édition du template d'évolution (structure)
+# ============================================================
+
+def evolution_template_edit(request, pk):
+    """
+    Édition de la structure d'un EvolutionTemplate (nom, description, version).
+    Pour l'instant : formulaire simple sur les champs « méta » du template.
+    La gestion fine des appareils/temps/signes viendra dans une étape dédiée.
+    """
+    template = get_object_or_404(
+        EvolutionTemplate.objects.select_related("patient"), pk=pk,
     )
-    patient = instance.patient
+    patient = template.patient
+
+    if request.method == "POST":
+        form = EvolutionTemplateForm(request.POST, instance=template)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Template d'évolution mis à jour.")
+            return redirect("observations_web:evolution_template_edit", pk=template.pk)
+        messages.error(request, "Corrige les erreurs du formulaire.")
+    else:
+        form = EvolutionTemplateForm(instance=template)
+
     ctx = {
+        "template": template,
         "patient": patient,
-        "instance": instance,
+        "object": patient,
+        "form": form,
+        "titre_page": f"Template d'évolution — {template.nom}",
         "url_retour": reverse(
             "observations_web:patient_observations", args=[patient.pk],
         ),
         "breadcrumb": [
-            _bc_accueil(),
-            _bc_patient(patient),
-            ("Évolution", None),
+            ("Accueil", reverse("patients_web:accueil")),
+            ("Patient", reverse("patients_web:patient_detail", args=[patient.pk])),
+            ("Observations", reverse(
+                "observations_web:patient_observations", args=[patient.pk],
+            )),
+            ("Template d'évolution", None),
         ],
-        "url_liste": "observations_web:patient_observations",
-        "url_update": "observations_web:evolution_saisie",
-        "titre_page": "Évolution",
     }
-    response = api_evolution_detail(request, pk)
-    return _merge_context(response, ctx)
-
-
-# ============================================================
-# Gabarits
-# ============================================================
-
-def choisir_gabarit_observation(request, service_pk):
-    ctx = {
-        "url_retour": reverse("patients_web:accueil"),
-        "breadcrumb": [
-            _bc_accueil(),
-            ("Choix du gabarit", None),
-        ],
-        "titre_page": "Choisir un gabarit d'observation",
-    }
-    response = api_choisir_gabarit_observation(request, service_pk)
-    return _merge_context(response, ctx)
-
-
-def choisir_gabarit_evolution(request, hospitalisation_pk):
-    ctx = {
-        "url_retour": reverse("patients_web:accueil"),
-        "breadcrumb": [
-            _bc_accueil(),
-            ("Choix du gabarit d'évolution", None),
-        ],
-        "titre_page": "Choisir un gabarit d'évolution",
-    }
-    response = api_choisir_gabarit_evolution(request, hospitalisation_pk)
-    return _merge_context(response, ctx)
-
-
-# ============================================================
-# Liste des observations d'un patient (vue agrégée)
-# ============================================================
-
-def patient_observations(request, patient_pk):
-    """Vue web agrégée : observations + évolutions d'un patient."""
-    patient = get_object_or_404(Patient, pk=patient_pk)
-    ctx = {
-        "patient": patient,
-        "url_retour": reverse("patients_web:patient_detail", args=[patient.pk]),
-        "breadcrumb": [
-            _bc_accueil(),
-            _bc_patient(patient),
-            ("Observations & évolutions", None),
-        ],
-        "url_liste": "observations_web:patient_observations",
-        "url_create": "observations_web:admission_create",
-        "titre_page": f"Observations — {patient}",
-    }
-    ctx.update(get_observations_context(patient))
-    return render(request, "observations/patient_observations.html", ctx)
-
-
+    return render(request, "observations/evolution_template_edit.html", ctx)

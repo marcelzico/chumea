@@ -1,0 +1,71 @@
+flowchart TB
+    subgraph Core["core"]
+        BaseModel["BaseModel<br/>UUID + timestamps + soft-delete"]
+    end
+
+    subgraph Geo["geographie"]
+        Province --> Region --> District --> Commune --> Fokontany
+    end
+
+    subgraph Users["utilisateur"]
+        Profil
+        Utilisateur
+        Utilisateur -.->|proxy| Doctor
+        Utilisateur -.->|proxy| Nurse
+        Utilisateur -.->|proxy| Administrator
+    end
+
+    subgraph Patients["patients"]
+        Patient
+        PersonneContacter
+        DocumentPatient
+    end
+
+    subgraph Antecedents["antecedents"]
+        AntecedentMedical
+        AntecedentChirurgical
+        AntecedentFamilial
+        MaladieChronique
+        Allergie
+    end
+
+    subgraph Consult["consultations"]
+        Visite
+        SuiviPostHospitalisation
+    end
+
+    subgraph Parcours["parcours"]
+        EpisodeATU
+        Admission
+        Hospitalisation
+        Lit
+        Unite
+    end
+
+    subgraph Obs["observations"]
+        ObservationTemplate
+        ObservationInstance
+        EvolutionTemplate
+        EvolutionInstance
+    end
+
+    subgraph Diag["diagnostics"]
+        DiagnosticConsultation
+        DiagnosticAdmission
+    end
+
+    BaseModel --> Patient
+    BaseModel --> Utilisateur
+    BaseModel --> Visite
+    BaseModel --> Admission
+    Patient --> Visite
+    Patient --> Admission
+    Patient --> AntecedentMedical
+    Patient --> Allergie
+    Visite --> EpisodeATU
+    EpisodeATU --> Admission
+    Admission --> Hospitalisation
+    Admission --> ObservationInstance
+    Hospitalisation --> EvolutionInstance
+    Visite --> DiagnosticConsultation
+    Admission --> DiagnosticAdmission

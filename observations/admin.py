@@ -92,18 +92,19 @@ class ObservationInstanceAdmin(BaseModelAdmin):
     readonly_fields = ("date_heure",)
 
 
-@admin.register(ObservationSigneCompleterInstance)
-class ObservationSigneCompleterInstanceAdmin(BaseModelAdmin):
-    list_display = ("signe_template", "valeur_affichee", "temps_instance")
-    readonly_fields = (
-        "temps_instance", "signe_template", "valeur_texte",
-        "valeur_nombre", "valeur_choix", "unite", "date_heure",
-    )
+# @admin.register(ObservationSigneCompleterInstance)
+# class ObservationSigneCompleterInstanceAdmin(BaseModelAdmin):
+#     list_display = ("signe_template", "valeur_affichee", "temps_instance")
+#     readonly_fields = (
+#         "temps_instance", "signe_template", "valeur_texte",
+#         "valeur_nombre", "valeur_choix", "unite", "date_heure",
+#     )
 
-    @admin.display(description="Valeur")
-    def valeur_affichee(self, obj):
-        return obj.valeur_affichee
+#     @admin.display(description="Valeur")
+#     def valeur_affichee(self, obj):
+#         return obj.valeur_affichee
 
+admin.site.register(ObservationSigneCompleterInstance)
 
 admin.site.register(
     [

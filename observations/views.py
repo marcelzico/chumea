@@ -31,13 +31,14 @@ from .models import (
     EvolutionTempsInstance,
     ObservationInstance,
     ObservationTempsInstance,
+    ObservationTemplate,
 )
-from .services import (
-    evolution_models,
-    materialiser_instance,
-    observation_models,
-    sauvegarder_instance,
-)
+# from .services import (
+#     evolution_models,
+#     materialiser_instance,
+#     observation_models,
+#     sauvegarder_instance,
+# )
 
 
 # ============================================================
@@ -117,7 +118,7 @@ def admission_create(request, patient_pk):
                 admission=admission,
                 cree_par=request.user if request.user.is_authenticated else None,
             )
-            materialiser_instance(instance, template, observation_models())
+            # materialiser_instance(instance, template, observation_models())
             return redirect("observations_web:observation_saisie", pk=instance.pk)
 
         messages.info(request, "Retour à la maison enregistré.")
@@ -142,15 +143,15 @@ def observation_saisie(request, pk):
         # Branche JSON (client externe)
         if request.content_type == "application/json":
             payload = json.loads(request.body or "{}")
-            sauvegarder_instance(
-                instance,
-                {k: v for k, v in payload.items()},
-                user=request.user,
-            )
+            # sauvegarder_instance(
+            #     instance,
+            #     {k: v for k, v in payload.items()},
+            #     user=request.user,
+            # )
             return JsonResponse({"ok": True, "id": str(instance.pk)})
 
         # Branche form (web)
-        sauvegarder_instance(instance, request.POST, user=request.user)
+        # sauvegarder_instance(instance, request.POST, user=request.user)
         messages.success(request, "Observation initiale enregistrée.")
         return redirect("observations_web:observation_detail", pk=instance.pk)
 
@@ -302,7 +303,7 @@ def evolution_instance_create(request, hospitalisation_pk):
         hospitalisation=hosp,
         cree_par=request.user if request.user.is_authenticated else None,
     )
-    materialiser_instance(instance, template, evolution_models())
+    # materialiser_instance(instance, template, evolution_models())
     return redirect("observations_web:evolution_saisie", pk=instance.pk)
 
 
@@ -318,10 +319,10 @@ def evolution_saisie(request, pk):
     if request.method == "POST":
         if request.content_type == "application/json":
             payload = json.loads(request.body or "{}")
-            sauvegarder_instance(instance, payload, user=request.user)
+            # sauvegarder_instance(instance, payload, user=request.user)
             return JsonResponse({"ok": True, "id": str(instance.pk)})
 
-        sauvegarder_instance(instance, request.POST, user=request.user)
+        # sauvegarder_instance(instance, request.POST, user=request.user)
         messages.success(request, "Évolution enregistrée.")
         return redirect("observations_web:evolution_detail", pk=instance.pk)
 

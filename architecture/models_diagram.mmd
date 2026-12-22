@@ -1,0 +1,49 @@
+erDiagram
+    PATIENT ||--o{ PERSONNE_CONTACTER : "contacts"
+    PATIENT ||--o{ DOCUMENT_PATIENT : "documents"
+    PATIENT ||--o{ ANTECEDENT_MEDICAL : "a"
+    PATIENT ||--o{ ANTECEDENT_CHIRURGICAL : "a"
+    PATIENT ||--o{ ANTECEDENT_FAMILIAL : "a"
+    PATIENT ||--o{ MALADIE_CHRONIQUE : "a"
+    PATIENT ||--o{ ALLERGIE : "a"
+    PATIENT ||--o{ VISITE : "visites"
+    PATIENT ||--o{ ADMISSION : "admissions"
+    PATIENT }o--o| COMMUNE : "habite"
+    PATIENT }o--o| FOKONTANY : "habite"
+
+    PATIENT {
+        uuid id PK
+        string numero_patient UK
+        string nom
+        string prenom
+        string genre
+        date date_naissance
+        string telephone
+        string groupe_sanguin
+    }
+
+    PERSONNE_CONTACTER {
+        uuid id PK
+        string nom
+        string relation
+        string telephone
+        bool principal
+    }
+
+    VISITE {
+        uuid id PK
+        date date
+        string type_visite
+        string statut
+        string decision
+    }
+
+    ADMISSION {
+        uuid id PK
+        string numero_admission UK
+        datetime date_heure_admission
+        string statut
+        string type_admission
+    }
+
+    ZONE_INTERDITE_AU_CORRUPTION 

@@ -1,3 +1,4 @@
+{# templates/observations/patient_observations.html #}
 {% extends "base.html" %}
 {% block title %}{{ titre_page }} — CHUMEA{% endblock %}
 {% block content %}
@@ -5,92 +6,68 @@
 <div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
   <div>
     <h1 class="page-title">{{ titre_page }}</h1>
-    <p class="text-muted small mb-0">{{ patient.numero_patient }} — {{ patient.nom_complet }}</p>
+    <p class="text-muted small mb-0">
+      {{ patient.numero_patient }} — {{ patient.nom_complet }}
+    </p>
   </div>
-  <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}">
-      <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Retour</span>
-    </a>
-    <a class="btn btn-primary btn-sm" href="{% url 'observations_web:admission_create' patient.pk %}">
-      <i class="bi bi-plus-lg"></i> Nouvelle admission
-    </a>
-  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}">
+    <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Retour</span>
+  </a>
 </div>
 
-{# ---- Observations initiales (liste complète) ---- #}
 <div class="card shadow-sm mb-3">
   <div class="card-header bg-white">
     <h6 class="mb-0 fw-bold">
       <i class="bi bi-clipboard2-pulse text-primary me-1"></i> Observations initiales
+      <span class="badge bg-secondary ms-1">{{ observations|length }}</span>
     </h6>
   </div>
   <div class="card-body">
     {% if observations %}
-      <div class="list-group list-group-flush">
+      <ul class="list-unstyled mb-0">
         {% for obs in observations %}
-          <div class="list-group-item px-0">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-              <div>
-                <a href="{% url 'observations_web:observation_detail' obs.pk %}"
-                   class="fw-semibold text-decoration-none">
-                  {{ obs.template.nom|default:"Observation" }}
-                </a>
-                <div class="small text-muted">
-                  <i class="bi bi-calendar3 me-1"></i>{{ obs.date_heure|date:"d/m/Y H:i" }}
-                  {% if obs.admission %} — Admission {{ obs.admission.pk|truncatechars:8 }}{% endif %}
-                </div>
-              </div>
-              <a href="{% url 'observations_web:observation_saisie' obs.pk %}"
-                 class="btn btn-sm btn-outline-primary" title="Saisir">
-                <i class="bi bi-pencil"></i>
-              </a>
-            </div>
-          </div>
+          <li class="border-bottom py-2">
+            <a href="{% url 'observations_web:observation_detail' obs.pk %}" class="">
+              <strong>{{ obs.template.nom|default:"Observation" }}</strong>
+              <span class="text-muted small ms-2">
+                {{ obs.date_heure|date:"d/m/Y H:i" }}
+              </span>
+            </a>
+          </li>
         {% endfor %}
-      </div>
+      </ul>
     {% else %}
       <div class="text-center text-muted py-4">
         <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
-        Aucune observation initiale. Créez une admission pour démarrer.
+        Aucune observation initiale pour ce patient.
       </div>
     {% endif %}
   </div>
 </div>
 
-{# ---- Évolutions (liste complète) ---- #}
 <div class="card shadow-sm">
   <div class="card-header bg-white">
     <h6 class="mb-0 fw-bold">
       <i class="bi bi-activity text-primary me-1"></i> Évolutions
+      <span class="badge bg-secondary ms-1">{{ evolutions|length }}</span>
     </h6>
   </div>
   <div class="card-body">
     {% if evolutions %}
-      <div class="list-group list-group-flush">
+      <ul class="list-unstyled mb-0">
         {% for evo in evolutions %}
-          <div class="list-group-item px-0">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-              <div>
-                <a href="{% url 'observations_web:evolution_detail' evo.pk %}"
-                   class="fw-semibold text-decoration-none">
-                  {{ evo.template.nom|default:"Évolution" }}
-                </a>
-                <div class="small text-muted">
-                  <i class="bi bi-calendar3 me-1"></i>{{ evo.date_heure|date:"d/m/Y H:i" }}
-                </div>
-              </div>
-              <a href="{% url 'observations_web:evolution_saisie' evo.pk %}"
-                 class="btn btn-sm btn-outline-primary" title="Saisir">
-                <i class="bi bi-pencil"></i>
-              </a>
-            </div>
-          </div>
+          <li class="border-bottom py-2">
+            <strong>{{ evo.template.nom|default:"Évolution" }}</strong>
+            <span class="text-muted small ms-2">
+              {{ evo.date_heure|date:"d/m/Y H:i" }}
+            </span>
+          </li>
         {% endfor %}
-      </div>
+      </ul>
     {% else %}
       <div class="text-center text-muted py-4">
         <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
-        Aucune évolution enregistrée pour ce patient.
+        Aucune évolution pour ce patient.
       </div>
     {% endif %}
   </div>

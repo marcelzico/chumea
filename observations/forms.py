@@ -1,18 +1,282 @@
 """
-Formulaires dynamiques M08.
+Formulaires M08 observations.
 
-Les formulaires d'instance sont construits à la volée à partir des
-templates (build_*), car les champs dépendent du template matérialisé.
+Deux familles :
+1. ModelForm (BootstrapFormMixin) → CRUD des templates et gabarits
+   (structure : ObservationTemplate, EvolutionTemplate, GabaritTemplate
+    et leurs enfants Appareil/Temps/Signe).
+2. Formulaires dynamiques (build_*) → saisie des instances patient
+   (données), construits à la volée depuis les templates matérialisés.
 
-Limite connue : `valeur_choix_multiple` n'est pas géré par
-`build_signe_completer_form` (seul `valeur_choix` simple l'est).
+Conventions :
+- `cree_par` n'est JAMAIS dans les `fields` (rempli par la vue).
+- Les widgets Bootstrap sont ajoutés par BootstrapFormMixin → on ne
+  déclare un widget que pour surcharger un attribut (rows, placeholder…).
+- `options` (JSONField) est exposé via un CharField « séparé par virgules »
+  avec clean_options() → liste Python.
+- Aucun ModelForm pour les *Instance : la création d'une instance se fait
+  côté vue à partir d'une Admission (M10) ou Hospitalisation (M10) déjà
+  existante. M08 ne recrée pas ce qui appartient à M10.
 """
+import json
+
 from django import forms
+from django.core.exceptions import ValidationError
+
+from core.forms import BootstrapFormMixin
+
+from .models import (
+    ObservationTemplate, ObservationAppareilTemplate,
+    ObservationTempsTemplate, ObservationSigneCocherTemplate,
+    ObservationSigneCompleterTemplate,
+    EvolutionTemplate, EvolutionAppareilTemplate,
+    EvolutionTempsTemplate, EvolutionSigneCocherTemplate,
+    EvolutionSigneCompleterTemplate,
+    GabaritTemplate, GabaritAppareil, GabaritTemps,
+    GabaritSigneCocher, GabaritSigneCompleter,
+)
 
 
-# ============================================================
-# Signe à compléter — formulaire dynamique
-# ============================================================
+# ══════════════════════════════════════════════════════════════
+#  Champ réutilisable : options JSONField ↔ liste séparée par virgules
+# ══════════════════════════════════════════════════════════════
+
+class OptionsListField(forms.CharField):
+    """
+    Champ texte « A, B, C » ↔ liste Python ['A', 'B', 'C'].
+    Utilisé pour `options` (JSONField) des signes à compléter.
+    Accepte aussi du JSON collé tel quel : '["A", "B"]'.
+    """
+
+    def prepare_value(self, value):
+        if isinstance(value, (list, tuple)):
+            return ", ".join(str(v) for v in value)
+        return value or ""
+
+    def clean(self, value):
+        value = super().clean(value)
+        if not value:
+            return []
+        if isinstance(value, list):
+            return value
+        stripped = value.strip()
+        if stripped.startswith("["):
+            try:
+                parsed = json.loads(stripped)
+                if isinstance(parsed, list):
+                    return [str(v).strip() for v in parsed if str(v).strip()]
+            except json.JSONDecodeError:
+                pass
+        return [item.strip() for item in stripped.split(",") if item.strip()]
+
+
+# ══════════════════════════════════════════════════════════════
+#  Mixin de validation partagé par les 3 formulaires « signe compléter »
+# ══════════════════════════════════════════════════════════════
+
+class _SigneCompleterCleanMixin:
+    """Règles de validation communes aux 3 formulaires de signe à compléter."""
+
+    def clean(self):
+        cleaned = super().clean()
+        type_valeur = cleaned.get('type_valeur')
+        options = cleaned.get('options') or []
+        vmin = cleaned.get('valeur_min')
+        vmax = cleaned.get('valeur_max')
+
+        if type_valeur == 'choix' and not options:
+            self.add_error(
+                'options',
+                "Au moins une option est requise pour un signe de type « Choix unique ».",
+            )
+        if vmin is not None and vmax is not None and vmin > vmax:
+            self.add_error('valeur_min', "La valeur min doit être ≤ valeur max.")
+        return cleaned
+
+
+# ══════════════════════════════════════════════════════════════
+#  1. OBSERVATION — TEMPLATES
+# ══════════════════════════════════════════════════════════════
+
+class ObservationTemplateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = ObservationTemplate
+        fields = [
+            'service', 'nom', 'description',
+            'version', 'est_actif', 'est_par_defaut',
+        ]
+
+    def clean(self):
+        cleaned = super().clean()
+        service = cleaned.get('service')
+        est_par_defaut = cleaned.get('est_par_defaut')
+
+        if est_par_defaut and service:
+            qs = ObservationTemplate.objects.filter(
+                service=service, est_par_defaut=True,
+            )
+            if self.instance and self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                self.add_error(
+                    'est_par_defaut',
+                    "Un autre template de ce service est déjà marqué « par défaut ».",
+                )
+        return cleaned
+
+
+class ObservationAppareilTemplateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = ObservationAppareilTemplate
+        fields = ['template', 'appareil', 'ordre', 'description']
+
+
+class ObservationTempsTemplateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = ObservationTempsTemplate
+        fields = ['appareil_template', 'nom', 'ordre', 'description']
+
+
+class ObservationSigneCocherTemplateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = ObservationSigneCocherTemplate
+        fields = ['temps_template', 'nom', 'ordre', 'description']
+
+
+class ObservationSigneCompleterTemplateForm(
+    _SigneCompleterCleanMixin, BootstrapFormMixin, forms.ModelForm,
+):
+    options = OptionsListField(
+        required=False,
+        label="Options",
+        help_text="Liste séparée par des virgules (ex. : normal, augmenté, diminué).",
+    )
+
+    class Meta:
+        model = ObservationSigneCompleterTemplate
+        fields = [
+            'temps_template', 'nom', 'type_valeur', 'options',
+            'unite', 'valeur_min', 'valeur_max', 'ordre', 'description',
+        ]
+
+
+# ══════════════════════════════════════════════════════════════
+#  2. ÉVOLUTION — TEMPLATES
+# ══════════════════════════════════════════════════════════════
+
+class EvolutionTemplateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = EvolutionTemplate
+        fields = [
+            'patient', 'hospitalisation', 'nom', 'description',
+            'version', 'est_actif', 'est_par_defaut',
+        ]
+
+    def clean(self):
+        cleaned = super().clean()
+        patient = cleaned.get('patient')
+        est_par_defaut = cleaned.get('est_par_defaut')
+
+        if est_par_defaut and patient:
+            qs = EvolutionTemplate.objects.filter(
+                patient=patient, est_par_defaut=True,
+            )
+            if self.instance and self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                self.add_error(
+                    'est_par_defaut',
+                    "Un autre template d'évolution de ce patient est déjà marqué « par défaut ».",
+                )
+        return cleaned
+
+
+class EvolutionAppareilTemplateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = EvolutionAppareilTemplate
+        fields = ['template', 'appareil', 'ordre', 'description']
+
+
+class EvolutionTempsTemplateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = EvolutionTempsTemplate
+        fields = ['appareil_template', 'nom', 'ordre', 'description']
+
+
+class EvolutionSigneCocherTemplateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = EvolutionSigneCocherTemplate
+        fields = ['temps_template', 'nom', 'ordre', 'description']
+
+
+class EvolutionSigneCompleterTemplateForm(
+    _SigneCompleterCleanMixin, BootstrapFormMixin, forms.ModelForm,
+):
+    options = OptionsListField(
+        required=False,
+        label="Options",
+        help_text="Liste séparée par des virgules (ex. : normal, augmenté, diminué).",
+    )
+
+    class Meta:
+        model = EvolutionSigneCompleterTemplate
+        fields = [
+            'temps_template', 'nom', 'type_valeur', 'options',
+            'unite', 'valeur_min', 'valeur_max', 'ordre', 'description',
+        ]
+
+
+# ══════════════════════════════════════════════════════════════
+#  3. GABARITS
+# ══════════════════════════════════════════════════════════════
+
+class GabaritTemplateForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = GabaritTemplate
+        fields = ['nom', 'description', 'categorie', 'est_actif']
+
+
+class GabaritAppareilForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = GabaritAppareil
+        fields = ['gabarit', 'appareil', 'ordre', 'description']
+
+
+class GabaritTempsForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = GabaritTemps
+        fields = ['appareil', 'nom', 'ordre', 'description']
+
+
+class GabaritSigneCocherForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = GabaritSigneCocher
+        fields = ['temps', 'nom', 'ordre', 'description']
+
+
+class GabaritSigneCompleterForm(
+    _SigneCompleterCleanMixin, BootstrapFormMixin, forms.ModelForm,
+):
+    options = OptionsListField(
+        required=False,
+        label="Options",
+        help_text="Liste séparée par des virgules (ex. : normal, augmenté, diminué).",
+    )
+
+    class Meta:
+        model = GabaritSigneCompleter
+        fields = [
+            'temps', 'nom', 'type_valeur', 'options',
+            'unite', 'valeur_min', 'valeur_max', 'ordre', 'description',
+        ]
+
+
+# ══════════════════════════════════════════════════════════════
+#  4. FORMULAIRES DYNAMIQUES — SAISIE DES INSTANCES
+# ══════════════════════════════════════════════════════════════
+#
+# Ces builders remplissent une instance DÉJÀ créée (à partir d'une
+# Admission/Hospitalisation M10 existante). Ils ne créent pas l'instance.
 
 def build_signe_completer_form(signe_template, instance=None, data=None, prefix=None):
     """
@@ -65,10 +329,6 @@ def build_signe_completer_form(signe_template, instance=None, data=None, prefix=
     return FormClass(data=data, initial=initial, prefix=prefix)
 
 
-# ============================================================
-# Temps — formulaire complet d'un temps
-# ============================================================
-
 def build_temps_form(temps_instance, data=None):
     """Retourne un dict avec le temps + ses formulaires (observations, cocher, completer)."""
     obs_form = forms.Form(
@@ -116,10 +376,6 @@ def build_temps_form(temps_instance, data=None):
         "completer_forms": completer_forms,
     }
 
-
-# ============================================================
-# Instance complète — liste de tous les temps
-# ============================================================
 
 def build_instance_forms(instance, temps_model, data=None):
     """

@@ -1,0 +1,226 @@
+flowchart TB
+    subgraph BASE
+
+        subgraph M01["Core"]
+            UUIDPrimaryKeyModel --> BaseModel
+            TimeStampedModel --> BaseModel
+            SoftDeleteModel --> BaseModel
+        end
+
+        subgraph M02["Géographie"]
+            Province --> Région --> District --> Commune --> Fonkontany
+        end
+
+        subgraph M03["Référentiels"]
+            Hopital["Hopital"]
+            Service["Service"]
+            Unité["Unité"]
+            Chambre["Chambre"]
+            Matériels["Matériels"]
+            StatutLit("StatutLit")
+            NiveauPriorité("NiveauPriorité")
+            Module("Module")
+            Action("Actions")
+            Hopital --> Service
+            Service -->| A créer| Unité
+            Unité --> Chambre
+            Service --> Chambre
+            Chambre --> Matériels 
+            Chambre --> StatuLit
+        end
+
+        subgraph M04["Utilisateur"]
+            Profil
+            Utilisateur
+            Profil --> Utilisateur
+            Utilisateur --> Profil
+            Profil -->|proxy |Doctor
+            Profil -->|proxy |Nurse
+            Profil -->|proxy |Intern
+            Profil -->|proxy |Student
+            Profil -->|proxy |Administrator
+            Profil -->|proxy |ResponsableService
+        end
+
+        subgraph M05["Permissions"]
+            DroitAccès
+        end
+        
+        DroitAccès -->|Selon le profil ou proxy| Profil
+    end
+
+    subgraph M06["Patient"]
+        Patient
+        PatientQuerySet
+        PersonneContacter
+        DocumentPatient
+
+        Patient --> |Database query|PatientQuerySet
+        Patient --> PersonneContacter
+        Patient --> DocumentPatient
+    end
+
+    subgraph M07["Consultations"]
+        Visite
+        SuiviHospitalisation
+    end
+    Patient --> Visite
+    Patient --> SuiviHospitalisation
+
+    subgraph M08["Antécédents"]
+        AntécédentMédical
+        AntécédentChurirgical
+        AntécédentFamilial
+        MaladieChronique
+        Allergie
+
+    end
+    Patient --> AntécédentMédical
+    Patient --> AntécédentChurirgical
+    Patient --> AntécédentFamilial
+    Patient --> MaladieChronique
+    Patient --> Allergie
+
+    subgraph M09["Obstétrique"]
+        Grossesse
+        Accouchement
+    end
+    Patient  --> Grossesse
+    Patient  --> Accouchement
+
+    subgraph M10["Nutrition"]
+        Allaitement
+        Alimentation
+        VaccinationPev
+        VaccinationHorsPev
+    end
+    Patient --> Allaitement
+    Patient --> Alimentation
+    Patient --> VaccinationPev
+    Patient --> VaccinationHorsPev
+
+
+
+    subgraph M11["Développement"]
+        DéveloppementPsychomoteur --> DéveloppementLangage
+        DéveloppementPsychomoteur --> DéveloppementMotricité
+        DéveloppementPsychomoteur --> DéveloppementPréhension
+        DéveloppementPsychomoteur --> DéveloppementRélationnel
+        DéveloppementStaturoPodéral
+        TannerGarcon --> TannerGarconPoilsPubien
+        TannerGarcon --> TannerGarconGenital
+        TannerFille --> TannerFillePoilsPubien
+        TannerFille --> TannerFilleSein
+        TannerFille --> TannerFilleMenarche
+    end
+    Patient --> DéveloppementPsychomoteur
+    Patient --> DéveloppementStaturoPodéral
+    Patient --> TannerGarcon
+    Patient --> TannerFille
+
+    subgraph M12 ["Parcours"]
+        Unite
+        EpisodeATU
+        Admission
+        Hospitalisation
+        MouvementPatient
+        Sortie
+        Deces
+        Lit
+        Admission --> Hospitalisation
+        Hospitalisation --> MouvementPatient
+        Lit --> MouvementPatient --> |Lit disponible| Lit
+        Hospitalisation --> Sortie
+        Sortie --> SuiviHospitalisation
+        Sortie --> |Si le patient est décédé| Deces
+    end
+    Service --> |A deplacer dans référentiels| Unite
+    Chambre --> |A deplacer dans reférentiels| Lit
+    Visite --> EpisodeATU
+    Visite --> Admission
+    
+
+    subgraph M13["Observations"]
+        ObservationTemplate --> ObservationInstance
+        ObservationTemplate --> ObservationAppareilTemplate --> ObservationTempsTemplate
+        ObservationTempsTemplate --> ObservationSigneCocherTemplate
+        ObservationTempsTemplate --> ObservationSigneCompleterTemplate
+
+        ObservationAppareilTemplate --> ObservationAppareilInstance
+        ObservationTempsTemplate --> ObservationTempsInstance
+
+        ObservationSigneCocherTemplate --> ObservationSigneCocherInstance
+        ObservationSigneCompleterTemplate --> ObservationSigneCompleterInstance
+        
+        ObservationInstance --> ObservationAppareilInstance --> ObservationTempsInstance  
+        ObservationTempsInstance --> ObservationSigneCompleterInstance
+        ObservationTempsInstance --> ObservationSigneCocherInstance
+
+        EvolutionTemplate --> EvolutionAppareilTemplate --> EvolutionTempsTemplate
+        EvolutionTempsTemplate --> EvolutionSigneCocherTemplate
+        EvolutionTempsTemplate --> EvolutionSigneCompleterTemplate
+
+        EvolutionTemplate --> EvolutionInstance
+        EvolutionAppareilTemplate --> EvolutionAppareilInstance
+        EvolutionTempsTemplate --> EvolutionTempsInstance
+        EvolutionSigneCocherTemplate --> EvolutionSigneCocherInstance
+        EvolutionSigneCompleterTemplate --> EvolutionSigneCompleterInstance
+
+        EvolutionInstance --> EvolutionAppareilInstance --> EvolutionTempsInstance
+        EvolutionTempsInstance --> EvolutionSigneCocherInstance
+        EvolutionTempsInstance --> EvolutionSigneCompleterInstance
+
+        GabaritTemplate --> GabaritAppareil --> GabaritTemps --> GabaritSigneCocher
+        GabaritTemps --> GabaritSigneCocher
+        GabaritTemps --> GabaritSigneCompleter
+
+        HistoireMaladie --> Episode
+
+    end
+    Admission --> |Obervation médicale initiale| ObservationInstance
+    Admission --> |A créer | HistoireMaladie
+    Hospitalisation --> |Evolution pluriquotidienne| EvolutionInstance
+
+    subgraph M14["Diagnostic"]
+        AbstractDiagnostic --> DiagnosticConsultation
+        AbstractDiagnostic --> DiagnosticAdmission
+    end
+    Visite --> DiagnosticConsultation
+    Admission --> |Diagnostic d'admission| DiagnosticAdmission
+    Hospitalisation --> |Diagnostic au cours de l'hospitalisation| DiagnosticAdmission
+
+    subgraph M15["Actes"]
+        AbstractPrescriptionExamen --> PrescriptionExamenConsultation
+        AbstractPrescriptionExamen --> PrescriptionExamenAdmission
+
+        AbstractExamItem --> ExamenItemConsultation
+        AbstractExamItem --> ExamenItemAdmission
+
+        PrescriptionExamenConsultation --> ExamenItemConsultation
+        PrescriptionExamenAdmission --> ExamenItemAdmission
+
+        AbstractExamenItemResultat --> ExamenItemResultatConsultation
+        AbstractExamenItemResultat --> ExamenItemResultatAdmission
+
+        ExamenItemConsultation --> ExamenItemResultatConsultation
+        ExamenItemAdmission --> ExamenItemResultatAdmission
+
+        AbstractPrelevementExamen --> PrelevementExamenConsultation
+        AbstractPrelevementExamen --> PrelevementExamenAdmission
+
+        ExamenItemConsultation --> PrelevementExamenConsultation
+        ExamenItemAdmission --> PrelevementExamenAdmission
+
+        PrescriptionTraitement --> TraitementInstance
+        TraitementItemTemplate --> TraitementInstance
+        Protocole --> ProtocoleItem
+        SuiviTraitement
+    end
+    Visite --> PrescriptionExamenConsultation
+    Visite --> PrescriptionTraitement
+    Admission --> PrescriptionExamenAdmission
+    Admission --> PrescriptionTraitement
+
+
+
+

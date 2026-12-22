@@ -1,0 +1,101 @@
+{# templates/observations/observation_saisie.html #}
+{% extends "base.html" %}
+{% block title %}{{ titre_page }} — CHUMEA{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="page-title">{{ titre_page }}</h1>
+    <p class="text-muted small mb-0">
+      {{ patient.numero_patient }} — {{ patient.nom_complet }}
+    </p>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{{ url_retour }}">
+    <i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline"> Retour</span>
+  </a>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  {% for tf in temps_forms %}
+    {% with temps=tf.temps %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold">
+          <i class="bi bi-list-check text-primary me-1"></i>
+          {{ temps.appareil_instance.appareil_template.get_appareil_display }}
+          — {{ temps.temps_template.get_nom_display }}
+        </h6>
+      </div>
+      <div class="card-body">
+
+        {# --- Texte libre du temps --- #}
+        <div class="mb-3">
+          <label class="form-label fw-bold small">Observations</label>
+          {{ tf.observations_form.observations }}
+          {% if tf.observations_form.observations.errors %}
+            <div class="text-danger small">{{ tf.observations_form.observations.errors }}</div>
+          {% endif %}
+        </div>
+
+        {# --- Signes à cocher --- #}
+        {% if tf.cocher_forms %}
+          <h6 class="fw-bold text-muted small text-uppercase mb-2">Signes à cocher</h6>
+          <div class="row g-2 mb-3">
+            {% for sc, f in tf.cocher_forms %}
+              <div class="col-12 col-md-6">
+                <label class="form-label small mb-1">{{ sc.signe_template.nom }}</label>
+                {{ f.present }}
+                {% if f.present.errors %}
+                  <div class="text-danger small">{{ f.present.errors }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {# --- Signes à compléter --- #}
+        {% if tf.completer_forms %}
+          <h6 class="fw-bold text-muted small text-uppercase mb-2">Signes à compléter</h6>
+          <div class="row g-2">
+            {% for scom, f in tf.completer_forms %}
+              <div class="col-12 col-md-6">
+                <label class="form-label small mb-1">
+                  {{ scom.signe_template.nom }}
+                  {% if scom.signe_template.unite %}
+                    <span class="text-muted">({{ scom.signe_template.unite }})</span>
+                  {% endif %}
+                </label>
+                {% for field in f %}
+                  {{ field }}
+                  {% if field.errors %}
+                    <div class="text-danger small">{{ field.errors }}</div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+    {% endwith %}
+  {% empty %}
+    <div class="card shadow-sm">
+      <div class="card-body text-center text-muted py-4">
+        <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+        Aucun temps à saisir pour cette observation.
+      </div>
+    </div>
+  {% endfor %}
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-check-lg"></i> Enregistrer
+    </button>
+    <a href="{{ url_retour }}" class="btn btn-outline-secondary">Annuler</a>
+  </div>
+</form>
+
+{% endblock %}

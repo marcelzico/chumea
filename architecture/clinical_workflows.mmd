@@ -1,0 +1,30 @@
+flowchart TB
+    subgraph Patient["Patient"]
+        P[Patient]
+    end
+
+    P --> V[Visite]
+    V -->|Stable| OBS_ST[Observation stable]
+    V -->|Instable| OBS_INST[Observation instable]
+    V -->|À réévaluer| OBS_REE[À réévaluer]
+    V --> ATU[Épisode ATU]
+
+    ATU --> ADM[Admission]
+    ADM -->|Décision stable| HOSP[Hospitalisation]
+    ADM -->|Décision instable| HOSP
+    ADM -->|Décès| SORTIE["Décès"]
+
+    HOSP --> EVOL[Évolutions]
+    EVOL -->|Amélioration| SORTIE
+    EVOL -->|Stabilité| OBS_ST
+    EVOL -->|Détérioration| OBS_INST
+
+    %% style P fill:#dec,stroke:#333
+    %% style V fill:#bbf,stroke:#333
+    %% style ADM fill:#f9f,stroke:#333
+    %% style HOSP fill:#bfb,stroke:#333
+    %% style OBS_ST fill:#9f9,stroke:#333
+    %% style OBS_INST fill:#f96,stroke:#333
+    %% style OBS_REE fill:#ff9,stroke:#333
+    %% style EVOL fill:#ff9,stroke:#333
+    %% style SORTIE fill:#f66,stroke:#333
